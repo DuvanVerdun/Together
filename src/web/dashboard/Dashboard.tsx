@@ -50,7 +50,8 @@ function WorkSection({ summary }: { summary: Summary }) {
         {HABIT_ICONS.work} {t.workTime}
       </h2>
       <p className="hero-number">{formatDuration(total)}</p>
-      {(total > 0 || previousTotal > 0) && (
+      {/* Nothing to compare with until there is an earlier period. */}
+      {previousTotal > 0 && (
         <p className={difference > 0 ? 'delta-up' : 'muted'}>{comparison}</p>
       )}
       {total > 0 && <p className="muted">{t.perWorkDay(formatDuration(averagePerWorkedDay))}</p>}

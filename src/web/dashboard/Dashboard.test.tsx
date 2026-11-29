@@ -45,6 +45,8 @@ describe('Dashboard', () => {
     await user.click(screen.getByRole('button', { name: '30 days' }))
     expect(region('Time worked').getByText('8h 30m')).toBeInTheDocument()
     expect(region('Active days').getByText('2/30')).toBeInTheDocument()
+    // No earlier month of data, so no comparison.
+    expect(screen.queryByText(/previous 30 days/)).not.toBeInTheDocument()
   })
 
   it('reads a day from the chart', async () => {
