@@ -1,6 +1,7 @@
 // The optional screenshot: a small icon that never gets in the way.
 import { useState } from 'react'
 import { PROOF_TYPES } from '../../shared/day'
+import { Icon } from '../Icon'
 import { usePrefs } from '../prefs'
 
 interface Props {
@@ -18,8 +19,8 @@ export function ProofButton({ src, readOnly, onAdd, onRemove }: Props) {
   if (!src) {
     if (readOnly) return null
     return (
-      <label className="proof-button" title={t.addProof}>
-        <span aria-hidden>📎</span>
+      <label className="ghost-icon proof-add" title={t.addProof}>
+        <Icon name="clip" size={18} />
         <input
           type="file"
           accept={PROOF_TYPES.join(',')}
@@ -37,18 +38,18 @@ export function ProofButton({ src, readOnly, onAdd, onRemove }: Props) {
   return (
     <>
       <button
-        className="proof-button"
+        className="ghost-icon"
         data-has="true"
         aria-label={t.viewProof}
         title={t.viewProof}
         onClick={() => setOpen(true)}
       >
-        🖼️
+        <Icon name="image" size={18} />
       </button>
       {open && (
         <div className="overlay" role="dialog" aria-label={t.viewProof} onClick={() => setOpen(false)}>
           <img src={src} alt={t.viewProof} />
-          <div className="controls">
+          <div className="overlay-actions">
             {!readOnly && (
               <button
                 onClick={() => {

@@ -6,6 +6,7 @@ import { formatClock, formatDate } from '../format'
 import { HABIT_ICONS } from '../i18n'
 import { usePrefs } from '../prefs'
 import { WorkChart } from './WorkChart'
+import './dashboard.css'
 
 const RANGES = [7, 30]
 

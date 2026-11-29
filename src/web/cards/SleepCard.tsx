@@ -2,6 +2,7 @@
 import { useState, type ReactNode } from 'react'
 import type { Day } from '../../shared/day'
 import { formatDuration, sleepMinutes } from '../../shared/time'
+import { Icon } from '../Icon'
 import { usePrefs } from '../prefs'
 import { Card } from './Card'
 
@@ -29,14 +30,39 @@ export function SleepCard({ sleep, readOnly, action, onChange }: Props) {
     }
   }
 
+  const total = sleep && (
+    <div className="sleep-total">
+      <output>{formatDuration(sleepMinutes(sleep.start, sleep.end))}</output>
+      {!readOnly && (
+        <button
+          className="ghost-icon"
+          aria-label={t.clear}
+          title={t.clear}
+          onClick={() => {
+            setDraft(null)
+            onChange(null)
+          }}
+        >
+          <Icon name="close" size={16} />
+        </button>
+      )}
+    </div>
+  )
+
   return (
-    <Card habit="sleep" done={sleep !== null} readOnly={readOnly} note={t.lastNight} action={action}>
+    <Card
+      habit="sleep"
+      done={sleep !== null}
+      readOnly={readOnly}
+      note={t.lastNight}
+      action={action}
+    >
       <div className="sleep-row">
         <label>
           {t.bedtime}
           <input
             type="time"
-            className="text-input"
+            className="field"
             value={start}
             onChange={(e) => update({ start: e.target.value, end })}
           />
@@ -45,28 +71,13 @@ export function SleepCard({ sleep, readOnly, action, onChange }: Props) {
           {t.wakeUp}
           <input
             type="time"
-            className="text-input"
+            className="field"
             value={end}
             onChange={(e) => update({ start, end: e.target.value })}
           />
         </label>
       </div>
-      <div className="sleep-total">
-        <output>{sleep ? formatDuration(sleepMinutes(sleep.start, sleep.end)) : '—'}</output>
-        {sleep && !readOnly && (
-          <button
-            className="icon-button"
-            aria-label={t.clear}
-            title={t.clear}
-            onClick={() => {
-              setDraft(null)
-              onChange(null)
-            }}
-          >
-            ✕
-          </button>
-        )}
-      </div>
+      {total}
     </Card>
   )
 }

@@ -1,29 +1,32 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { api, type Session } from '../api'
 import { Dashboard } from '../dashboard/Dashboard'
-import { useMediaQuery, useToday } from '../hooks'
+import { useMediaQuery, useScreen, useToday, type Screen } from '../hooks'
+import { Icon } from '../Icon'
 import { usePrefs } from '../prefs'
 import { useDays } from '../useDays'
-import { Controls } from './Controls'
 import { DayView } from './DayView'
-import { PartnerPeek } from './PartnerPeek'
+import { People } from './People'
+import { Settings, SettingsMenu } from './Settings'
+import './layout.css'
 
 export const DESKTOP_QUERY = '(min-width: 900px)'
+const SCREENS: Screen[] = ['today', 'summary']
 
-/** The signed-in app: picks the desktop or mobile layout. */
+/** The signed-in app: two screens, in a desktop or mobile layout. */
 export function Shell({ session, onSignedOut }: { session: Session; onSignedOut: () => void }) {
   const { t } = usePrefs()
   const today = useToday()
   const desktop = useMediaQuery(DESKTOP_QUERY)
-  const [viewing, setViewing] = useState<'me' | 'partner'>('me')
-  const [tab, setTab] = useState<'today' | 'dashboard'>('today')
+  const [screen, setScreen] = useScreen()
+  const [viewing, setViewing] = useState(session.me.id)
   // null follows "today", even when the day changes.
   const [picked, setPicked] = useState<string | null>(null)
   const date = picked ?? today
 
   const mine = useDays(session.me.id, today)
   const theirs = useDays(session.partner.id, today)
-  const readOnly = viewing === 'partner'
+  const readOnly = viewing === session.partner.id
   const owner = readOnly ? session.partner : session.me
   const history = readOnly ? theirs : mine
 
@@ -32,40 +35,42 @@ export function Shell({ session, onSignedOut }: { session: Session; onSignedOut:
     onSignedOut()
   }
 
-  const switcher = (
-    <div className="segmented" role="group" aria-label={t.person}>
-      <button aria-pressed={!readOnly} onClick={() => setViewing('me')}>
-        {t.me}
-      </button>
-      <button aria-pressed={readOnly} onClick={() => setViewing('partner')}>
-        {session.partner.name}
-      </button>
-    </div>
-  )
-
-  const peek = !readOnly && theirs.state === 'ready' && (
-    <PartnerPeek
-      partner={session.partner}
-      days={theirs.days}
-      date={date}
-      onOpen={() => setViewing('partner')}
+  const people = (
+    <People
+      people={[
+        { user: session.me, history: mine },
+        { user: session.partner, history: theirs },
+      ]}
+      selected={viewing}
+      date={screen === 'today' ? date : today}
+      onSelect={setViewing}
     />
   )
 
+  const navigation = SCREENS.map((name) => (
+    <button
+      key={name}
+      aria-current={screen === name ? 'page' : undefined}
+      onClick={() => setScreen(name)}
+    >
+      <Icon name={name} />
+      {t[name]}
+    </button>
+  ))
+
   // Nothing can be edited before the saved data has arrived.
-  const content = (view: () => React.ReactNode) => {
-    if (history.state === 'ready') return view()
-    if (history.state === 'loading') return <p className="muted">{t.loading}</p>
-    return (
+  let content: ReactNode
+  if (history.state === 'loading') {
+    content = <p className="muted">{t.loading}</p>
+  } else if (history.state === 'error') {
+    content = (
       <div>
         <p className="error">{t.noConnection}</p>
         <button onClick={history.reload}>{t.retry}</button>
       </div>
     )
-  }
-
-  const dayView = (extra?: React.ReactNode) =>
-    content(() => (
+  } else if (screen === 'today') {
+    content = (
       <DayView
         owner={owner}
         history={history}
@@ -73,12 +78,11 @@ export function Shell({ session, onSignedOut }: { session: Session; onSignedOut:
         date={date}
         today={today}
         onDateChange={(next) => setPicked(next === today ? null : next)}
-      >
-        {extra}
-      </DayView>
-    ))
-
-  const dashboard = content(() => <Dashboard key={owner.id} days={history.days} today={today} />)
+      />
+    )
+  } else {
+    content = <Dashboard key={owner.id} days={history.days} today={today} />
+  }
 
   // Success is silent: the screen already shows the change.
   const toast = mine.failed && (
@@ -91,14 +95,13 @@ export function Shell({ session, onSignedOut }: { session: Session; onSignedOut:
     return (
       <div className="desktop">
         <aside className="sidebar">
-          <h1 className="brand">AccPal</h1>
-          {switcher}
-          {peek}
-          <Controls onSignOut={signOut} />
+          <p className="brand">AccPal</p>
+          <nav className="side-nav">{navigation}</nav>
+          {people}
+          <Settings onSignOut={signOut} />
         </aside>
-        <main className="panes">
-          <div>{dayView()}</div>
-          <div>{dashboard}</div>
+        <main className="screen" data-screen={screen}>
+          {content}
         </main>
         {toast}
       </div>
@@ -108,21 +111,13 @@ export function Shell({ session, onSignedOut }: { session: Session; onSignedOut:
   return (
     <div className="mobile">
       <header className="topbar">
-        <h1 className="brand">AccPal</h1>
-        <Controls onSignOut={signOut} />
+        {people}
+        <SettingsMenu onSignOut={signOut} />
       </header>
-      {switcher}
-      <main>{tab === 'today' ? dayView(peek) : dashboard}</main>
-      <nav className="tabs">
-        <button aria-pressed={tab === 'today'} onClick={() => setTab('today')}>
-          <span aria-hidden>✅</span>
-          {t.today}
-        </button>
-        <button aria-pressed={tab === 'dashboard'} onClick={() => setTab('dashboard')}>
-          <span aria-hidden>📊</span>
-          {t.dashboard}
-        </button>
-      </nav>
+      <main className="screen" data-screen={screen}>
+        {content}
+      </main>
+      <nav className="tabs">{navigation}</nav>
       {toast}
     </div>
   )

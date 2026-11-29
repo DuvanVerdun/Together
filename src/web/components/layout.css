@@ -1,0 +1,264 @@
+/* Page title */
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+  padding: 0 4px;
+}
+.page-header h1 {
+  font-size: 32px;
+  font-weight: 750;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+}
+.page-header h1::first-letter,
+.page-header p::first-letter {
+  text-transform: uppercase;
+}
+.page-header h1 button {
+  min-height: 0;
+  padding: 0;
+  background: none;
+}
+.page-header h1 button::first-letter {
+  text-transform: uppercase;
+}
+.page-header p {
+  color: var(--muted);
+}
+.page-header .perfect {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+  color: var(--accent);
+  font-weight: 600;
+  animation: pop 0.5s ease;
+}
+.stepper {
+  display: flex;
+}
+
+/* The two people */
+.people {
+  display: flex;
+  gap: 4px;
+}
+.people button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  min-height: 56px;
+  padding: 6px 10px;
+  text-align: left;
+  background: transparent;
+  border-radius: 16px;
+}
+.people button[aria-pressed='true'] {
+  background: var(--surface);
+}
+.people-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.people-text strong {
+  font-weight: 600;
+}
+.people-text small {
+  color: var(--muted);
+  white-space: nowrap;
+}
+.ring {
+  position: relative;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  font-size: 14px;
+  font-weight: 650;
+}
+.ring svg {
+  position: absolute;
+  inset: 0;
+  transform: rotate(-90deg);
+}
+.ring circle {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 3;
+}
+.ring circle.ring-value {
+  stroke: var(--accent);
+  stroke-linecap: round;
+  transition: stroke-dasharray 0.4s;
+}
+
+/* Settings */
+.settings {
+  display: flex;
+  flex-direction: column;
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  background: transparent;
+  text-align: left;
+  white-space: nowrap;
+}
+.row-value {
+  margin-left: auto;
+  color: var(--muted);
+}
+.menu-anchor {
+  position: relative;
+}
+.menu-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 8;
+}
+.menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 9;
+  width: 230px;
+  padding: 6px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.18);
+}
+
+/* Desktop: navigation recedes on the left, one focused screen on the right */
+.desktop {
+  display: grid;
+  grid-template-columns: 248px minmax(0, 1fr);
+  min-height: 100dvh;
+}
+.sidebar {
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 24px 14px 18px;
+  border-right: 1px solid var(--line);
+}
+.sidebar .brand {
+  padding: 0 12px;
+}
+.side-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.side-nav button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: transparent;
+  color: var(--muted);
+  text-align: left;
+  font-weight: 500;
+}
+.side-nav button[aria-current='page'] {
+  background: var(--surface);
+  color: var(--text);
+}
+.side-nav button[aria-current='page'] .icon {
+  color: var(--accent);
+}
+.sidebar .people {
+  flex-direction: column;
+}
+.sidebar .settings {
+  margin-top: auto;
+  color: var(--muted);
+  font-size: 14px;
+}
+.sidebar .row {
+  min-height: 38px;
+}
+.desktop .screen {
+  width: 100%;
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 20px 32px;
+}
+/* The whole day fits on one screen: work on top, the rest in pairs. */
+.desktop .cards {
+  grid-template-columns: 1fr 1fr;
+}
+.desktop .card[data-habit='work'] {
+  grid-column: 1 / -1;
+}
+.desktop .card[data-habit='work'] .chips {
+  width: min(100%, 420px);
+  margin: 0 auto;
+}
+
+/* Mobile: the same on the Android app and in narrow windows */
+.mobile {
+  max-width: 540px;
+  margin: 0 auto;
+  padding: 10px 14px calc(88px + env(safe-area-inset-bottom));
+}
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+.topbar .people {
+  flex: 1;
+  min-width: 0;
+}
+.topbar .people button {
+  flex: 1;
+  gap: 8px;
+  padding: 6px 8px;
+  font-size: 14px;
+}
+.tabs {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 5;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: var(--bg);
+  border-top: 1px solid var(--line);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.tabs button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 60px;
+  border-radius: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 500;
+}
+.tabs button[aria-current='page'] {
+  color: var(--accent);
+}
+/* Very narrow phones: drop the rings to keep the names readable. */
+@media (max-width: 359px) {
+  .topbar .ring {
+    display: none;
+  }
+}

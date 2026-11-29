@@ -1,0 +1,208 @@
+/* The five inputs. No borders: space and a soft surface separate things. */
+.cards {
+  display: grid;
+  gap: 12px;
+}
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: 16px;
+}
+.card > header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 40px;
+  margin-bottom: 10px;
+}
+.card > header h2 {
+  flex: 1;
+  min-width: 0;
+}
+.card > header h2 small {
+  margin-left: 8px;
+  font-weight: 400;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.card-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.badge {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--sunken);
+  color: var(--muted);
+  transition:
+    background 0.25s,
+    color 0.25s;
+}
+.card[data-done='true'] .badge {
+  background: var(--accent);
+  color: var(--accent-ink);
+  animation: pop 0.4s ease;
+}
+
+/* Work and meditation */
+.duration {
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  text-align: center;
+  font-size: 22px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  padding: 2px 6px;
+}
+.card > header .duration {
+  width: 108px;
+  text-align: right;
+}
+.duration:hover:enabled,
+.duration:focus {
+  background: var(--sunken);
+}
+.card[data-habit='work'] .duration {
+  width: 100%;
+  font-size: 48px;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.035em;
+}
+.chips {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 8px;
+}
+/* Floats in the card's padding, so nothing moves while typing. */
+.field-hint {
+  position: absolute;
+  inset: auto 0 1px;
+  text-align: center;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--muted);
+}
+
+/* Sleep */
+/* Centered in whatever room is left; the spacer balances the clear button. */
+.sleep-total {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding-left: 42px;
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+}
+.sleep-total:not(:has(button)) {
+  padding-left: 0;
+}
+.sleep-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.sleep-row label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+.sleep-row input {
+  color: var(--text);
+  font-size: 17px;
+  font-weight: 500;
+  text-align: center;
+}
+/* Typing is quicker than the picker button on desktop; phones open theirs on tap. */
+.sleep-row input::-webkit-calendar-picker-indicator {
+  display: none;
+}
+
+/* Meals */
+.meal-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) repeat(3, 62px);
+  align-items: center;
+  gap: 8px;
+}
+.meal-row .chip {
+  display: grid;
+  place-items: center;
+}
+.meal-head {
+  margin-bottom: -4px;
+  text-align: center;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+/* Activity: the check fills the row, then makes room for the note. */
+.activity {
+  display: flex;
+  gap: 8px;
+}
+.activity-toggle {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.activity .field {
+  flex: 1;
+  min-height: 42px;
+}
+.activity-toggle:has(+ .field) {
+  flex: 0 0 auto;
+  padding: 0 16px;
+}
+
+/* Optional screenshot */
+.proof-add input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+.proof-add:focus-within {
+  outline: 2px solid var(--accent);
+}
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 20px;
+  background: rgb(0 0 0 / 0.85);
+}
+.overlay img {
+  max-width: 100%;
+  max-height: calc(100dvh - 110px);
+  border-radius: 12px;
+}
+.overlay-actions {
+  display: flex;
+  gap: 8px;
+}

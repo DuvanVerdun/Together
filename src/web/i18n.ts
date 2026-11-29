@@ -3,7 +3,6 @@ import type { Habit, Meal, MealRating } from '../shared/day'
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
 
 const en = {
-  tagline: 'Accountability, together.',
   whoAreYou: 'Who are you?',
   password: 'Password',
   signIn: 'Sign in',
@@ -13,21 +12,24 @@ const en = {
   noConnection: "Can't reach the server",
   retry: 'Retry',
   loading: 'Loading…',
-  changeMode: 'Light or dark',
-  changeColor: 'Change color',
-  changeLanguage: 'Cambiar a español',
+  settings: 'Settings',
+  mode: 'Mode',
+  light: 'Light',
+  dark: 'Dark',
+  color: 'Color',
+  blue: 'Blue',
+  pink: 'Pink',
+  language: 'Language',
+  languageName: 'English',
 
-  me: 'Me',
   person: 'Person',
   today: 'Today',
   yesterday: 'Yesterday',
-  dashboard: 'Dashboard',
+  summary: 'Summary',
   previousDay: 'Previous day',
   nextDay: 'Next day',
-  viewing: (name: string) => `Viewing ${name}'s log (read only)`,
-  progress: (done: number, total: number) => `${done} of ${total} done`,
-  perfectDay: 'Perfect day! 🎉',
-  open: 'View',
+  readOnly: 'read only',
+  perfectDay: 'Perfect day',
 
   habits: {
     work: 'Work',
@@ -44,7 +46,7 @@ const en = {
   meals: { breakfast: 'Breakfast', lunch: 'Lunch', dinner: 'Dinner' } as Record<Meal, string>,
   ratings: { good: 'Healthy', bad: 'Junk', skipped: 'Skipped' } as Record<MealRating, string>,
   markDone: 'Did you move today?',
-  done: 'Done!',
+  done: 'Done',
   activityPlaceholder: 'What? (Gym, Run…)',
 
   addProof: 'Add screenshot',
@@ -79,7 +81,6 @@ const en = {
 export type Dictionary = typeof en
 
 const es: Dictionary = {
-  tagline: 'Constancia, en pareja.',
   whoAreYou: '¿Quién eres?',
   password: 'Contraseña',
   signIn: 'Entrar',
@@ -89,21 +90,24 @@ const es: Dictionary = {
   noConnection: 'No se pudo conectar con el servidor',
   retry: 'Reintentar',
   loading: 'Cargando…',
-  changeMode: 'Claro u oscuro',
-  changeColor: 'Cambiar color',
-  changeLanguage: 'Switch to English',
+  settings: 'Ajustes',
+  mode: 'Modo',
+  light: 'Claro',
+  dark: 'Oscuro',
+  color: 'Color',
+  blue: 'Azul',
+  pink: 'Rosa',
+  language: 'Idioma',
+  languageName: 'Español',
 
-  me: 'Yo',
   person: 'Persona',
   today: 'Hoy',
   yesterday: 'Ayer',
-  dashboard: 'Resumen',
+  summary: 'Resumen',
   previousDay: 'Día anterior',
   nextDay: 'Día siguiente',
-  viewing: (name) => `Viendo el registro de ${name} (solo lectura)`,
-  progress: (done, total) => `${done} de ${total} logrados`,
-  perfectDay: '¡Día perfecto! 🎉',
-  open: 'Ver',
+  readOnly: 'solo lectura',
+  perfectDay: 'Día perfecto',
 
   habits: {
     work: 'Trabajo',
@@ -120,7 +124,7 @@ const es: Dictionary = {
   meals: { breakfast: 'Desayuno', lunch: 'Almuerzo', dinner: 'Cena' },
   ratings: { good: 'Sana', bad: 'Chatarra', skipped: 'Omitida' },
   markDone: '¿Te moviste hoy?',
-  done: '¡Hecho!',
+  done: 'Hecho',
   activityPlaceholder: '¿Qué? (Gym, Correr…)',
 
   addProof: 'Adjuntar captura',
@@ -160,10 +164,4 @@ export const HABIT_ICONS: Record<Habit, string> = {
   eat: '🍽️',
   activity: '🏃',
   meditation: '🧘',
-}
-
-export const RATING_ICONS: Record<MealRating, string> = {
-  good: '🥗',
-  bad: '🍔',
-  skipped: '🚫',
 }

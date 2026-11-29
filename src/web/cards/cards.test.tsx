@@ -61,10 +61,12 @@ describe('DurationCard', () => {
     expect(input).toHaveValue('1h')
   })
 
-  it('clears', async () => {
-    const { user, input } = renderDuration('work', 60)
-    await user.click(screen.getByRole('button', { name: 'Clear' }))
-    expect(input).toHaveValue('0m')
+  it('resets by typing zero', async () => {
+    const { user, input, onChange } = renderDuration('work', 60)
+    await user.clear(input)
+    await user.type(input, '0{Enter}')
+    expect(onChange).toHaveBeenLastCalledWith(0)
+    expect(screen.getByRole('button', { name: '−15m' })).toBeDisabled()
   })
 })
 
@@ -83,6 +85,15 @@ describe('SleepCard', () => {
     fireEvent.change(screen.getByLabelText('Wake up'), { target: { value: '05:09' } })
     expect(onChange).toHaveBeenCalledWith({ start: '20:42', end: '05:09' })
     expect(screen.getByRole('status')).toHaveTextContent('8h 27m')
+  })
+
+  it('clears a night', async () => {
+    const onChange = vi.fn()
+    const { user } = renderUI(
+      <SleepCard sleep={{ start: '23:00', end: '07:00' }} readOnly={false} onChange={onChange} />,
+    )
+    await user.click(screen.getByRole('button', { name: 'Clear' }))
+    expect(onChange).toHaveBeenCalledWith(null)
   })
 })
 
@@ -127,7 +138,7 @@ describe('ActivityCard', () => {
     renderUI(
       <ActivityCard done readOnly note="Run" onToggle={vi.fn()} onNote={vi.fn()} />,
     )
-    expect(screen.getByRole('button', { name: 'Done!' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Done' })).toBeDisabled()
     expect(screen.getByRole('textbox')).toBeDisabled()
   })
 })

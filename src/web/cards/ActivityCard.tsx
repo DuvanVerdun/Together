@@ -1,6 +1,7 @@
 // A single check, with an optional note about what you did.
 import { useState, type ReactNode } from 'react'
 import { NOTE_MAX_LENGTH } from '../../shared/day'
+import { Icon } from '../Icon'
 import { usePrefs } from '../prefs'
 import { Card } from './Card'
 
@@ -25,12 +26,13 @@ export function ActivityCard({ done, note, readOnly, action, onToggle, onNote }:
   return (
     <Card habit="activity" done={done} readOnly={readOnly} action={action}>
       <div className="activity">
-        <button className="activity-toggle" aria-pressed={done} onClick={() => onToggle(!done)}>
+        <button className="chip activity-toggle" aria-pressed={done} onClick={() => onToggle(!done)}>
+          {done && <Icon name="check" size={18} />}
           {done ? t.done : t.markDone}
         </button>
         {done && (!readOnly || note) && (
           <input
-            className="text-input"
+            className="field"
             aria-label={t.activityPlaceholder}
             placeholder={t.activityPlaceholder}
             maxLength={NOTE_MAX_LENGTH}

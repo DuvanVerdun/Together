@@ -2,7 +2,8 @@ import { useEffect, useState, type FormEvent } from 'react'
 import type { PublicUser } from '../../shared/day'
 import { api, ApiError } from '../api'
 import { usePrefs } from '../prefs'
-import { Controls } from './Controls'
+import { SettingsMenu } from './Settings'
+import './layout.css'
 
 const LAST_USER_KEY = 'accpal.user'
 
@@ -36,19 +37,16 @@ export function Login({ onSignedIn }: { onSignedIn: () => void }) {
 
   return (
     <main className="login">
-      <div className="login-controls">
-        <Controls />
+      <div className="login-settings">
+        <SettingsMenu />
       </div>
       <form className="login-box" onSubmit={submit}>
         <h1 className="brand">AccPal</h1>
-        <p className="muted">{t.tagline}</p>
-        <p>{t.whoAreYou}</p>
-        <div className="people">
+        <div className="who" role="group" aria-label={t.whoAreYou}>
           {users.map((user) => (
             <button
               type="button"
               key={user.id}
-              className="person"
               aria-pressed={user.id === userId}
               onClick={() => {
                 setUserId(user.id)
@@ -66,7 +64,7 @@ export function Login({ onSignedIn }: { onSignedIn: () => void }) {
         <input type="text" name="username" autoComplete="username" value={userId ?? ''} readOnly hidden />
         <input
           type="password"
-          className="text-input"
+          className="field"
           aria-label={t.password}
           placeholder={t.password}
           autoComplete="current-password"

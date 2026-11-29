@@ -3,15 +3,28 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { toISODate } from '../shared/dates'
 import { emptyDay } from '../shared/day'
 import { App } from './App'
-import { duvanos, rulitos, installFakeApi } from './test/fakeApi'
+import { duvanos, installFakeApi, rulitos } from './test/fakeApi'
 import { renderUI } from './test/render'
 
 const today = toISODate(new Date())
 
-afterEach(() => vi.unstubAllGlobals())
+afterEach(() => {
+  vi.unstubAllGlobals()
+  window.location.hash = ''
+})
 
+const button = (name: string | RegExp) => screen.getByRole('button', { name })
 const card = (name: string) => within(screen.getByRole('region', { name }))
 const workCard = async () => within(await screen.findByRole('region', { name: 'Work' }))
+const heading = (name: string) => screen.findByRole('heading', { level: 1, name })
+
+function useDesktopScreen() {
+  vi.stubGlobal('matchMedia', (query: string) => ({
+    matches: query.includes('min-width'),
+    addEventListener() {},
+    removeEventListener() {},
+  }))
+}
 
 describe('signing in', () => {
   it('picks a person, checks the password and opens today', async () => {
@@ -20,20 +33,23 @@ describe('signing in', () => {
 
     await user.click(await screen.findByRole('button', { name: /Duvanos/ }))
     await user.type(screen.getByLabelText('Password'), 'wrong')
-    await user.click(screen.getByRole('button', { name: 'Sign in' }))
+    await user.click(button('Sign in'))
     expect(await screen.findByRole('alert')).toHaveTextContent('Wrong password')
 
     await user.clear(screen.getByLabelText('Password'))
     await user.type(screen.getByLabelText('Password'), 'right')
-    await user.click(screen.getByRole('button', { name: 'Sign in' }))
-    expect(await screen.findByText('0 of 5 done')).toBeInTheDocument()
+    await user.click(button('Sign in'))
+    expect(await heading('Today')).toBeInTheDocument()
   })
 
-  it('signs out', async () => {
+  it('signs out from the settings menu', async () => {
     installFakeApi({ signedInAs: duvanos })
     const { user } = renderUI(<App />)
-    await user.click(await screen.findByRole('button', { name: 'Sign out' }))
-    expect(await screen.findByText('Who are you?')).toBeInTheDocument()
+    await workCard()
+
+    await user.click(button('Settings'))
+    await user.click(button('Sign out'))
+    expect(await screen.findByRole('group', { name: 'Who are you?' })).toBeInTheDocument()
   })
 })
 
@@ -47,7 +63,7 @@ describe('logging', () => {
     await user.click(work.getByRole('button', { name: '+1h' }))
 
     expect(work.getByRole('textbox')).toHaveValue('1h 30m')
-    expect(screen.getByText('1 of 5 done')).toBeInTheDocument()
+    expect(button(/Duvanos/)).toHaveTextContent('1/5 · 1h 30m')
     await waitFor(() =>
       expect(server.saved).toEqual([
         { date: today, patch: { workMin: 30 } },
@@ -70,18 +86,37 @@ describe('logging', () => {
     expect(screen.getByRole('alert')).toHaveTextContent("Couldn't save")
   })
 
-  it('can go back to yesterday', async () => {
+  it('goes back a day and returns by tapping the title', async () => {
     const server = installFakeApi({ signedInAs: duvanos })
     const { user } = renderUI(<App />)
     await workCard()
 
-    expect(screen.getByRole('button', { name: 'Next day' })).toBeDisabled()
-    await user.click(screen.getByRole('button', { name: 'Previous day' }))
+    expect(button('Next day')).toBeDisabled()
+    await user.click(button('Previous day'))
     await user.click(card('Work').getByRole('button', { name: '+1h' }))
 
-    expect(screen.getByText('Yesterday')).toBeInTheDocument()
+    expect(await heading('Yesterday')).toBeInTheDocument()
     await waitFor(() => expect(server.saved).toHaveLength(1))
     expect(server.saved[0]!.date < today).toBe(true)
+
+    await user.click(button('Yesterday'))
+    expect(await heading('Today')).toBeInTheDocument()
+  })
+
+  it('celebrates a perfect day', async () => {
+    const perfect = {
+      ...emptyDay(today),
+      workMin: 60,
+      sleep: { start: '23:00', end: '07:00' },
+      meals: { breakfast: 'good', lunch: 'good', dinner: 'good' } as const,
+      activity: true,
+      meditationMin: 5,
+    }
+    installFakeApi({ signedInAs: duvanos, days: { [duvanos.id]: [perfect] } })
+    renderUI(<App />)
+
+    expect(await screen.findByText('Perfect day')).toBeInTheDocument()
+    expect(screen.getAllByRole('img', { name: 'done' })).toHaveLength(5)
   })
 })
 
@@ -92,17 +127,19 @@ describe('accountability pal', () => {
       days: { [rulitos.id]: [{ ...emptyDay(today), workMin: 150, activity: true }] },
     })
     const { user } = renderUI(<App />)
+    await workCard()
 
-    const peek = await screen.findByRole('button', { name: 'View: Rulitos' })
-    expect(peek).toHaveTextContent('2 of 5 done · 💼 2h 30m')
+    // Their progress is visible before even opening it.
+    await waitFor(() => expect(button(/Rulitos/)).toHaveTextContent('2/5 · 2h 30m'))
 
-    await user.click(peek)
-    expect(screen.getByText("Viewing Rulitos's log (read only)")).toBeInTheDocument()
+    await user.click(button(/Rulitos/))
+    expect(screen.getByText(/read only/)).toBeInTheDocument()
     expect(card('Work').getByRole('textbox')).toHaveValue('2h 30m')
     expect(card('Work').getByRole('textbox')).toBeDisabled()
     expect(screen.queryByRole('button', { name: '+30m' })).not.toBeInTheDocument()
 
-    await user.click(screen.getByRole('button', { name: 'Dashboard' }))
+    await user.click(button('Summary'))
+    await screen.findByRole('region', { name: 'Time worked' })
     expect(card('Time worked').getByText('2h 30m', { selector: '.hero-number' })).toBeVisible()
   })
 })
@@ -112,8 +149,9 @@ describe('preferences', () => {
     installFakeApi({ signedInAs: duvanos })
     const { user } = renderUI(<App />)
     await workCard()
+    await user.click(button('Settings'))
 
-    await user.click(screen.getByRole('button', { name: 'Cambiar a español' }))
+    await user.click(button(/Language/))
     expect(screen.getByRole('region', { name: 'Trabajo' })).toBeInTheDocument()
     expect(localStorage.getItem('accpal.language')).toBe('es')
 
@@ -121,13 +159,13 @@ describe('preferences', () => {
     expect(html).toMatchObject({ mode: 'light', color: 'blue' })
 
     // Pink works in dark mode too: the two switches are independent.
-    await user.click(screen.getByRole('button', { name: 'Cambiar color' }))
-    await user.click(screen.getByRole('button', { name: 'Claro u oscuro' }))
+    await user.click(button(/Color/))
+    await user.click(button(/Modo/))
     expect(html).toMatchObject({ mode: 'dark', color: 'pink' })
     expect(localStorage.getItem('accpal.mode')).toBe('dark')
     expect(localStorage.getItem('accpal.color')).toBe('pink')
 
-    await user.click(screen.getByRole('button', { name: 'Claro u oscuro' }))
+    await user.click(button(/Modo/))
     expect(html).toMatchObject({ mode: 'light', color: 'pink' })
   })
 
@@ -139,18 +177,29 @@ describe('preferences', () => {
   })
 })
 
-describe('desktop layout', () => {
-  it('shows the log and the dashboard side by side', async () => {
-    vi.stubGlobal('matchMedia', (query: string) => ({
-      matches: query.includes('min-width'),
-      addEventListener() {},
-      removeEventListener() {},
-    }))
+describe('navigation', () => {
+  it('gives each screen its own focus on desktop', async () => {
+    useDesktopScreen()
+    installFakeApi({ signedInAs: duvanos })
+    const { user } = renderUI(<App />)
+    await workCard()
+
+    const menu = within(screen.getByRole('navigation'))
+    expect(menu.getByRole('button', { name: 'Today' })).toHaveAttribute('aria-current', 'page')
+    expect(screen.queryByRole('region', { name: 'Time worked' })).not.toBeInTheDocument()
+    // Settings are always visible in the sidebar.
+    expect(button(/Mode/)).toBeInTheDocument()
+
+    await user.click(button('Summary'))
+    expect(await screen.findByRole('region', { name: 'Time worked' })).toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: 'Work' })).not.toBeInTheDocument()
+    expect(window.location.hash).toBe('#summary')
+  })
+
+  it('opens the screen named in the address', async () => {
+    window.location.hash = 'summary'
     installFakeApi({ signedInAs: duvanos })
     renderUI(<App />)
-
-    await workCard()
-    expect(await screen.findByRole('region', { name: 'Streaks' })).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Dashboard' })).not.toBeInTheDocument()
+    expect(await screen.findByRole('region', { name: 'Time worked' })).toBeInTheDocument()
   })
 })
