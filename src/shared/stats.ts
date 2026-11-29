@@ -52,6 +52,8 @@ export function summarize(all: DaysByDate, today: string, length: number): Summa
   const dates = lastDays(today, length)
   const days = dates.map((date) => dayOn(all, date))
   const previous = lastDays(addDays(today, -length), length).map((date) => dayOn(all, date))
+  // While today has no work yet, leave its counterpart out too, so mornings compare fairly.
+  const comparable = dayOn(all, today).workMin > 0 ? previous : previous.slice(0, -1)
 
   const workTotal = sum(days.map((d) => d.workMin))
   const daysWorked = days.filter((d) => d.workMin > 0).length
@@ -67,7 +69,7 @@ export function summarize(all: DaysByDate, today: string, length: number): Summa
     days,
     work: {
       total: workTotal,
-      previousTotal: sum(previous.map((d) => d.workMin)),
+      previousTotal: sum(comparable.map((d) => d.workMin)),
       averagePerWorkedDay: daysWorked ? Math.round(workTotal / daysWorked) : 0,
       daysWorked,
     },

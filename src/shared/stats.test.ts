@@ -65,6 +65,17 @@ describe('summarize', () => {
     })
   })
 
+  it('compares only finished days while today has no work', () => {
+    const history = indexDays([
+      day('2026-03-03', { workMin: 500 }), // same weekday as today, one week earlier
+      day('2026-03-02', { workMin: 100 }),
+    ])
+    expect(summarize(history, '2026-03-10', 7).work.previousTotal).toBe(100)
+
+    const started = indexDays([...history.values(), day('2026-03-10', { workMin: 15 })])
+    expect(summarize(started, '2026-03-10', 7).work.previousTotal).toBe(600)
+  })
+
   it('derives sleep averages', () => {
     expect(summary.sleep).toEqual({ nights: 3, average: 420, bedtime: '00:00', wakeTime: '07:00' })
   })
