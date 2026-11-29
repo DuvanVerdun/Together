@@ -8,12 +8,11 @@ import { compressImage } from './image'
 const HISTORY_DAYS = 365
 const REFRESH_MS = 60_000
 
-export type SaveStatus = 'idle' | 'saving' | 'saved' | 'error'
-
 export interface DaysApi {
   days: DaysByDate
   state: 'loading' | 'ready' | 'error'
-  status: SaveStatus
+  /** The last change could not be saved. */
+  failed: boolean
   reload: () => void
   save: (date: string, patch: DayPatch) => void
   addProof: (date: string, kind: ProofKind, file: File) => void
@@ -27,7 +26,7 @@ export interface DaysApi {
 export function useDays(userId: string, today: string): DaysApi {
   const [days, setDays] = useState<DaysByDate>(() => new Map())
   const [state, setState] = useState<DaysApi['state']>('loading')
-  const [status, setStatus] = useState<SaveStatus>('idle')
+  const [failed, setFailed] = useState(false)
   const queue = useRef(Promise.resolve())
   const edits = useRef(0)
 
@@ -61,22 +60,15 @@ export function useDays(userId: string, today: string): DaysApi {
     }
   }, [reload])
 
-  useEffect(() => {
-    if (status !== 'saved') return
-    const timer = setTimeout(() => setStatus('idle'), 1500)
-    return () => clearTimeout(timer)
-  }, [status])
-
   function change(date: string, update: (day: Day) => Day, send: () => Promise<unknown>) {
-    const edit = ++edits.current
+    edits.current++
+    setFailed(false)
     setDays((current) => new Map(current).set(date, update(dayOn(current, date))))
-    setStatus('saving')
     queue.current = queue.current.then(async () => {
       try {
         await send()
-        if (edit === edits.current) setStatus('saved')
       } catch {
-        setStatus('error')
+        setFailed(true)
         edits.current++
         reload() // Show what is really saved.
       }
@@ -86,7 +78,7 @@ export function useDays(userId: string, today: string): DaysApi {
   return {
     days,
     state,
-    status,
+    failed,
     reload,
     save: (date, patch) =>
       change(

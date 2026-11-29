@@ -51,8 +51,6 @@ const en = {
   viewProof: 'View screenshot',
   removeProof: 'Remove',
   close: 'Close',
-  saved: 'Saved ✓',
-  saving: 'Saving…',
   saveError: "Couldn't save. Try again.",
 
   range: 'Period',
@@ -129,8 +127,6 @@ const es: Dictionary = {
   viewProof: 'Ver captura',
   removeProof: 'Quitar',
   close: 'Cerrar',
-  saved: 'Guardado ✓',
-  saving: 'Guardando…',
   saveError: 'No se pudo guardar. Inténtalo otra vez.',
 
   range: 'Periodo',

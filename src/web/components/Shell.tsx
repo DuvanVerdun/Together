@@ -80,9 +80,10 @@ export function Shell({ session, onSignedOut }: { session: Session; onSignedOut:
 
   const dashboard = content(() => <Dashboard key={owner.id} days={history.days} today={today} />)
 
-  const toast = mine.status !== 'idle' && (
-    <p className="toast" role="status" data-status={mine.status}>
-      {mine.status === 'saving' ? t.saving : mine.status === 'saved' ? t.saved : t.saveError}
+  // Success is silent: the screen already shows the change.
+  const toast = mine.failed && (
+    <p className="toast" role="alert">
+      {t.saveError}
     </p>
   )
 

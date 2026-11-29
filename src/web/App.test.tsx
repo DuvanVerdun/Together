@@ -48,11 +48,14 @@ describe('logging', () => {
 
     expect(work.getByRole('textbox')).toHaveValue('1h 30m')
     expect(screen.getByText('1 of 5 done')).toBeInTheDocument()
-    expect(await screen.findByText('Saved ✓')).toBeInTheDocument()
-    expect(server.saved).toEqual([
-      { date: today, patch: { workMin: 30 } },
-      { date: today, patch: { workMin: 90 } },
-    ])
+    await waitFor(() =>
+      expect(server.saved).toEqual([
+        { date: today, patch: { workMin: 30 } },
+        { date: today, patch: { workMin: 90 } },
+      ]),
+    )
+    // Success is silent.
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 
   it('shows the real value again when saving fails', async () => {
@@ -64,7 +67,7 @@ describe('logging', () => {
     await user.click(work.getByRole('button', { name: '+30m' }))
 
     await waitFor(() => expect(work.getByRole('textbox')).toHaveValue('0m'))
-    expect(screen.getByText(/Couldn't save/)).toBeInTheDocument()
+    expect(screen.getByRole('alert')).toHaveTextContent("Couldn't save")
   })
 
   it('can go back to yesterday', async () => {
