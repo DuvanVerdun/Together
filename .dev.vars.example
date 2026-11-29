@@ -1,7 +1,7 @@
 # Local settings. Copied to .dev.vars on first run; edit that file (it is not committed).
 # In production these are set as secrets (see README) with real, strong values.
 SESSION_SECRET=local-dev-only-session-secret-change-me
-PAL1_NAME=Pal 1
-PAL1_PASSWORD=pal1-local-pass
-PAL2_NAME=Pal 2
-PAL2_PASSWORD=pal2-local-pass
+PAL1_NAME=Duvanos
+PAL1_PASSWORD=duvanos-demo-7194
+PAL2_NAME=Rulitos
+PAL2_PASSWORD=rulitos-demo-3852

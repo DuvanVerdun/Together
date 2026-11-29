@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { toISODate } from '../shared/dates'
 import { emptyDay } from '../shared/day'
 import { App } from './App'
-import { ana, bea, installFakeApi } from './test/fakeApi'
+import { duvanos, rulitos, installFakeApi } from './test/fakeApi'
 import { renderUI } from './test/render'
 
 const today = toISODate(new Date())
@@ -18,7 +18,7 @@ describe('signing in', () => {
     installFakeApi()
     const { user } = renderUI(<App />)
 
-    await user.click(await screen.findByRole('button', { name: /Ana/ }))
+    await user.click(await screen.findByRole('button', { name: /Duvanos/ }))
     await user.type(screen.getByLabelText('Password'), 'wrong')
     await user.click(screen.getByRole('button', { name: 'Sign in' }))
     expect(await screen.findByRole('alert')).toHaveTextContent('Wrong password')
@@ -30,7 +30,7 @@ describe('signing in', () => {
   })
 
   it('signs out', async () => {
-    installFakeApi({ signedInAs: ana })
+    installFakeApi({ signedInAs: duvanos })
     const { user } = renderUI(<App />)
     await user.click(await screen.findByRole('button', { name: 'Sign out' }))
     expect(await screen.findByText('Who are you?')).toBeInTheDocument()
@@ -39,7 +39,7 @@ describe('signing in', () => {
 
 describe('logging', () => {
   it('saves every tap in order', async () => {
-    const server = installFakeApi({ signedInAs: ana })
+    const server = installFakeApi({ signedInAs: duvanos })
     const { user } = renderUI(<App />)
     const work = await workCard()
 
@@ -56,7 +56,7 @@ describe('logging', () => {
   })
 
   it('shows the real value again when saving fails', async () => {
-    const server = installFakeApi({ signedInAs: ana })
+    const server = installFakeApi({ signedInAs: duvanos })
     server.failSaves = true
     const { user } = renderUI(<App />)
     const work = await workCard()
@@ -68,7 +68,7 @@ describe('logging', () => {
   })
 
   it('can go back to yesterday', async () => {
-    const server = installFakeApi({ signedInAs: ana })
+    const server = installFakeApi({ signedInAs: duvanos })
     const { user } = renderUI(<App />)
     await workCard()
 
@@ -85,16 +85,16 @@ describe('logging', () => {
 describe('accountability pal', () => {
   it("shows the partner's day without letting you edit it", async () => {
     installFakeApi({
-      signedInAs: ana,
-      days: { [bea.id]: [{ ...emptyDay(today), workMin: 150, activity: true }] },
+      signedInAs: duvanos,
+      days: { [rulitos.id]: [{ ...emptyDay(today), workMin: 150, activity: true }] },
     })
     const { user } = renderUI(<App />)
 
-    const peek = await screen.findByRole('button', { name: 'View: Bea' })
+    const peek = await screen.findByRole('button', { name: 'View: Rulitos' })
     expect(peek).toHaveTextContent('2 of 5 done · 💼 2h 30m')
 
     await user.click(peek)
-    expect(screen.getByText("Viewing Bea's log (read only)")).toBeInTheDocument()
+    expect(screen.getByText("Viewing Rulitos's log (read only)")).toBeInTheDocument()
     expect(card('Work').getByRole('textbox')).toHaveValue('2h 30m')
     expect(card('Work').getByRole('textbox')).toBeDisabled()
     expect(screen.queryByRole('button', { name: '+30m' })).not.toBeInTheDocument()
@@ -106,7 +106,7 @@ describe('accountability pal', () => {
 
 describe('preferences', () => {
   it('toggles language and theme, and remembers them', async () => {
-    installFakeApi({ signedInAs: ana })
+    installFakeApi({ signedInAs: duvanos })
     const { user } = renderUI(<App />)
     await workCard()
 
@@ -124,7 +124,7 @@ describe('preferences', () => {
   })
 
   it('starts pink for the second pal', async () => {
-    installFakeApi({ signedInAs: bea })
+    installFakeApi({ signedInAs: rulitos })
     renderUI(<App />)
     await workCard()
     expect(document.documentElement.dataset.theme).toBe('pink')
@@ -138,7 +138,7 @@ describe('desktop layout', () => {
       addEventListener() {},
       removeEventListener() {},
     }))
-    installFakeApi({ signedInAs: ana })
+    installFakeApi({ signedInAs: duvanos })
     renderUI(<App />)
 
     await workCard()

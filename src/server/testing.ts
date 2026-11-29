@@ -9,10 +9,10 @@ export async function createTestServer() {
   const env: Env = {
     DB: proxy.env.DB,
     SESSION_SECRET: 'test-session-secret',
-    PAL1_NAME: 'Ana',
-    PAL1_PASSWORD: 'ana-test-pass',
-    PAL2_NAME: 'Bea',
-    PAL2_PASSWORD: 'bea-test-pass',
+    PAL1_NAME: 'Duvanos',
+    PAL1_PASSWORD: 'duvanos-test-pass',
+    PAL2_NAME: 'Rulitos',
+    PAL2_PASSWORD: 'rulitos-test-pass',
   }
 
   for (const file of readdirSync('migrations').sort()) {

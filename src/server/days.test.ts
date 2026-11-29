@@ -4,8 +4,8 @@ import { emptyDay, type Day } from '../shared/day'
 import { createTestServer, type TestServer } from './testing'
 
 let server: TestServer
-let ana: string
-let bea: string
+let duvanos: string
+let rulitos: string
 
 beforeAll(async () => {
   server = await createTestServer()
@@ -13,8 +13,8 @@ beforeAll(async () => {
 afterAll(() => server.close())
 beforeEach(async () => {
   await server.reset()
-  ana = await server.signIn('pal1')
-  bea = await server.signIn('pal2')
+  duvanos = await server.signIn('pal1')
+  rulitos = await server.signIn('pal2')
 })
 
 const save = (cookie: string, date: string, patch: unknown) =>
@@ -37,34 +37,34 @@ describe('daily log', () => {
       activityNote: 'Gym',
       meditationMin: 8,
     }
-    const response = await save(ana, '2026-01-10', changes)
+    const response = await save(duvanos, '2026-01-10', changes)
     expect(response.status).toBe(200)
-    expect(await list(ana, 'pal1')).toEqual([{ ...emptyDay('2026-01-10'), ...changes }])
+    expect(await list(duvanos, 'pal1')).toEqual([{ ...emptyDay('2026-01-10'), ...changes }])
   })
 
   it('only changes what was sent', async () => {
-    await save(ana, '2026-01-10', { workMin: 60, sleep: { start: '23:00', end: '07:00' } })
-    await save(ana, '2026-01-10', { meditationMin: 10 })
-    await save(ana, '2026-01-10', { sleep: null })
+    await save(duvanos, '2026-01-10', { workMin: 60, sleep: { start: '23:00', end: '07:00' } })
+    await save(duvanos, '2026-01-10', { meditationMin: 10 })
+    await save(duvanos, '2026-01-10', { sleep: null })
 
-    expect(await list(ana, 'pal1')).toMatchObject([{ workMin: 60, meditationMin: 10, sleep: null }])
+    expect(await list(duvanos, 'pal1')).toMatchObject([{ workMin: 60, meditationMin: 10, sleep: null }])
   })
 
   it('lets your partner see your days but keeps theirs separate', async () => {
-    await save(ana, '2026-01-10', { workMin: 60 })
-    await save(bea, '2026-01-10', { workMin: 90 })
+    await save(duvanos, '2026-01-10', { workMin: 60 })
+    await save(rulitos, '2026-01-10', { workMin: 90 })
 
-    expect(await list(bea, 'pal1')).toMatchObject([{ workMin: 60 }])
-    expect(await list(bea, 'pal2')).toMatchObject([{ workMin: 90 }])
+    expect(await list(rulitos, 'pal1')).toMatchObject([{ workMin: 60 }])
+    expect(await list(rulitos, 'pal2')).toMatchObject([{ workMin: 90 }])
   })
 
   it('never writes to another person', async () => {
     const response = await server.request(
       '/api/days/2026-01-10?user=pal1',
-      server.json('PATCH', { workMin: 999 }, bea),
+      server.json('PATCH', { workMin: 999 }, rulitos),
     )
     expect(response.status).toBe(200)
-    expect(await list(ana, 'pal1')).toEqual([])
+    expect(await list(duvanos, 'pal1')).toEqual([])
   })
 
   it('requires signing in', async () => {
@@ -74,11 +74,11 @@ describe('daily log', () => {
 
   it('rejects bad input', async () => {
     const future = addDays(new Date().toISOString().slice(0, 10), 3)
-    expect((await save(ana, '2026-01-10', { workMin: -5 })).status).toBe(400)
-    expect((await save(ana, '2026-02-31', { workMin: 5 })).status).toBe(400)
-    expect((await save(ana, future, { workMin: 5 })).status).toBe(400)
+    expect((await save(duvanos, '2026-01-10', { workMin: -5 })).status).toBe(400)
+    expect((await save(duvanos, '2026-02-31', { workMin: 5 })).status).toBe(400)
+    expect((await save(duvanos, future, { workMin: 5 })).status).toBe(400)
     const unknown = await server.request('/api/days?user=x&from=2026-01-01&to=2026-01-31', {
-      headers: { Cookie: ana },
+      headers: { Cookie: duvanos },
     })
     expect(unknown.status).toBe(404)
   })

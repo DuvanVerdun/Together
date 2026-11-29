@@ -3,8 +3,8 @@ import { PROOF_MAX_BYTES } from '../shared/day'
 import { createTestServer, type TestServer } from './testing'
 
 let server: TestServer
-let ana: string
-let bea: string
+let duvanos: string
+let rulitos: string
 
 beforeAll(async () => {
   server = await createTestServer()
@@ -12,8 +12,8 @@ beforeAll(async () => {
 afterAll(() => server.close())
 beforeEach(async () => {
   await server.reset()
-  ana = await server.signIn('pal1')
-  bea = await server.signIn('pal2')
+  duvanos = await server.signIn('pal1')
+  rulitos = await server.signIn('pal2')
 })
 
 const image = new Uint8Array([0xff, 0xd8, 0xff, 0x00, 0x7f, 0x80])
@@ -27,29 +27,29 @@ const download = (cookie: string, user = 'pal1') =>
 
 const dayList = async () => {
   const response = await server.request('/api/days?from=2026-01-10&to=2026-01-10', {
-    headers: { Cookie: ana },
+    headers: { Cookie: duvanos },
   })
   return response.json()
 }
 
 describe('proof screenshots', () => {
   it('stores an image the partner can see', async () => {
-    expect((await upload(ana)).status).toBe(204)
+    expect((await upload(duvanos)).status).toBe(204)
 
-    const response = await download(bea)
+    const response = await download(rulitos)
     expect(response.headers.get('Content-Type')).toBe('image/jpeg')
     expect(new Uint8Array(await response.arrayBuffer())).toEqual(image)
     expect(await dayList()).toMatchObject({ days: [{ proofs: ['sleep'] }] })
   })
 
   it('can only be removed by its owner', async () => {
-    await upload(ana)
+    await upload(duvanos)
 
-    await server.request(url, { method: 'DELETE', headers: { Cookie: bea } })
-    expect((await download(ana)).status).toBe(200)
+    await server.request(url, { method: 'DELETE', headers: { Cookie: rulitos } })
+    expect((await download(duvanos)).status).toBe(200)
 
-    await server.request(url, { method: 'DELETE', headers: { Cookie: ana } })
-    expect((await download(ana)).status).toBe(404)
+    await server.request(url, { method: 'DELETE', headers: { Cookie: duvanos } })
+    expect((await download(duvanos)).status).toBe(404)
   })
 
   it('requires signing in', async () => {
@@ -58,8 +58,8 @@ describe('proof screenshots', () => {
   })
 
   it('accepts only reasonably sized images', async () => {
-    expect((await upload(ana, image, 'text/html')).status).toBe(415)
-    expect((await upload(ana, new Uint8Array(PROOF_MAX_BYTES + 1))).status).toBe(413)
-    expect((await upload(ana, new Uint8Array())).status).toBe(413)
+    expect((await upload(duvanos, image, 'text/html')).status).toBe(415)
+    expect((await upload(duvanos, new Uint8Array(PROOF_MAX_BYTES + 1))).status).toBe(413)
+    expect((await upload(duvanos, new Uint8Array())).status).toBe(413)
   })
 })

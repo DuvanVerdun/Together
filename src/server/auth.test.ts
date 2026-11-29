@@ -18,14 +18,14 @@ describe('login', () => {
     const response = await server.request('/api/users')
     expect(await response.json()).toEqual({
       users: [
-        { id: 'pal1', name: 'Ana', defaultTheme: null },
-        { id: 'pal2', name: 'Bea', defaultTheme: 'pink' },
+        { id: 'pal1', name: 'Duvanos', defaultTheme: null },
+        { id: 'pal2', name: 'Rulitos', defaultTheme: 'pink' },
       ],
     })
   })
 
   it('sets an HttpOnly session cookie', async () => {
-    const response = await login('pal1', 'ana-test-pass')
+    const response = await login('pal1', 'duvanos-test-pass')
     expect(response.status).toBe(204)
     const cookie = response.headers.get('Set-Cookie')
     expect(cookie).toContain('HttpOnly')
@@ -34,14 +34,14 @@ describe('login', () => {
 
   it("rejects a wrong password, including the partner's", async () => {
     expect((await login('pal1', 'nope')).status).toBe(401)
-    expect((await login('pal1', 'bea-test-pass')).status).toBe(401)
-    expect((await login('pal3', 'ana-test-pass')).status).toBe(401)
+    expect((await login('pal1', 'rulitos-test-pass')).status).toBe(401)
+    expect((await login('pal3', 'duvanos-test-pass')).status).toBe(401)
   })
 
   it('blocks password guessing', async () => {
     for (let i = 0; i < MAX_FAILURES; i++) await login('pal1', 'guess')
-    expect((await login('pal1', 'ana-test-pass')).status).toBe(429)
-    expect((await login('pal2', 'bea-test-pass')).status).toBe(204)
+    expect((await login('pal1', 'duvanos-test-pass')).status).toBe(429)
+    expect((await login('pal2', 'rulitos-test-pass')).status).toBe(204)
   })
 })
 
@@ -49,7 +49,7 @@ describe('session', () => {
   it('knows who you are and who your partner is', async () => {
     const cookie = await server.signIn('pal2')
     const response = await server.request('/api/session', { headers: { Cookie: cookie } })
-    expect(await response.json()).toMatchObject({ me: { name: 'Bea' }, partner: { name: 'Ana' } })
+    expect(await response.json()).toMatchObject({ me: { name: 'Rulitos' }, partner: { name: 'Duvanos' } })
   })
 
   it('requires a valid cookie', async () => {

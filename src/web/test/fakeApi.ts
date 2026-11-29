@@ -2,8 +2,8 @@
 import { vi } from 'vitest'
 import { emptyDay, type Day, type PublicUser } from '../../shared/day'
 
-export const ana: PublicUser = { id: 'pal1', name: 'Ana', defaultTheme: null }
-export const bea: PublicUser = { id: 'pal2', name: 'Bea', defaultTheme: 'pink' }
+export const duvanos: PublicUser = { id: 'pal1', name: 'Duvanos', defaultTheme: null }
+export const rulitos: PublicUser = { id: 'pal2', name: 'Rulitos', defaultTheme: 'pink' }
 
 export function installFakeApi({ signedInAs = null as PublicUser | null, days = {} as Record<string, Day[]> } = {}) {
   const state = {
@@ -20,11 +20,11 @@ export function installFakeApi({ signedInAs = null as PublicUser | null, days = 
     const url = new URL(input, 'http://app.test')
     const method = init.method ?? 'GET'
 
-    if (url.pathname === '/api/users') return reply({ users: [ana, bea] })
+    if (url.pathname === '/api/users') return reply({ users: [duvanos, rulitos] })
     if (url.pathname === '/api/login') {
       const { userId, password } = JSON.parse(init.body as string)
       if (password !== 'right') return reply({}, 401)
-      state.me = userId === ana.id ? ana : bea
+      state.me = userId === duvanos.id ? duvanos : rulitos
       return reply()
     }
     if (!state.me) return reply({}, 401)
@@ -33,7 +33,7 @@ export function installFakeApi({ signedInAs = null as PublicUser | null, days = 
       return reply()
     }
     if (url.pathname === '/api/session') {
-      return reply({ me: state.me, partner: state.me.id === ana.id ? bea : ana })
+      return reply({ me: state.me, partner: state.me.id === duvanos.id ? rulitos : duvanos })
     }
     if (url.pathname === '/api/days') {
       return reply({ days: state.days.get(url.searchParams.get('user')!) ?? [] })
