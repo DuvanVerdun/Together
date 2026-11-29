@@ -141,6 +141,8 @@ fieldset:disabled button[aria-pressed='true'] {
 .icon-button {
   width: 42px;
   padding: 0;
+  font-size: 16px;
+  font-weight: 500;
 }
 .icon-button.language {
   font-size: 13px;
@@ -343,14 +345,19 @@ fieldset:disabled button[aria-pressed='true'] {
   animation: pop 0.4s ease;
 }
 
+/* The amount stays centered; the clear button floats over the right edge. */
 .duration-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
+  position: relative;
+  padding: 0 50px;
+}
+.duration-row .icon-button {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
 }
 .duration {
-  flex: 1;
-  min-width: 0;
+  width: 100%;
   border: 0;
   border-bottom: 2px dashed var(--border);
   background: transparent;
