@@ -1,0 +1,85 @@
+import { z } from 'zod'
+import { MINUTES_PER_DAY } from './time'
+
+export const HABITS = ['work', 'sleep', 'eat', 'activity', 'meditation'] as const
+export type Habit = (typeof HABITS)[number]
+
+export const MEALS = ['breakfast', 'lunch', 'dinner'] as const
+export type Meal = (typeof MEALS)[number]
+
+export const MEAL_RATINGS = ['good', 'bad', 'skipped'] as const
+export type MealRating = (typeof MEAL_RATINGS)[number]
+export type Meals = Record<Meal, MealRating | null>
+
+export const PROOF_KINDS = ['sleep', 'activity'] as const
+export type ProofKind = (typeof PROOF_KINDS)[number]
+
+export const NOTE_MAX_LENGTH = 60
+export const PROOF_MAX_BYTES = 1_500_000
+export const PROOF_TYPES = ['image/webp', 'image/jpeg', 'image/png'] as const
+
+const minutes = z.number().int().min(0).max(MINUTES_PER_DAY)
+const clock = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/)
+const rating = z.enum(MEAL_RATINGS).nullable()
+const sleep = z
+  .strictObject({ start: clock, end: clock })
+  .refine((value) => value.start !== value.end, 'Sleep cannot start and end at the same time')
+
+/** What can be changed on a day. Every field is optional: send only what changed. */
+export const dayPatchSchema = z
+  .strictObject({
+    workMin: minutes,
+    sleep: sleep.nullable(),
+    meals: z.strictObject({ breakfast: rating, lunch: rating, dinner: rating }),
+    activity: z.boolean(),
+    activityNote: z.string().max(NOTE_MAX_LENGTH),
+    meditationMin: minutes,
+  })
+  .partial()
+
+export type DayPatch = z.infer<typeof dayPatchSchema>
+
+export interface Day extends Required<DayPatch> {
+  date: string
+  proofs: ProofKind[]
+}
+
+export function emptyDay(date: string): Day {
+  return {
+    date,
+    workMin: 0,
+    sleep: null,
+    meals: { breakfast: null, lunch: null, dinner: null },
+    activity: false,
+    activityNote: '',
+    meditationMin: 0,
+    proofs: [],
+  }
+}
+
+/** Whether a habit counts as achieved on that day (drives progress and streaks). */
+export function isDone(day: Day, habit: Habit): boolean {
+  switch (habit) {
+    case 'work':
+      return day.workMin > 0
+    case 'sleep':
+      return day.sleep !== null
+    case 'eat':
+      // All three meals logged and none skipped.
+      return MEALS.every((meal) => day.meals[meal] === 'good' || day.meals[meal] === 'bad')
+    case 'activity':
+      return day.activity
+    case 'meditation':
+      return day.meditationMin > 0
+  }
+}
+
+export function doneCount(day: Day): number {
+  return HABITS.filter((habit) => isDone(day, habit)).length
+}
+
+export interface PublicUser {
+  id: string
+  name: string
+  defaultTheme: 'pink' | null
+}
