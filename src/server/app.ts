@@ -1,5 +1,6 @@
 import { Hono } from 'hono'
 import { auth } from './auth'
+import { days } from './days'
 import type { AppContext } from './env'
 import { getAccounts } from './users'
 
@@ -13,5 +14,6 @@ export const app = new Hono<AppContext>()
     c.header('Cache-Control', 'no-store')
   })
   .route('/', auth)
+  .route('/days', days)
 
 app.notFound((c) => c.json({ error: 'Not found' }, 404))
