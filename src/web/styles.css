@@ -1,46 +1,58 @@
-/* Themes: only colors change between them. */
+/* Two modes (light, dark) times two colors (blue, pink). Only colors change. */
 :root {
   color-scheme: light;
-  --bg: #f5f5f2;
+  --bg: #f7f7f5;
   --surface: #ffffff;
-  --text: #17171a;
-  --muted: #62626a;
-  --border: #e4e4de;
-  --track: #ecece7;
+  --sunken: #f1f1ee;
+  --text: #1c1c1e;
+  --muted: #6b6b70;
+  --line: #eaeae6;
   --accent: #2468c4;
   --accent-ink: #ffffff;
-  --accent-soft: #e7f0fb;
+  --accent-soft: #e8f0fa;
   --good: #1a7a3c;
   --error: #c0262d;
-  --radius: 18px;
+  --radius: 20px;
 }
-:root[data-theme='dark'] {
+:root[data-mode='dark'] {
   color-scheme: dark;
-  --bg: #101012;
-  --surface: #1b1b1d;
-  --text: #f3f3f0;
-  --muted: #a3a39d;
-  --border: #2e2e31;
-  --track: #2b2b2e;
-  --accent: #3987e5;
-  --accent-ink: #061120;
-  --accent-soft: #16273e;
+  --bg: #0e0e10;
+  --surface: #17171a;
+  --sunken: #222226;
+  --text: #ededf0;
+  --muted: #94949c;
+  --line: #26262a;
+  --accent: #4a90e8;
+  --accent-ink: #08111f;
+  --accent-soft: #172a44;
   --good: #4cc778;
   --error: #ff7a7f;
 }
-:root[data-theme='pink'] {
-  color-scheme: light;
-  --bg: #fff0f6;
+:root[data-color='pink'] {
+  --bg: #fcf5f8;
   --surface: #ffffff;
-  --text: #4a1230;
-  --muted: #8a4a6b;
-  --border: #f9cfe0;
-  --track: #fbe0ec;
-  --accent: #d02f6d;
+  --sunken: #fbedf3;
+  --text: #3d1427;
+  --muted: #85566c;
+  --line: #f5e2ea;
+  --accent: #c92a68;
   --accent-ink: #ffffff;
-  --accent-soft: #fde3ee;
+  --accent-soft: #fbe4ed;
   --good: #1a7a3c;
   --error: #b3141c;
+}
+:root[data-color='pink'][data-mode='dark'] {
+  --bg: #140c10;
+  --surface: #1e1318;
+  --sunken: #2c1c24;
+  --text: #f6e9ef;
+  --muted: #ab8b9b;
+  --line: #2f1f27;
+  --accent: #e0598f;
+  --accent-ink: #1f0711;
+  --accent-soft: #3d1c2b;
+  --good: #4cc778;
+  --error: #ff7a7f;
 }
 
 * {
@@ -72,7 +84,7 @@ input {
 button {
   cursor: pointer;
   background: var(--surface);
-  border: 1px solid var(--border);
+  border: 1px solid var(--line);
   border-radius: 12px;
   min-height: 42px;
   padding: 0 12px;
@@ -122,7 +134,7 @@ fieldset:disabled button[aria-pressed='true'] {
   min-height: 46px;
   padding: 0 14px;
   background: var(--surface);
-  border: 1px solid var(--border);
+  border: 1px solid var(--line);
   border-radius: 12px;
 }
 .primary {
@@ -210,7 +222,7 @@ fieldset:disabled button[aria-pressed='true'] {
   grid-auto-columns: 1fr;
   gap: 4px;
   padding: 4px;
-  background: var(--track);
+  background: var(--sunken);
   border-radius: 14px;
 }
 .segmented button {
@@ -264,7 +276,7 @@ fieldset:disabled button[aria-pressed='true'] {
 .progress-bar span {
   height: 8px;
   border-radius: 4px;
-  background: var(--track);
+  background: var(--sunken);
   transition: background 0.3s;
 }
 .progress-bar span[data-on='true'] {
@@ -312,7 +324,7 @@ fieldset:disabled button[aria-pressed='true'] {
 /* Cards */
 .card {
   background: var(--surface);
-  border: 1px solid var(--border);
+  border: 1px solid var(--line);
   border-radius: var(--radius);
   padding: 14px;
 }
@@ -359,7 +371,7 @@ fieldset:disabled button[aria-pressed='true'] {
 .duration {
   width: 100%;
   border: 0;
-  border-bottom: 2px dashed var(--border);
+  border-bottom: 2px dashed var(--line);
   background: transparent;
   text-align: center;
   font-size: 34px;
@@ -470,7 +482,7 @@ fieldset:disabled button[aria-pressed='true'] {
   min-height: 36px;
   height: 36px;
   padding: 0;
-  border: 1px solid var(--border);
+  border: 1px solid var(--line);
   border-radius: 10px;
   cursor: pointer;
 }
@@ -549,7 +561,7 @@ fieldset:disabled button[aria-pressed='true'] {
   align-items: stretch;
   gap: 2px;
   height: 140px;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--line);
 }
 /* The whole column is the touch target, not just the bar. */
 .bars button {
@@ -639,7 +651,7 @@ fieldset:disabled button[aria-pressed='true'] {
   flex: 1;
   height: 22px;
   border-radius: 4px;
-  background: var(--track);
+  background: var(--sunken);
 }
 .grid-cells span[data-on='true'] {
   background: var(--accent);
@@ -683,7 +695,7 @@ fieldset:disabled button[aria-pressed='true'] {
   display: grid;
   grid-template-columns: 1fr 1fr;
   background: var(--surface);
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--line);
   padding-bottom: env(safe-area-inset-bottom);
 }
 .tabs button {
@@ -720,7 +732,7 @@ fieldset:disabled button[aria-pressed='true'] {
   flex-direction: column;
   gap: 16px;
   padding: 22px 18px;
-  border-right: 1px solid var(--border);
+  border-right: 1px solid var(--line);
 }
 .sidebar .segmented {
   grid-auto-flow: row;

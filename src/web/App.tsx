@@ -8,7 +8,7 @@ import { usePrefs } from './prefs'
 type SessionState = Session | null | undefined
 
 export function App() {
-  const { t, setDefaultTheme } = usePrefs()
+  const { t, setDefaultColor } = usePrefs()
   const [session, setSession] = useState<SessionState>(undefined)
   const [offline, setOffline] = useState(false)
 
@@ -16,7 +16,7 @@ export function App() {
     setOffline(false)
     api.session().then(
       (found) => {
-        setDefaultTheme(found.me.defaultTheme)
+        setDefaultColor(found.me.defaultColor)
         setSession(found)
       },
       (cause) => {
@@ -24,7 +24,7 @@ export function App() {
         else setOffline(true)
       },
     )
-  }, [setDefaultTheme])
+  }, [setDefaultColor])
 
   useEffect(() => {
     setSignedOutHandler(() => setSession(null))

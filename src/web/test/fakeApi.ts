@@ -2,8 +2,8 @@
 import { vi } from 'vitest'
 import { emptyDay, type Day, type PublicUser } from '../../shared/day'
 
-export const duvanos: PublicUser = { id: 'pal1', name: 'Duvanos', defaultTheme: null }
-export const rulitos: PublicUser = { id: 'pal2', name: 'Rulitos', defaultTheme: 'pink' }
+export const duvanos: PublicUser = { id: 'pal1', name: 'Duvanos', defaultColor: 'blue' }
+export const rulitos: PublicUser = { id: 'pal2', name: 'Rulitos', defaultColor: 'pink' }
 
 export function installFakeApi({ signedInAs = null as PublicUser | null, days = {} as Record<string, Day[]> } = {}) {
   const state = {

@@ -81,5 +81,5 @@ export function doneCount(day: Day): number {
 export interface PublicUser {
   id: string
   name: string
-  defaultTheme: 'pink' | null
+  defaultColor: 'blue' | 'pink'
 }

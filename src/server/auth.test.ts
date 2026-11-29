@@ -18,8 +18,8 @@ describe('login', () => {
     const response = await server.request('/api/users')
     expect(await response.json()).toEqual({
       users: [
-        { id: 'pal1', name: 'Duvanos', defaultTheme: null },
-        { id: 'pal2', name: 'Rulitos', defaultTheme: 'pink' },
+        { id: 'pal1', name: 'Duvanos', defaultColor: 'blue' },
+        { id: 'pal2', name: 'Rulitos', defaultColor: 'pink' },
       ],
     })
   })

@@ -1,14 +1,16 @@
-import { usePrefs, type Theme } from '../prefs'
+import { Icon } from '../Icon'
+import { usePrefs } from '../prefs'
 
-const THEME_ICONS: Record<Theme, string> = { light: '☀️', dark: '🌙', pink: '🌸' }
-
-/** One tap changes the theme; one tap changes the language. */
+/** One tap changes light/dark, the color or the language. */
 export function Controls({ onSignOut }: { onSignOut?: () => void }) {
-  const { theme, language, t, cycleTheme, toggleLanguage } = usePrefs()
+  const { mode, language, t, toggleMode, toggleColor, toggleLanguage } = usePrefs()
   return (
     <div className="controls">
-      <button className="icon-button" onClick={cycleTheme} aria-label={t.changeTheme} title={t.changeTheme}>
-        {THEME_ICONS[theme]}
+      <button className="icon-button" onClick={toggleMode} aria-label={t.changeMode} title={t.changeMode}>
+        <Icon name={mode === 'dark' ? 'moon' : 'sun'} />
+      </button>
+      <button className="icon-button" onClick={toggleColor} aria-label={t.changeColor} title={t.changeColor}>
+        <Icon name="flower" />
       </button>
       <button
         className="icon-button language"
@@ -20,7 +22,7 @@ export function Controls({ onSignOut }: { onSignOut?: () => void }) {
       </button>
       {onSignOut && (
         <button className="icon-button" onClick={onSignOut} aria-label={t.signOut} title={t.signOut}>
-          ⏻
+          <Icon name="signOut" />
         </button>
       )}
     </div>

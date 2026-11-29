@@ -1,76 +1,84 @@
-// Theme and language: saved on each device, no server involved.
+// Appearance and language: saved on each device, no server involved.
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 import { dictionaries, type Dictionary, type Language } from './i18n'
 
-export const THEMES = ['light', 'dark', 'pink'] as const
-export type Theme = (typeof THEMES)[number]
+const MODES = ['light', 'dark'] as const
+const COLORS = ['blue', 'pink'] as const
+export type Mode = (typeof MODES)[number]
+export type Color = (typeof COLORS)[number]
 
-const THEME_KEY = 'accpal.theme'
+const MODE_KEY = 'accpal.mode'
+const COLOR_KEY = 'accpal.color'
 const LANGUAGE_KEY = 'accpal.language'
 // Colors of the phone's status bar; match --bg in styles.css.
-const BAR_COLORS: Record<Theme, string> = { light: '#f5f5f2', dark: '#101012', pink: '#fff0f6' }
+const BAR_COLORS: Record<Color, Record<Mode, string>> = {
+  blue: { light: '#f7f7f5', dark: '#0e0e10' },
+  pink: { light: '#fcf5f8', dark: '#140c10' },
+}
 
 interface Prefs {
-  theme: Theme
+  mode: Mode
+  color: Color
   language: Language
   t: Dictionary
-  cycleTheme: () => void
+  toggleMode: () => void
+  toggleColor: () => void
   toggleLanguage: () => void
-  /** The signed-in person's favorite theme, used until they pick one. */
-  setDefaultTheme: (theme: Theme | null) => void
+  /** The signed-in person's favorite color, used until they pick one. */
+  setDefaultColor: (color: Color) => void
 }
 
 const PrefsContext = createContext<Prefs | null>(null)
 
-function systemTheme(): Theme {
+function systemMode(): Mode {
   return window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
 }
 
-function savedTheme(): Theme | null {
-  const value = localStorage.getItem(THEME_KEY)
-  return THEMES.find((theme) => theme === value) ?? null
+function saved<T extends string>(key: string, allowed: readonly T[]): T | null {
+  const value = localStorage.getItem(key)
+  return allowed.find((option) => option === value) ?? null
 }
 
-function initialLanguage(): Language {
-  const saved = localStorage.getItem(LANGUAGE_KEY)
-  if (saved === 'en' || saved === 'es') return saved
-  return navigator.language.startsWith('es') ? 'es' : 'en'
-}
+const other = <T,>([first, second]: readonly [T, T], current: T) =>
+  current === first ? second : first
 
 export function PrefsProvider({ children }: { children: ReactNode }) {
-  const [chosen, setChosen] = useState(savedTheme)
-  const [fallback, setDefaultTheme] = useState<Theme | null>(null)
-  const [language, setLanguage] = useState(initialLanguage)
-  const theme = chosen ?? fallback ?? systemTheme()
+  const [chosenMode, setMode] = useState(() => saved(MODE_KEY, MODES))
+  const [chosenColor, setColor] = useState(() => saved(COLOR_KEY, COLORS))
+  const [defaultColor, setDefaultColor] = useState<Color>('blue')
+  const [language, setLanguage] = useState<Language>(
+    () =>
+      saved(LANGUAGE_KEY, ['en', 'es'] as const) ??
+      (navigator.language.startsWith('es') ? 'es' : 'en'),
+  )
+  const mode = chosenMode ?? systemMode()
+  const color = chosenColor ?? defaultColor
 
   useEffect(() => {
-    document.documentElement.dataset.theme = theme
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', BAR_COLORS[theme])
-  }, [theme])
+    Object.assign(document.documentElement.dataset, { mode, color })
+    document
+      .querySelector('meta[name="theme-color"]')
+      ?.setAttribute('content', BAR_COLORS[color][mode])
+  }, [mode, color])
 
   useEffect(() => {
     document.documentElement.lang = language
   }, [language])
 
-  const cycleTheme = () => {
-    const next = THEMES[(THEMES.indexOf(theme) + 1) % THEMES.length]!
-    localStorage.setItem(THEME_KEY, next)
-    setChosen(next)
+  function choose<T extends string>(key: string, set: (value: T) => void, value: T) {
+    localStorage.setItem(key, value)
+    set(value)
   }
 
-  const toggleLanguage = () => {
-    const next = language === 'en' ? 'es' : 'en'
-    localStorage.setItem(LANGUAGE_KEY, next)
-    setLanguage(next)
-  }
-
-  const value = {
-    theme,
+  const value: Prefs = {
+    mode,
+    color,
     language,
     t: dictionaries[language],
-    cycleTheme,
-    toggleLanguage,
-    setDefaultTheme,
+    toggleMode: () => choose(MODE_KEY, setMode, other(MODES, mode)),
+    toggleColor: () => choose(COLOR_KEY, setColor, other(COLORS, color)),
+    toggleLanguage: () => choose(LANGUAGE_KEY, setLanguage, other(['en', 'es'] as const, language)),
+    setDefaultColor,
   }
   return <PrefsContext.Provider value={value}>{children}</PrefsContext.Provider>
 }

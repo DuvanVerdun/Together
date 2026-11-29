@@ -105,7 +105,7 @@ describe('accountability pal', () => {
 })
 
 describe('preferences', () => {
-  it('toggles language and theme, and remembers them', async () => {
+  it('toggles language, mode and color, and remembers them', async () => {
     installFakeApi({ signedInAs: duvanos })
     const { user } = renderUI(<App />)
     await workCard()
@@ -114,20 +114,25 @@ describe('preferences', () => {
     expect(screen.getByRole('region', { name: 'Trabajo' })).toBeInTheDocument()
     expect(localStorage.getItem('accpal.language')).toBe('es')
 
-    const theme = screen.getByRole('button', { name: 'Cambiar tema' })
-    expect(document.documentElement.dataset.theme).toBe('light')
-    await user.click(theme)
-    expect(document.documentElement.dataset.theme).toBe('dark')
-    await user.click(theme)
-    expect(document.documentElement.dataset.theme).toBe('pink')
-    expect(localStorage.getItem('accpal.theme')).toBe('pink')
+    const html = document.documentElement.dataset
+    expect(html).toMatchObject({ mode: 'light', color: 'blue' })
+
+    // Pink works in dark mode too: the two switches are independent.
+    await user.click(screen.getByRole('button', { name: 'Cambiar color' }))
+    await user.click(screen.getByRole('button', { name: 'Claro u oscuro' }))
+    expect(html).toMatchObject({ mode: 'dark', color: 'pink' })
+    expect(localStorage.getItem('accpal.mode')).toBe('dark')
+    expect(localStorage.getItem('accpal.color')).toBe('pink')
+
+    await user.click(screen.getByRole('button', { name: 'Claro u oscuro' }))
+    expect(html).toMatchObject({ mode: 'light', color: 'pink' })
   })
 
-  it('starts pink for the second pal', async () => {
+  it('starts pink for Rulitos', async () => {
     installFakeApi({ signedInAs: rulitos })
     renderUI(<App />)
     await workCard()
-    expect(document.documentElement.dataset.theme).toBe('pink')
+    expect(document.documentElement.dataset.color).toBe('pink')
   })
 })
 

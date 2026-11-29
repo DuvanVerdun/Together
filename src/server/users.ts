@@ -12,17 +12,17 @@ export function getAccounts(env: Env): Account[] {
       id: 'pal1',
       name: env.PAL1_NAME || 'Duvanos',
       password: env.PAL1_PASSWORD ?? '',
-      defaultTheme: null,
+      defaultColor: 'blue',
     },
     {
       id: 'pal2',
       name: env.PAL2_NAME || 'Rulitos',
       password: env.PAL2_PASSWORD ?? '',
-      defaultTheme: 'pink',
+      defaultColor: 'pink',
     },
   ]
 }
 
-export function toPublic({ id, name, defaultTheme }: Account): PublicUser {
-  return { id, name, defaultTheme }
+export function toPublic({ id, name, defaultColor }: Account): PublicUser {
+  return { id, name, defaultColor }
 }

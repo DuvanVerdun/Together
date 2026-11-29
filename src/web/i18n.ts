@@ -13,7 +13,8 @@ const en = {
   noConnection: "Can't reach the server",
   retry: 'Retry',
   loading: 'Loading…',
-  changeTheme: 'Change theme',
+  changeMode: 'Light or dark',
+  changeColor: 'Change color',
   changeLanguage: 'Cambiar a español',
 
   me: 'Me',
@@ -90,7 +91,8 @@ const es: Dictionary = {
   noConnection: 'No se pudo conectar con el servidor',
   retry: 'Reintentar',
   loading: 'Cargando…',
-  changeTheme: 'Cambiar tema',
+  changeMode: 'Claro u oscuro',
+  changeColor: 'Cambiar color',
   changeLanguage: 'Switch to English',
 
   me: 'Yo',
