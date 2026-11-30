@@ -3,27 +3,30 @@ import type { ProofKind, PublicUser } from '../../shared/day'
 import { dayOn, isPerfect } from '../../shared/stats'
 import { api } from '../api'
 import { ActivityCard } from '../cards/ActivityCard'
-import { DurationCard } from '../cards/DurationCard'
 import { EatCard } from '../cards/EatCard'
+import { MeditationCard } from '../cards/MeditationCard'
 import { PlanCard } from '../cards/PlanCard'
 import { ProofButton } from '../cards/ProofButton'
 import { SleepCard } from '../cards/SleepCard'
+import { WorkCard } from '../cards/WorkCard'
 import { formatDate } from '../format'
 import { Icon } from '../Icon'
 import { usePrefs } from '../prefs'
 import type { DaysApi } from '../useDays'
+import type { WorkApi } from '../useWork'
 
 interface Props {
   owner: PublicUser
   history: DaysApi
+  work: WorkApi
   readOnly: boolean
   date: string
   today: string
   onDateChange: (date: string) => void
 }
 
-/** One day: the plan and the five inputs. */
-export function DayView({ owner, history, readOnly, date, today, onDateChange }: Props) {
+/** One day: the plan and the five habits. */
+export function DayView({ owner, history, work, readOnly, date, today, onDateChange }: Props) {
   const { t, language } = usePrefs()
   const day = dayOn(history.days, date)
   const relative = date === today ? t.today : date === addDays(today, -1) ? t.yesterday : null
@@ -91,11 +94,12 @@ export function DayView({ owner, history, readOnly, date, today, onDateChange }:
           onWrite={(plan) => history.save(date, plan ? { plan } : { plan, planDone: false })}
           onToggle={(planDone) => history.save(date, { planDone })}
         />
-        <DurationCard
-          habit="work"
+        <WorkCard
           minutes={day.workMin}
+          link={work.links?.[owner.id]}
           readOnly={readOnly}
-          onChange={(workMin) => history.save(date, { workMin })}
+          onLink={work.link}
+          onUnlink={work.unlink}
         />
         <SleepCard
           sleep={day.sleep}
@@ -116,8 +120,7 @@ export function DayView({ owner, history, readOnly, date, today, onDateChange }:
           onToggle={(activity) => history.save(date, { activity })}
           onNote={(activityNote) => history.save(date, { activityNote })}
         />
-        <DurationCard
-          habit="meditation"
+        <MeditationCard
           minutes={day.meditationMin}
           readOnly={readOnly}
           onChange={(meditationMin) => history.save(date, { meditationMin })}

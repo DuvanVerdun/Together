@@ -4,8 +4,8 @@ import { describe, expect, it, vi } from 'vitest'
 import type { Day, Meals } from '../../shared/day'
 import { renderUI } from '../test/render'
 import { ActivityCard } from './ActivityCard'
-import { DurationCard } from './DurationCard'
 import { EatCard } from './EatCard'
+import { MeditationCard } from './MeditationCard'
 import { ProofButton } from './ProofButton'
 import { SleepCard } from './SleepCard'
 
@@ -22,29 +22,29 @@ function Stateful<T>(props: {
   })
 }
 
-function renderDuration(habit: 'work' | 'meditation', initial = 0) {
+function renderMeditation(initial = 0) {
   const onChange = vi.fn()
   const view = renderUI(
     <Stateful initial={initial} onChange={onChange}>
       {(minutes, change) => (
-        <DurationCard habit={habit} minutes={minutes} readOnly={false} onChange={change} />
+        <MeditationCard minutes={minutes} readOnly={false} onChange={change} />
       )}
     </Stateful>,
   )
   return { ...view, onChange, input: screen.getByRole<HTMLInputElement>('textbox') }
 }
 
-describe('DurationCard', () => {
+describe('MeditationCard', () => {
   it('adds and removes time with one tap', async () => {
-    const { user, input } = renderDuration('work')
-    await user.click(screen.getByRole('button', { name: '+1h' }))
-    await user.click(screen.getByRole('button', { name: '+30m' }))
-    await user.click(screen.getByRole('button', { name: '−15m' }))
-    expect(input).toHaveValue('1h 15m')
+    const { user, input } = renderMeditation()
+    await user.click(screen.getByRole('button', { name: '+10m' }))
+    await user.click(screen.getByRole('button', { name: '+5m' }))
+    await user.click(screen.getByRole('button', { name: '−1m' }))
+    expect(input).toHaveValue('14m')
   })
 
   it('accepts a typed amount', async () => {
-    const { user, input, onChange } = renderDuration('meditation')
+    const { user, input, onChange } = renderMeditation()
     await user.clear(input)
     await user.type(input, '8{Enter}')
     expect(onChange).toHaveBeenLastCalledWith(8)
@@ -52,21 +52,21 @@ describe('DurationCard', () => {
   })
 
   it('ignores text it does not understand', async () => {
-    const { user, input, onChange } = renderDuration('work', 60)
+    const { user, input, onChange } = renderMeditation(60)
     await user.clear(input)
     await user.type(input, 'lots')
-    expect(screen.getByText('Type 45m or 1h 20m')).toBeInTheDocument()
+    expect(screen.getByText('Type 8 or 1h 20m')).toBeInTheDocument()
     await user.tab()
     expect(onChange).not.toHaveBeenCalled()
     expect(input).toHaveValue('1h')
   })
 
   it('resets by typing zero', async () => {
-    const { user, input, onChange } = renderDuration('work', 60)
+    const { user, input, onChange } = renderMeditation(60)
     await user.clear(input)
     await user.type(input, '0{Enter}')
     expect(onChange).toHaveBeenLastCalledWith(0)
-    expect(screen.getByRole('button', { name: '−15m' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: '−1m' })).toBeDisabled()
   })
 })
 

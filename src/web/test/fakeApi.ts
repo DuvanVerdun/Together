@@ -1,14 +1,35 @@
 // A tiny in-memory stand-in for the server, for whole-app tests.
 import { vi } from 'vitest'
 import { emptyDay, type Day, type PublicUser } from '../../shared/day'
+import type { WorkLink, WorkLinks, WorkSession } from '../../shared/work'
 
 export const duvanos: PublicUser = { id: 'pal1', name: 'Duvanos', defaultColor: 'blue' }
 export const rulitos: PublicUser = { id: 'pal2', name: 'Rulitos', defaultColor: 'pink' }
 
-export function installFakeApi({ signedInAs = null as PublicUser | null, days = {} as Record<string, Day[]> } = {}) {
+/** The only key the pretend ExecutionOS accepts. */
+export const GOOD_KEY = 'good-key'
+
+/** A link whose sessions ended at noon, local time, on the given days. */
+export function linked(username: string, minutesByDate: Record<string, number> = {}): WorkLink {
+  const sessions: WorkSession[] = Object.entries(minutesByDate).map(([date, minutes]) => ({
+    endedAt: new Date(`${date}T12:00:00`).toISOString(),
+    seconds: minutes * 60,
+  }))
+  return { username, status: 'ok', sessions }
+}
+
+export function installFakeApi({
+  signedInAs = null as PublicUser | null,
+  days = {} as Record<string, Day[]>,
+  work = {} as WorkLinks,
+  /** What linking with the good key brings. */
+  account = linked('duvan'),
+} = {}) {
   const state = {
     me: signedInAs,
     days: new Map<string, Day[]>(Object.entries(days)),
+    work: { [duvanos.id]: null, [rulitos.id]: null, ...work } as WorkLinks,
+    syncs: 0,
     saved: [] as { date: string; patch: Partial<Day> }[],
     failSaves: false,
   }
@@ -34,6 +55,16 @@ export function installFakeApi({ signedInAs = null as PublicUser | null, days = 
     }
     if (url.pathname === '/api/session') {
       return reply({ me: state.me, partner: state.me.id === duvanos.id ? rulitos : duvanos })
+    }
+    if (url.pathname.startsWith('/api/work')) {
+      if (url.pathname === '/api/work/sync') state.syncs++
+      if (url.pathname === '/api/work/link') {
+        if (method === 'PUT' && JSON.parse(init.body as string).key !== GOOD_KEY) {
+          return reply({}, 422)
+        }
+        state.work = { ...state.work, [state.me.id]: method === 'PUT' ? account : null }
+      }
+      return reply({ links: state.work })
     }
     if (url.pathname === '/api/days') {
       return reply({ days: state.days.get(url.searchParams.get('user')!) ?? [] })

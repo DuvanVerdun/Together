@@ -1,4 +1,5 @@
-import type { Day, DayPatch, ProofKind, PublicUser } from '../shared/day'
+import type { DayPatch, LoggedDay, ProofKind, PublicUser } from '../shared/day'
+import type { WorkLinks } from '../shared/work'
 
 export interface Session {
   me: PublicUser
@@ -32,6 +33,12 @@ const send = (method: string, body: unknown): RequestInit => ({
   body: JSON.stringify(body),
 })
 
+/** Every work request answers with both people's links. */
+async function workLinks(path: string, init?: RequestInit): Promise<WorkLinks> {
+  const response = await request(path, init)
+  return ((await response.json()) as { links: WorkLinks }).links
+}
+
 export const api = {
   async users(): Promise<PublicUser[]> {
     const response = await request('/api/users')
@@ -46,13 +53,17 @@ export const api = {
   async logout() {
     await request('/api/logout', { method: 'POST' })
   },
-  async days(userId: string, from: string, to: string): Promise<Day[]> {
+  async days(userId: string, from: string, to: string): Promise<LoggedDay[]> {
     const response = await request(`/api/days?user=${userId}&from=${from}&to=${to}`)
-    return ((await response.json()) as { days: Day[] }).days
+    return ((await response.json()) as { days: LoggedDay[] }).days
   },
   async saveDay(date: string, patch: DayPatch) {
     await request(`/api/days/${date}`, send('PATCH', patch))
   },
+  work: () => workLinks('/api/work'),
+  syncWork: () => workLinks('/api/work/sync', { method: 'POST' }),
+  linkWork: (key: string) => workLinks('/api/work/link', send('PUT', { key })),
+  unlinkWork: () => workLinks('/api/work/link', { method: 'DELETE' }),
   proofUrl(userId: string, date: string, kind: ProofKind): string {
     return `/api/proofs/${date}/${kind}?user=${userId}`
   },

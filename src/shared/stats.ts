@@ -1,10 +1,19 @@
 import { addDays, lastDays } from './dates'
-import { doneCount, emptyDay, HABITS, isDone, MEALS, type Day, type Habit } from './day'
+import {
+  doneCount,
+  emptyDay,
+  HABITS,
+  isDone,
+  MEALS,
+  type Day,
+  type Habit,
+  type LoggedDay,
+} from './day'
 import { averageClock, sleepMinutes } from './time'
 
 export type DaysByDate = ReadonlyMap<string, Day>
 
-export function indexDays(days: Day[]): Map<string, Day> {
+export function indexDays<T extends LoggedDay>(days: T[]): Map<string, T> {
   return new Map(days.map((day) => [day.date, day]))
 }
 

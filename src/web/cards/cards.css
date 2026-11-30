@@ -1,4 +1,4 @@
-/* The plan and the five inputs. No borders: space and a soft surface separate things. */
+/* The plan and the five habits. No borders: space and a soft surface separate things. */
 .cards {
   display: grid;
   gap: 12px;
@@ -83,32 +83,61 @@ p.plan-text {
   gap: 6px;
 }
 
-/* Work and meditation */
-.duration {
-  border: 0;
-  border-radius: 12px;
-  background: transparent;
+/* Work: the day's time, or the field that links ExecutionOS */
+.card[data-habit='work'] .card-body {
+  justify-content: center;
   text-align: center;
-  font-size: 22px;
-  font-weight: 650;
-  letter-spacing: -0.02em;
-  padding: 2px 6px;
 }
-.card > header .duration {
-  width: 108px;
-  text-align: right;
-}
-.duration:hover:enabled,
-.duration:focus {
-  background: var(--sunken);
-}
-.card[data-habit='work'] .duration {
-  width: 100%;
-  margin: auto 0;
+.work-time {
   font-size: 48px;
   font-weight: 700;
   line-height: 1.15;
   letter-spacing: -0.035em;
+}
+.work-note {
+  font-size: 13px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.work-note.error {
+  color: var(--error);
+}
+.work-link {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.key-row {
+  display: flex;
+  gap: 8px;
+}
+.key-row .primary {
+  flex: none;
+  min-height: 46px;
+}
+.unlink {
+  align-self: center;
+  min-height: 32px;
+  background: transparent;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* Meditation */
+.duration {
+  width: 108px;
+  padding: 2px 6px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  text-align: right;
+  font-size: 22px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+.duration:hover:enabled,
+.duration:focus {
+  background: var(--sunken);
 }
 .chips {
   display: grid;

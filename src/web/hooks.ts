@@ -16,6 +16,26 @@ export function useToday(): string {
   return today
 }
 
+const REFRESH_MS = 60_000
+
+/** Runs now, when you come back to the app, and once a minute while it is visible. */
+export function useRefresh(refresh: () => void) {
+  useEffect(() => {
+    refresh()
+    const again = () => {
+      if (document.visibilityState === 'visible') refresh()
+    }
+    document.addEventListener('visibilitychange', again)
+    window.addEventListener('focus', again)
+    const timer = setInterval(again, REFRESH_MS)
+    return () => {
+      document.removeEventListener('visibilitychange', again)
+      window.removeEventListener('focus', again)
+      clearInterval(timer)
+    }
+  }, [refresh])
+}
+
 export type Screen = 'today' | 'summary'
 
 const onHashChange = (onChange: () => void) => {

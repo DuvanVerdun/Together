@@ -1,12 +1,14 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useMemo, useRef, useState } from 'react'
 import { addDays } from '../shared/dates'
-import type { Day, DayPatch, ProofKind } from '../shared/day'
-import { dayOn, indexDays, type DaysByDate } from '../shared/stats'
+import { emptyDay, type DayPatch, type LoggedDay, type ProofKind } from '../shared/day'
+import { indexDays, type DaysByDate } from '../shared/stats'
+import { addWork, type WorkSession } from '../shared/work'
 import { api } from './api'
+import { useRefresh } from './hooks'
 import { compressImage } from './image'
 
 const HISTORY_DAYS = 365
-const REFRESH_MS = 60_000
+const NO_SESSIONS: WorkSession[] = []
 
 export interface DaysApi {
   days: DaysByDate
@@ -23,8 +25,9 @@ export interface DaysApi {
  * One person's history. Changes show instantly and are sent to the server one at
  * a time, in order, so quick taps can never overwrite each other.
  */
-export function useDays(userId: string, today: string): DaysApi {
-  const [days, setDays] = useState<DaysByDate>(() => new Map())
+export function useDays(userId: string, today: string, sessions = NO_SESSIONS): DaysApi {
+  const [logged, setLogged] = useState<ReadonlyMap<string, LoggedDay>>(() => new Map())
+  const days = useMemo(() => addWork(logged, sessions), [logged, sessions])
   const [state, setState] = useState<DaysApi['state']>('loading')
   const [failed, setFailed] = useState(false)
   const queue = useRef(Promise.resolve())
@@ -36,7 +39,7 @@ export function useDays(userId: string, today: string): DaysApi {
       try {
         const list = await api.days(userId, addDays(today, -HISTORY_DAYS), today)
         // Skip stale data if something changed while it was loading.
-        if (editsBefore === edits.current) setDays(indexDays(list))
+        if (editsBefore === edits.current) setLogged(indexDays(list))
         setState('ready')
       } catch {
         setState((current) => (current === 'ready' ? current : 'error'))
@@ -44,26 +47,15 @@ export function useDays(userId: string, today: string): DaysApi {
     })
   }, [userId, today])
 
-  // Load now, then refresh when returning to the app and once a minute.
-  useEffect(() => {
-    reload()
-    const refresh = () => {
-      if (document.visibilityState === 'visible') reload()
-    }
-    document.addEventListener('visibilitychange', refresh)
-    window.addEventListener('focus', refresh)
-    const timer = setInterval(refresh, REFRESH_MS)
-    return () => {
-      document.removeEventListener('visibilitychange', refresh)
-      window.removeEventListener('focus', refresh)
-      clearInterval(timer)
-    }
-  }, [reload])
+  useRefresh(reload)
 
-  function change(date: string, update: (day: Day) => Day, send: () => Promise<unknown>) {
+  const update = (date: string, apply: (day: LoggedDay) => LoggedDay) =>
+    setLogged((current) => new Map(current).set(date, apply(current.get(date) ?? emptyDay(date))))
+
+  function change(date: string, apply: (day: LoggedDay) => LoggedDay, send: () => Promise<unknown>) {
     edits.current++
     setFailed(false)
-    setDays((current) => new Map(current).set(date, update(dayOn(current, date))))
+    update(date, apply)
     queue.current = queue.current.then(async () => {
       try {
         await send()
@@ -92,11 +84,7 @@ export function useDays(userId: string, today: string): DaysApi {
         (day) => day,
         async () => {
           await api.uploadProof(date, kind, await compressImage(file))
-          setDays((current) => {
-            const day = dayOn(current, date)
-            const proofs = [...new Set([...day.proofs, kind])]
-            return new Map(current).set(date, { ...day, proofs })
-          })
+          update(date, (day) => ({ ...day, proofs: [...new Set([...day.proofs, kind])] }))
         },
       ),
     removeProof: (date, kind) =>

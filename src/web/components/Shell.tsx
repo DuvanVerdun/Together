@@ -5,6 +5,7 @@ import { Icon } from '../Icon'
 import { usePrefs } from '../prefs'
 import { Summary } from '../summary/Summary'
 import { useDays } from '../useDays'
+import { useWork } from '../useWork'
 import { DayView } from './DayView'
 import { People } from './People'
 import { Settings, SettingsMenu } from './Settings'
@@ -24,8 +25,9 @@ export function Shell({ session, onSignedOut }: { session: Session; onSignedOut:
   const [picked, setPicked] = useState<string | null>(null)
   const date = picked ?? today
 
-  const mine = useDays(session.me.id, today)
-  const theirs = useDays(session.partner.id, today)
+  const work = useWork()
+  const mine = useDays(session.me.id, today, work.links?.[session.me.id]?.sessions)
+  const theirs = useDays(session.partner.id, today, work.links?.[session.partner.id]?.sessions)
   const readOnly = viewing === session.partner.id
   const owner = readOnly ? session.partner : session.me
   const history = readOnly ? theirs : mine
@@ -74,6 +76,7 @@ export function Shell({ session, onSignedOut }: { session: Session; onSignedOut:
       <DayView
         owner={owner}
         history={history}
+        work={work}
         readOnly={readOnly}
         date={date}
         today={today}

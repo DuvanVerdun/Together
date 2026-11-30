@@ -1,27 +1,21 @@
-// Work and meditation: tap a chip to add time, or type the exact amount.
+// Tap a chip to add time, or type the exact amount.
 import { useState } from 'react'
 import { formatDuration, MINUTES_PER_DAY, parseDuration } from '../../shared/time'
 import { usePrefs } from '../prefs'
 import { Card } from './Card'
 
-export const DURATION_STEPS = {
-  work: [-15, 15, 30, 60],
-  meditation: [-1, 1, 5, 10],
-}
+const STEPS = [-1, 1, 5, 10]
 
 interface Props {
-  habit: keyof typeof DURATION_STEPS
   minutes: number
   readOnly: boolean
   onChange: (minutes: number) => void
 }
 
-export function DurationCard({ habit, minutes, readOnly, onChange }: Props) {
+export function MeditationCard({ minutes, readOnly, onChange }: Props) {
   const { t } = usePrefs()
   const [draft, setDraft] = useState<string | null>(null)
   const typed = draft === null ? null : parseDuration(draft)
-  // Work is the priority: its number gets the whole width.
-  const large = habit === 'work'
 
   function commit() {
     if (typed !== null && typed !== minutes) onChange(typed)
@@ -33,8 +27,8 @@ export function DurationCard({ habit, minutes, readOnly, onChange }: Props) {
   const input = (
     <input
       className="duration"
-      aria-label={t.habits[habit]}
-      inputMode={habit === 'meditation' ? 'numeric' : 'text'}
+      aria-label={t.habits.meditation}
+      inputMode="numeric"
       enterKeyHint="done"
       autoComplete="off"
       value={draft ?? formatDuration(minutes)}
@@ -49,11 +43,10 @@ export function DurationCard({ habit, minutes, readOnly, onChange }: Props) {
   )
 
   return (
-    <Card habit={habit} done={minutes > 0} readOnly={readOnly} value={!large && input}>
-      {large && input}
+    <Card habit="meditation" done={minutes > 0} readOnly={readOnly} value={input}>
       {!readOnly && (
         <div className="chips">
-          {DURATION_STEPS[habit].map((step) => (
+          {STEPS.map((step) => (
             <button
               key={step}
               className="chip"

@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { toISODate } from '../shared/dates'
 import { emptyDay } from '../shared/day'
 import { App } from './App'
-import { duvanos, installFakeApi, rulitos } from './test/fakeApi'
+import { duvanos, GOOD_KEY, installFakeApi, linked, rulitos } from './test/fakeApi'
 import { renderUI } from './test/render'
 
 const today = toISODate(new Date())
@@ -57,17 +57,18 @@ describe('logging', () => {
   it('saves every tap in order', async () => {
     const server = installFakeApi({ signedInAs: duvanos })
     const { user } = renderUI(<App />)
-    const work = await workCard()
+    await workCard()
+    const meditation = card('Meditation')
 
-    await user.click(work.getByRole('button', { name: '+30m' }))
-    await user.click(work.getByRole('button', { name: '+1h' }))
+    await user.click(meditation.getByRole('button', { name: '+5m' }))
+    await user.click(meditation.getByRole('button', { name: '+10m' }))
 
-    expect(work.getByRole('textbox')).toHaveValue('1h 30m')
-    expect(button(/Duvanos/)).toHaveTextContent('1/5 · 1h 30m')
+    expect(meditation.getByRole('textbox')).toHaveValue('15m')
+    expect(button(/Duvanos/)).toHaveTextContent('1/5 · 0m')
     await waitFor(() =>
       expect(server.saved).toEqual([
-        { date: today, patch: { workMin: 30 } },
-        { date: today, patch: { workMin: 90 } },
+        { date: today, patch: { meditationMin: 5 } },
+        { date: today, patch: { meditationMin: 15 } },
       ]),
     )
     // Success is silent.
@@ -78,11 +79,12 @@ describe('logging', () => {
     const server = installFakeApi({ signedInAs: duvanos })
     server.failSaves = true
     const { user } = renderUI(<App />)
-    const work = await workCard()
+    await workCard()
+    const meditation = card('Meditation')
 
-    await user.click(work.getByRole('button', { name: '+30m' }))
+    await user.click(meditation.getByRole('button', { name: '+5m' }))
 
-    await waitFor(() => expect(work.getByRole('textbox')).toHaveValue('0m'))
+    await waitFor(() => expect(meditation.getByRole('textbox')).toHaveValue('0m'))
     expect(screen.getByRole('alert')).toHaveTextContent("Couldn't save")
   })
 
@@ -93,7 +95,7 @@ describe('logging', () => {
 
     expect(button('Next day')).toBeDisabled()
     await user.click(button('Previous day'))
-    await user.click(card('Work').getByRole('button', { name: '+1h' }))
+    await user.click(card('Meditation').getByRole('button', { name: '+1m' }))
 
     expect(await heading('Yesterday')).toBeInTheDocument()
     await waitFor(() => expect(server.saved).toHaveLength(1))
@@ -127,13 +129,16 @@ describe('logging', () => {
   it('celebrates a perfect day', async () => {
     const perfect = {
       ...emptyDay(today),
-      workMin: 60,
       sleep: { start: '23:00', end: '07:00' },
       meals: { breakfast: 'good', lunch: 'good', dinner: 'good' } as const,
       activity: true,
       meditationMin: 5,
     }
-    installFakeApi({ signedInAs: duvanos, days: { [duvanos.id]: [perfect] } })
+    installFakeApi({
+      signedInAs: duvanos,
+      days: { [duvanos.id]: [perfect] },
+      work: { [duvanos.id]: linked('duvan', { [today]: 60 }) },
+    })
     renderUI(<App />)
 
     expect(await screen.findByText('Perfect day')).toBeInTheDocument()
@@ -141,11 +146,53 @@ describe('logging', () => {
   })
 })
 
+describe('ExecutionOS', () => {
+  it("links with a key, then fills in today's work time", async () => {
+    const server = installFakeApi({
+      signedInAs: duvanos,
+      account: linked('duvan', { [today]: 95 }),
+    })
+    const { user } = renderUI(<App />)
+    const work = await workCard()
+    const input = await work.findByRole('textbox', { name: 'Paste your key' })
+    // Opening the app asks for fresh data.
+    expect(server.syncs).toBe(1)
+
+    await user.type(input, GOOD_KEY)
+    await user.click(work.getByRole('button', { name: 'Link' }))
+
+    expect(await work.findByText('Linked to ExecutionOS · duvan')).toBeInTheDocument()
+    expect(work.getByText('1h 35m')).toBeInTheDocument()
+    expect(button(/Duvanos/)).toHaveTextContent('1/5 · 1h 35m')
+    expect(work.queryByRole('textbox')).not.toBeInTheDocument()
+
+    await user.click(work.getByRole('button', { name: 'Unlink' }))
+    expect(await work.findByRole('textbox', { name: 'Paste your key' })).toBeInTheDocument()
+    expect(button(/Duvanos/)).toHaveTextContent('0/5 · 0m')
+  })
+
+  it('refreshes when you come back to the app', async () => {
+    const server = installFakeApi({
+      signedInAs: duvanos,
+      work: { [duvanos.id]: linked('duvan', { [today]: 30 }) },
+    })
+    renderUI(<App />)
+    const work = await workCard()
+    expect(await work.findByText('30m')).toBeInTheDocument()
+
+    server.work = { ...server.work, [duvanos.id]: linked('duvan', { [today]: 90 }) }
+    window.dispatchEvent(new Event('focus'))
+
+    expect(await work.findByText('1h 30m')).toBeInTheDocument()
+  })
+})
+
 describe('accountability pal', () => {
   it("shows the partner's day without letting you edit it", async () => {
     installFakeApi({
       signedInAs: duvanos,
-      days: { [rulitos.id]: [{ ...emptyDay(today), workMin: 150, activity: true }] },
+      days: { [rulitos.id]: [{ ...emptyDay(today), activity: true }] },
+      work: { [rulitos.id]: linked('rulitos', { [today]: 150 }) },
     })
     const { user } = renderUI(<App />)
     await workCard()
@@ -155,9 +202,9 @@ describe('accountability pal', () => {
 
     await user.click(button(/Rulitos/))
     expect(screen.getByText(/read only/)).toBeInTheDocument()
-    expect(card('Work').getByRole('textbox')).toHaveValue('2h 30m')
-    expect(card('Work').getByRole('textbox')).toBeDisabled()
-    expect(screen.queryByRole('button', { name: '+30m' })).not.toBeInTheDocument()
+    expect(card('Work').getByText('2h 30m')).toBeInTheDocument()
+    expect(card('Work').queryByRole('button')).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: '+5m' })).not.toBeInTheDocument()
 
     await user.click(button('Summary'))
     await screen.findByRole('region', { name: 'Time worked' })
