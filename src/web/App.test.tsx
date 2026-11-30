@@ -1,6 +1,6 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { toISODate } from '../shared/dates'
+import { addDays, toISODate } from '../shared/dates'
 import { emptyDay } from '../shared/day'
 import { App } from './App'
 import { duvanos, GOOD_KEY, installFakeApi, linked, rulitos } from './test/fakeApi'
@@ -184,6 +184,40 @@ describe('ExecutionOS', () => {
     window.dispatchEvent(new Event('focus'))
 
     expect(await work.findByText('1h 30m')).toBeInTheDocument()
+  })
+})
+
+describe('playing together', () => {
+  /** A day with the first `count` of three habits done. */
+  const did = (date: string, count: number) => ({
+    ...emptyDay(date),
+    activity: count > 0,
+    meditationMin: count > 1 ? 5 : 0,
+    sleep: count > 2 ? { start: '23:00', end: '07:00' } : null,
+  })
+  const flame = () => screen.getByRole('img', { name: /Team flame/ })
+
+  it('shares one flame, lit once both did three habits today', async () => {
+    const yesterday = addDays(today, -1)
+    const server = installFakeApi({
+      signedInAs: duvanos,
+      days: {
+        [duvanos.id]: [did(yesterday, 3), did(today, 2)],
+        [rulitos.id]: [did(yesterday, 3), did(today, 3)],
+      },
+    })
+    const { user } = renderUI(<App />)
+    await workCard()
+
+    await waitFor(() => expect(flame()).toHaveAccessibleName('Team flame: 1 day streak'))
+    expect(flame()).toHaveAttribute('data-lit', 'false')
+
+    await user.type(card('Sleep').getByLabelText('Bedtime'), '23:00')
+    await user.type(card('Sleep').getByLabelText('Wake up'), '07:00')
+
+    expect(flame()).toHaveAccessibleName('Team flame: 2 day streak')
+    expect(flame()).toHaveAttribute('data-lit', 'true')
+    await waitFor(() => expect(server.saved).not.toHaveLength(0))
   })
 })
 

@@ -4,10 +4,12 @@ import {
   daysRecorded,
   daysSinceFirst,
   indexDays,
+  isTeamDay,
   lastWeeks,
   streak,
   summarize,
   tallyPlans,
+  teamStreak,
 } from './stats'
 
 const day = (date: string, changes: Partial<Day>): Day => ({ ...emptyDay(date), ...changes })
@@ -80,6 +82,33 @@ describe('tallyPlans', () => {
 
     const checked = [...plans, day('2026-03-10', { plan: 'Run', planDone: true })]
     expect(tallyPlans(checked, '2026-03-10')).toEqual({ done: 2, total: 3 })
+  })
+})
+
+describe('team flame', () => {
+  const three = { activity: true, meditationMin: 5, sleep: { start: '23:00', end: '07:00' } }
+  const mine = indexDays([
+    day('2026-03-01', three),
+    day('2026-03-02', three),
+    day('2026-03-03', three),
+    day('2026-03-04', three),
+  ])
+  const theirs = indexDays([
+    day('2026-03-01', three),
+    day('2026-03-02', { activity: true, meditationMin: 5 }), // Only two.
+    day('2026-03-03', three),
+    day('2026-03-04', three),
+  ])
+
+  it('needs three habits from both', () => {
+    expect(isTeamDay(mine, theirs, '2026-03-01')).toBe(true)
+    expect(isTeamDay(mine, theirs, '2026-03-02')).toBe(false)
+    expect(teamStreak(mine, theirs, '2026-03-04')).toBe(2)
+  })
+
+  it('stays alive until today is over', () => {
+    expect(teamStreak(mine, theirs, '2026-03-05')).toBe(2)
+    expect(teamStreak(mine, theirs, '2026-03-06')).toBe(0)
   })
 })
 

@@ -98,6 +98,44 @@
   transition: stroke-dasharray 0.4s;
 }
 
+/* The flame you share, between your names */
+.team {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  align-self: center;
+  min-width: 22px;
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.2;
+  color: var(--muted);
+  transition: color 0.3s;
+}
+.team[data-lit='true'] {
+  color: var(--accent);
+}
+.team[data-lit='true'] .icon {
+  fill: currentColor;
+  animation: pop 0.5s ease;
+}
+.team small {
+  display: none;
+}
+/* In the sidebar it sits under the first ring, with room for its name. */
+.sidebar .team {
+  flex-direction: row;
+  align-self: flex-start;
+  gap: 8px;
+  padding-left: 20px;
+}
+.sidebar .team small {
+  display: inline;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--muted);
+}
+
 /* Settings */
 .settings {
   display: flex;

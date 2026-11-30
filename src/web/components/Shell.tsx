@@ -45,6 +45,7 @@ export function Shell({ session, onSignedOut }: { session: Session; onSignedOut:
       ]}
       selected={viewing}
       date={screen === 'today' ? date : today}
+      today={today}
       onSelect={setViewing}
     />
   )

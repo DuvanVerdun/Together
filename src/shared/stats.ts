@@ -29,11 +29,7 @@ export function isPerfect(day: Day): boolean {
  * Consecutive days achieved, ending today. An unfinished today does not break
  * the streak: counting then starts from yesterday.
  */
-export function streak(days: DaysByDate, goal: Habit | 'perfect', today: string): number {
-  const achieved = (date: string) => {
-    const day = dayOn(days, date)
-    return goal === 'perfect' ? isPerfect(day) : isDone(day, goal)
-  }
+function consecutive(today: string, achieved: (date: string) => boolean): number {
   let date = achieved(today) ? today : addDays(today, -1)
   let count = 0
   while (achieved(date)) {
@@ -41,6 +37,25 @@ export function streak(days: DaysByDate, goal: Habit | 'perfect', today: string)
     date = addDays(date, -1)
   }
   return count
+}
+
+export function streak(days: DaysByDate, goal: Habit | 'perfect', today: string): number {
+  return consecutive(today, (date) => {
+    const day = dayOn(days, date)
+    return goal === 'perfect' ? isPerfect(day) : isDone(day, goal)
+  })
+}
+
+/** Habits each of you needs for a day to count for the team flame. */
+export const TEAM_GOAL = 3
+
+/** Whether both of you did enough on that day. */
+export function isTeamDay(mine: DaysByDate, theirs: DaysByDate, date: string): boolean {
+  return [mine, theirs].every((days) => doneCount(dayOn(days, date)) >= TEAM_GOAL)
+}
+
+export function teamStreak(mine: DaysByDate, theirs: DaysByDate, today: string): number {
+  return consecutive(today, (date) => isTeamDay(mine, theirs, date))
 }
 
 /** How many days there are from the first one with something recorded until today. */

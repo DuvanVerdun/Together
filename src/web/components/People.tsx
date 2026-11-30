@@ -1,7 +1,9 @@
 // Switches between the two of you, and is also the at-a-glance accountability check.
+import { Fragment } from 'react'
 import { doneCount, HABITS, type PublicUser } from '../../shared/day'
-import { dayOn } from '../../shared/stats'
+import { dayOn, isTeamDay, TEAM_GOAL, teamStreak, type DaysByDate } from '../../shared/stats'
 import { formatDuration } from '../../shared/time'
+import { Icon } from '../Icon'
 import { usePrefs } from '../prefs'
 import type { DaysApi } from '../useDays'
 
@@ -29,32 +31,61 @@ function Ring({ initial, progress }: { initial: string; progress: number }) {
   )
 }
 
+/** Days in a row you both did enough. It lights up once today counts. */
+function TeamFlame({ days, today }: { days: [DaysByDate, DaysByDate]; today: string }) {
+  const { t } = usePrefs()
+  const count = teamStreak(...days, today)
+  return (
+    <span
+      className="team"
+      data-lit={isTeamDay(...days, today)}
+      role="img"
+      aria-label={t.teamStreak(count)}
+      title={t.teamRule(TEAM_GOAL)}
+    >
+      <Icon name="flame" />
+      {count}
+      <small>{t.together}</small>
+    </span>
+  )
+}
+
+type Person = { user: PublicUser; history: DaysApi }
+
 interface Props {
-  people: { user: PublicUser; history: DaysApi }[]
+  people: [Person, Person]
   selected: string
+  /** The day the rings show. */
   date: string
+  today: string
   onSelect: (userId: string) => void
 }
 
-export function People({ people, selected, date, onSelect }: Props) {
+export function People({ people, selected, date, today, onSelect }: Props) {
   const { t } = usePrefs()
+  const [first, second] = people
   return (
     <div className="people" role="group" aria-label={t.person}>
-      {people.map(({ user, history }) => {
+      {people.map(({ user, history }, index) => {
         const day = dayOn(history.days, date)
         const done = doneCount(day)
         return (
-          <button key={user.id} aria-pressed={user.id === selected} onClick={() => onSelect(user.id)}>
-            <Ring initial={user.name.charAt(0).toUpperCase()} progress={done / HABITS.length} />
-            <span className="people-text">
-              <strong>{user.name}</strong>
-              <small>
-                {history.state === 'ready'
-                  ? `${done}/${HABITS.length} · ${formatDuration(day.workMin)}`
-                  : '…'}
-              </small>
-            </span>
-          </button>
+          <Fragment key={user.id}>
+            {index === 1 && (
+              <TeamFlame days={[first.history.days, second.history.days]} today={today} />
+            )}
+            <button aria-pressed={user.id === selected} onClick={() => onSelect(user.id)}>
+              <Ring initial={user.name.charAt(0).toUpperCase()} progress={done / HABITS.length} />
+              <span className="people-text">
+                <strong>{user.name}</strong>
+                <small>
+                  {history.state === 'ready'
+                    ? `${done}/${HABITS.length} · ${formatDuration(day.workMin)}`
+                    : '…'}
+                </small>
+              </span>
+            </button>
+          </Fragment>
         )
       })}
     </div>
