@@ -20,6 +20,11 @@ export function isISODate(value: string): boolean {
   return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(value)
 }
 
+/** 0 on a Monday, 6 on a Sunday. */
+export function daysSinceMonday(iso: string): number {
+  return (new Date(`${iso}T00:00:00Z`).getUTCDay() + 6) % 7
+}
+
 /** How many days go from `start` to `end`, counting both. */
 export function countDays(start: string, end: string): number {
   // Both parse as UTC midnight, so the difference is always whole days.

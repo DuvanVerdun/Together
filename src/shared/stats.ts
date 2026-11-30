@@ -1,4 +1,4 @@
-import { addDays, countDays, lastDays } from './dates'
+import { addDays, countDays, daysSinceMonday, lastDays } from './dates'
 import {
   doneCount,
   emptyDay,
@@ -52,10 +52,10 @@ export function daysRecorded(all: DaysByDate, today: string): number {
   return countDays(first, today)
 }
 
-/** The `count` weeks ending today, oldest first, each one as its seven days. */
-export function lastWeeks(all: DaysByDate, today: string, count: number): Day[][] {
-  const days = lastDays(today, count * 7).map((date) => dayOn(all, date))
-  return Array.from({ length: count }, (_, week) => days.slice(week * 7, week * 7 + 7))
+/** Every day of the last `count` weeks, from a Monday up to today. */
+export function lastWeeks(all: DaysByDate, today: string, count: number): Day[] {
+  const length = (count - 1) * 7 + daysSinceMonday(today) + 1
+  return lastDays(today, length).map((date) => dayOn(all, date))
 }
 
 /** How many of these days came since a habit was first done, that one included. */

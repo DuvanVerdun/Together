@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { HABITS, isDone, type Day, type Habit } from '../../shared/day'
+import { HABITS, isDone, type Habit } from '../../shared/day'
 import {
   daysRecorded,
   daysSinceFirst,
@@ -19,7 +19,7 @@ import './summary.css'
 
 const RANGES = [7, 30, 'all'] as const
 type Range = (typeof RANGES)[number]
-// All time draws one dot per week, as many as the 30 days have.
+// All time draws a column per week, as many columns as the 30 days have.
 const WEEKS = 30
 
 interface Props {
@@ -95,11 +95,10 @@ interface HabitListProps {
   allTime: boolean
 }
 
-// One row per habit: its number, a dot for every day or week, and the current streak.
+// One row per habit: its number, a dot for every day, and the current streak.
 function HabitList({ stats, days, today, allTime }: HabitListProps) {
   const { t, language } = usePrefs()
-  const columns = allTime ? lastWeeks(days, today, WEEKS) : stats.days.map((day) => [day])
-  const short = (day: Day) => formatDate(day.date, language, { month: 'short', day: 'numeric' })
+  const dots = allTime ? lastWeeks(days, today, WEEKS) : stats.days
 
   return (
     <section className="card" aria-label={t.habitsTitle}>
@@ -120,24 +119,18 @@ function HabitList({ stats, days, today, allTime }: HabitListProps) {
                 <p>{main}</p>
                 {detail && <small>{detail}</small>}
               </div>
-              <div className="dots" role="img" aria-label={t.achievedDays(achieved, total)}>
-                {columns.map((column) => {
-                  const first = column[0]!
-                  const done = column.filter((day) => isDone(day, habit)).length
-                  return (
-                    <span
-                      key={first.date}
-                      data-on={done > 0}
-                      // A week gets brighter the more of its days were done.
-                      style={done ? { opacity: 0.35 + (0.65 * done) / column.length } : undefined}
-                      title={
-                        column.length === 1
-                          ? short(first)
-                          : `${short(first)} – ${short(column.at(-1)!)}: ${t.achievedDays(done, column.length)}`
-                      }
-                    />
-                  )
-                })}
+              <div
+                className={allTime ? 'dots weeks' : 'dots'}
+                role="img"
+                aria-label={t.achievedDays(achieved, total)}
+              >
+                {dots.map((day) => (
+                  <span
+                    key={day.date}
+                    data-on={isDone(day, habit)}
+                    title={formatDate(day.date, language, { month: 'short', day: 'numeric' })}
+                  />
+                ))}
               </div>
               <span
                 className="streak"

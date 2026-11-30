@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { addDays, countDays, isISODate, lastDays, toISODate } from './dates'
+import { addDays, countDays, daysSinceMonday, isISODate, lastDays, toISODate } from './dates'
 import { dayPatchSchema, doneCount, emptyDay, isDone } from './day'
 
 describe('dates', () => {
@@ -16,6 +16,11 @@ describe('dates', () => {
     expect(isISODate('2026-02-28')).toBe(true)
     expect(isISODate('2026-02-30')).toBe(false)
     expect(isISODate('yesterday')).toBe(false)
+  })
+
+  it('knows how far into its week a day is', () => {
+    expect(daysSinceMonday('2026-03-09')).toBe(0)
+    expect(daysSinceMonday('2026-03-15')).toBe(6)
   })
 
   it('counts both ends', () => {

@@ -83,7 +83,7 @@ describe('Summary', () => {
     expect(march).toHaveTextContent('March 20262 of 3')
   })
 
-  it('shows all time as 30 weekly dots, each habit counted since it began', async () => {
+  it('shows all time as 30 weeks of single days, each habit counted since it began', async () => {
     const { user } = render()
     await user.click(screen.getByRole('button', { name: 'All time' }))
 
@@ -92,14 +92,13 @@ describe('Summary', () => {
     expect(habit('Activity').getByText('2 of 2 days')).toBeInTheDocument()
     expect(habit('Meditation').getByText('No data yet')).toBeInTheDocument()
 
+    // 29 full weeks, then Monday and today, a Tuesday.
     const dots = habit('Work').getByRole('img', { name: '3 of 10 days done' })
-    expect(dots.children).toHaveLength(30)
-    expect(dots.lastElementChild).toHaveAttribute(
-      'title',
-      'Mar 4 – Mar 10: 2 of 7 days done',
+    expect(dots.children).toHaveLength(29 * 7 + 2)
+    const done = [...dots.querySelectorAll('[data-on="true"]')].map((dot) =>
+      dot.getAttribute('title'),
     )
-    expect(dots.children[28]).toHaveAttribute('title', 'Feb 25 – Mar 3: 1 of 7 days done')
-    expect(dots.children[27]).toHaveAttribute('data-on', 'false')
+    expect(done).toEqual(['Mar 1', 'Mar 9', 'Mar 10'])
   })
 
   it('works with no data', () => {

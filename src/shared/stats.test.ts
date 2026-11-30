@@ -45,17 +45,18 @@ describe('all time', () => {
     expect(daysRecorded(new Map(), '2026-03-10')).toBe(1)
   })
 
-  it('groups the latest weeks, ending today', () => {
-    const weeks = lastWeeks(days, '2026-03-10', 2)
+  it('lists the latest weeks from a Monday up to today', () => {
+    // A Tuesday: one full week, then Monday and Tuesday.
+    const shown = lastWeeks(days, '2026-03-10', 2)
 
-    expect(weeks.map((week) => week.length)).toEqual([7, 7])
-    expect(weeks[0]![0]!.date).toBe('2026-02-25')
-    expect(weeks[1]![0]!.date).toBe('2026-03-04')
-    expect(weeks[1]![5]).toMatchObject({ date: '2026-03-09', activity: true })
+    expect(shown).toHaveLength(9)
+    expect(shown[0]!.date).toBe('2026-03-02')
+    expect(shown[7]).toMatchObject({ date: '2026-03-09', activity: true })
+    expect(shown[8]!.date).toBe('2026-03-10')
   })
 
   it('counts each habit from the first day it was done', () => {
-    const week = lastWeeks(days, '2026-03-10', 1)[0]!
+    const week = lastWeeks(days, '2026-03-10', 2)
 
     expect(daysSinceFirst(week, 'activity')).toBe(2)
     expect(daysSinceFirst(week, 'meditation')).toBe(0)
