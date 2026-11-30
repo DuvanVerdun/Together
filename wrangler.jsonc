@@ -13,7 +13,7 @@
       "binding": "DB",
       "database_name": "accpal",
       // Replace with the real id before deploying (see README). Local dev ignores it.
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "2d5c983f-257d-4b4d-9706-2789366fc75a",
       "migrations_dir": "migrations"
     }
   ]
