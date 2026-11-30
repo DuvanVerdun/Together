@@ -17,6 +17,8 @@ interface DayRow {
   activity: number
   activity_note: string
   meditation_min: number
+  plan: string
+  plan_done: number
 }
 
 function toDay(row: DayRow, proofs: ProofKind[]): Day {
@@ -28,6 +30,8 @@ function toDay(row: DayRow, proofs: ProofKind[]): Day {
     activity: row.activity === 1,
     activityNote: row.activity_note,
     meditationMin: row.meditation_min,
+    plan: row.plan,
+    planDone: row.plan_done === 1 && row.plan !== '',
     proofs,
   }
 }
@@ -61,6 +65,12 @@ async function saveDay(db: D1Database, userId: string, date: string, patch: DayP
   if (patch.activity !== undefined) columns.activity = patch.activity ? 1 : 0
   if (patch.activityNote !== undefined) columns.activity_note = patch.activityNote.trim()
   if (patch.meditationMin !== undefined) columns.meditation_min = patch.meditationMin
+  if (patch.planDone !== undefined) columns.plan_done = patch.planDone ? 1 : 0
+  if (patch.plan !== undefined) {
+    columns.plan = patch.plan.trim()
+    // Erasing the plan also erases its check, so a new plan starts unchecked.
+    if (!columns.plan) columns.plan_done = 0
+  }
 
   const names = Object.keys(columns)
   if (names.length === 0) return

@@ -67,6 +67,33 @@ describe('daily log', () => {
     expect(await list(duvanos, 'pal1')).toEqual([])
   })
 
+  it('saves a plan and its check, visible to the partner', async () => {
+    await save(duvanos, '2026-01-10', { plan: '  Finish the report ' })
+    expect(await list(rulitos, 'pal1')).toMatchObject([
+      { plan: 'Finish the report', planDone: false },
+    ])
+
+    await save(duvanos, '2026-01-10', { planDone: true })
+    expect(await list(rulitos, 'pal1')).toMatchObject([{ planDone: true }])
+
+    await save(duvanos, '2026-01-10', { planDone: false })
+    expect(await list(rulitos, 'pal1')).toMatchObject([{ planDone: false }])
+  })
+
+  it('forgets the check when the plan is erased', async () => {
+    await save(duvanos, '2026-01-10', { plan: 'Study' })
+    await save(duvanos, '2026-01-10', { planDone: true })
+    await save(duvanos, '2026-01-10', { plan: '   ' })
+    await save(duvanos, '2026-01-10', { plan: 'Cook' })
+
+    expect(await list(duvanos, 'pal1')).toMatchObject([{ plan: 'Cook', planDone: false }])
+  })
+
+  it('never checks an empty plan', async () => {
+    await save(duvanos, '2026-01-10', { planDone: true })
+    expect(await list(duvanos, 'pal1')).toMatchObject([{ plan: '', planDone: false }])
+  })
+
   it('requires signing in', async () => {
     expect((await save('', '2026-01-10', { workMin: 1 })).status).toBe(401)
     expect((await server.request('/api/days?from=2026-01-01&to=2026-01-31')).status).toBe(401)

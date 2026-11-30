@@ -37,6 +37,10 @@ describe('isDone', () => {
     expect(isDone({ ...day, meals: { ...meals, dinner: 'good' } }, 'eat')).toBe(true)
   })
 
+  it('keeps the plan apart from the five habits', () => {
+    expect(doneCount({ ...day, plan: 'Study', planDone: true })).toBe(0)
+  })
+
   it('reaches five out of five', () => {
     expect(
       doneCount({
@@ -65,6 +69,8 @@ describe('dayPatchSchema', () => {
     { sleep: { start: '07:00', end: '07:00' } },
     { meals: { breakfast: 'great', lunch: null, dinner: null } },
     { activityNote: 'x'.repeat(61) },
+    { plan: 'x'.repeat(121) },
+    { planDone: 'yes' },
     { userId: 'pal2' },
   ])('rejects %o', (patch) => {
     expect(dayPatchSchema.safeParse(patch).success).toBe(false)

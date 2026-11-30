@@ -15,6 +15,8 @@ export const PROOF_KINDS = ['sleep', 'activity'] as const
 export type ProofKind = (typeof PROOF_KINDS)[number]
 
 export const NOTE_MAX_LENGTH = 60
+/** One clear goal or a few small ones: about four lines on a phone. */
+export const PLAN_MAX_LENGTH = 120
 export const PROOF_MAX_BYTES = 1_500_000
 export const PROOF_TYPES = ['image/webp', 'image/jpeg', 'image/png'] as const
 
@@ -34,6 +36,9 @@ export const dayPatchSchema = z
     activity: z.boolean(),
     activityNote: z.string().max(NOTE_MAX_LENGTH),
     meditationMin: minutes,
+    // What you intend to do that day, and whether you did it. Not one of the habits.
+    plan: z.string().max(PLAN_MAX_LENGTH),
+    planDone: z.boolean(),
   })
   .partial()
 
@@ -53,6 +58,8 @@ export function emptyDay(date: string): Day {
     activity: false,
     activityNote: '',
     meditationMin: 0,
+    plan: '',
+    planDone: false,
     proofs: [],
   }
 }
