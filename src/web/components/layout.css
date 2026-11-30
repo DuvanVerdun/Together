@@ -42,8 +42,12 @@
   display: flex;
 }
 /* A heart that fills when you cheer, and the one you receive. */
-.cheer[aria-pressed='true'] {
-  color: var(--accent);
+.page-header .cheer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  padding: 0 14px;
 }
 .cheer[aria-pressed='true'] .icon {
   fill: currentColor;
@@ -86,14 +90,22 @@
   min-width: 0;
 }
 .people-text strong {
-  display: flex;
-  align-items: center;
-  gap: 4px;
   font-weight: 600;
 }
-.crown {
+.portrait {
+  position: relative;
   display: flex;
+  flex: none;
+}
+/* Worn at a tilt on the ring, outlined so it never blends into it. */
+.crown {
+  position: absolute;
+  top: -9px;
+  right: -6px;
+  display: flex;
+  rotate: 24deg;
   color: var(--accent);
+  filter: drop-shadow(0 0 1px var(--bg)) drop-shadow(0 0 1px var(--bg));
   animation: pop 0.5s ease;
 }
 .crown .icon {
@@ -307,8 +319,8 @@
 }
 .topbar .people button {
   flex: 1;
-  gap: 8px;
-  padding: 6px 8px;
+  gap: 6px;
+  padding: 6px 5px;
   font-size: 14px;
 }
 .tabs {
@@ -341,5 +353,8 @@
 @media (max-width: 359px) {
   .topbar .ring {
     display: none;
+  }
+  .topbar .crown {
+    position: static;
   }
 }

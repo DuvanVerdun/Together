@@ -89,16 +89,16 @@ export function People({ people, selected, date, today, onSelect }: Props) {
               <TeamFlame days={[first.history.days, second.history.days]} today={today} />
             )}
             <button aria-pressed={user.id === selected} onClick={() => onSelect(user.id)}>
-              <Ring initial={user.name.charAt(0).toUpperCase()} progress={done / HABITS.length} />
+              <span className="portrait">
+                <Ring initial={user.name.charAt(0).toUpperCase()} progress={done / HABITS.length} />
+                {crowned && (
+                  <span className="crown" role="img" aria-label={t.crown} title={t.crown}>
+                    <Icon name="crown" size={18} />
+                  </span>
+                )}
+              </span>
               <span className="people-text">
-                <strong>
-                  {user.name}
-                  {crowned && (
-                    <span className="crown" role="img" aria-label={t.crown} title={t.crown}>
-                      <Icon name="crown" size={15} />
-                    </span>
-                  )}
-                </strong>
+                <strong>{user.name}</strong>
                 <small>
                   {history.state === 'ready'
                     ? `${done}/${HABITS.length} · ${formatDuration(day.workMin)}`

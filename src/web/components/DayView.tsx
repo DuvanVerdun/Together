@@ -66,6 +66,16 @@ export function DayView(props: Props) {
               <Icon name="star" size={16} /> {t.perfectDay}
             </p>
           )}
+          {readOnly && (
+            <button
+              className="chip cheer"
+              aria-pressed={day.cheered}
+              onClick={() => history.cheer(date, !day.cheered)}
+            >
+              <Icon name="heart" size={18} />
+              {t.cheer(owner.name)}
+            </button>
+          )}
           {!readOnly && day.cheered && (
             <p className="cheered">
               <Icon name="heart" size={16} /> {t.cheeredBy(partner.name)}
@@ -73,17 +83,6 @@ export function DayView(props: Props) {
           )}
         </div>
         <div className="stepper">
-          {readOnly && (
-            <button
-              className="ghost-icon cheer"
-              aria-label={t.cheer(owner.name)}
-              aria-pressed={day.cheered}
-              title={t.cheer(owner.name)}
-              onClick={() => history.cheer(date, !day.cheered)}
-            >
-              <Icon name="heart" size={24} />
-            </button>
-          )}
           <button
             className="ghost-icon"
             aria-label={t.previousDay}
