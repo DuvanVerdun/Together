@@ -197,6 +197,29 @@ describe('playing together', () => {
   })
   const flame = () => screen.getByRole('img', { name: /Team flame/ })
 
+  it('crowns whoever did more in the last 7 days, and nobody on a tie', async () => {
+    installFakeApi({
+      signedInAs: duvanos,
+      days: {
+        [duvanos.id]: [did(addDays(today, -6), 2), did(addDays(today, -7), 3)],
+        [rulitos.id]: [did(today, 2)],
+      },
+    })
+    const { user } = renderUI(<App />)
+    await workCard()
+    const crown = { name: 'Most habits in the last 7 days' }
+
+    // Two each: what happened eight days ago no longer counts.
+    await waitFor(() => expect(button(/Rulitos/)).toHaveTextContent('2/5'))
+    expect(screen.queryByRole('img', crown)).not.toBeInTheDocument()
+
+    await user.click(card('Meditation').getByRole('button', { name: '+1m' }))
+    await user.click(card('Activity').getByRole('button', { name: 'Did you move today?' }))
+
+    expect(within(button(/Duvanos/)).getByRole('img', crown)).toBeInTheDocument()
+    expect(within(button(/Rulitos/)).queryByRole('img', crown)).not.toBeInTheDocument()
+  })
+
   it('shares one flame, lit once both did three habits today', async () => {
     const yesterday = addDays(today, -1)
     const server = installFakeApi({

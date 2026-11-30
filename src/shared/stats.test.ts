@@ -6,6 +6,7 @@ import {
   indexDays,
   isTeamDay,
   lastWeeks,
+  recentHabits,
   streak,
   summarize,
   tallyPlans,
@@ -109,6 +110,17 @@ describe('team flame', () => {
   it('stays alive until today is over', () => {
     expect(teamStreak(mine, theirs, '2026-03-05')).toBe(2)
     expect(teamStreak(mine, theirs, '2026-03-06')).toBe(0)
+  })
+})
+
+describe('recentHabits', () => {
+  it('adds up the habits of the last seven days only', () => {
+    const days = indexDays([
+      day('2026-03-03', { activity: true }), // Eight days ago.
+      day('2026-03-04', { activity: true, meditationMin: 5 }),
+      day('2026-03-10', { workMin: 60 }),
+    ])
+    expect(recentHabits(days, '2026-03-10')).toBe(3)
   })
 })
 

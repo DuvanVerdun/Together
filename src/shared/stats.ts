@@ -13,6 +13,8 @@ import { averageClock, sleepMinutes } from './time'
 
 export type DaysByDate = ReadonlyMap<string, Day>
 
+const sum = (values: number[]) => values.reduce((a, b) => a + b, 0)
+
 export function indexDays<T extends LoggedDay>(days: T[]): Map<string, T> {
   return new Map(days.map((day) => [day.date, day]))
 }
@@ -79,6 +81,11 @@ export function daysSinceFirst(days: Day[], habit: Habit): number {
   return first < 0 ? 0 : days.length - first
 }
 
+/** Habits done in the last seven days, today included. */
+export function recentHabits(days: DaysByDate, today: string): number {
+  return sum(lastDays(today, 7).map((date) => doneCount(dayOn(days, date))))
+}
+
 export interface PlanTally {
   done: number
   total: number
@@ -101,8 +108,6 @@ export interface Summary {
   meditation: { total: number; days: number }
   perfectDays: number
 }
-
-const sum = (values: number[]) => values.reduce((a, b) => a + b, 0)
 
 /** Everything the Summary shows for the last `length` days. */
 export function summarize(all: DaysByDate, today: string, length: number): Summary {

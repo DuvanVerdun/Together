@@ -1,7 +1,14 @@
 // Switches between the two of you, and is also the at-a-glance accountability check.
 import { Fragment } from 'react'
 import { doneCount, HABITS, type PublicUser } from '../../shared/day'
-import { dayOn, isTeamDay, TEAM_GOAL, teamStreak, type DaysByDate } from '../../shared/stats'
+import {
+  dayOn,
+  isTeamDay,
+  recentHabits,
+  TEAM_GOAL,
+  teamStreak,
+  type DaysByDate,
+} from '../../shared/stats'
 import { formatDuration } from '../../shared/time'
 import { Icon } from '../Icon'
 import { usePrefs } from '../prefs'
@@ -64,11 +71,15 @@ interface Props {
 export function People({ people, selected, date, today, onSelect }: Props) {
   const { t } = usePrefs()
   const [first, second] = people
+  // Nothing is compared until both histories have arrived. A tie leaves the crown unworn.
+  const ready = people.every(({ history }) => history.state === 'ready')
+  const scores = people.map(({ history }) => recentHabits(history.days, today))
   return (
     <div className="people" role="group" aria-label={t.person}>
       {people.map(({ user, history }, index) => {
         const day = dayOn(history.days, date)
         const done = doneCount(day)
+        const crowned = ready && scores[index]! > scores[1 - index]!
         return (
           <Fragment key={user.id}>
             {index === 1 && (
@@ -77,7 +88,14 @@ export function People({ people, selected, date, today, onSelect }: Props) {
             <button aria-pressed={user.id === selected} onClick={() => onSelect(user.id)}>
               <Ring initial={user.name.charAt(0).toUpperCase()} progress={done / HABITS.length} />
               <span className="people-text">
-                <strong>{user.name}</strong>
+                <strong>
+                  {user.name}
+                  {crowned && (
+                    <span className="crown" role="img" aria-label={t.crown} title={t.crown}>
+                      <Icon name="crown" size={15} />
+                    </span>
+                  )}
+                </strong>
                 <small>
                   {history.state === 'ready'
                     ? `${done}/${HABITS.length} · ${formatDuration(day.workMin)}`

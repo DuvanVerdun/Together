@@ -24,6 +24,7 @@ const en = {
 
   person: 'Person',
   together: 'Together',
+  crown: 'Most habits in the last 7 days',
   teamStreak: (n: number) => `Team flame: ${n} day streak`,
   teamRule: (goal: number) => `Days in a row you both did at least ${goal} habits`,
   today: 'Today',
@@ -126,6 +127,7 @@ const es: Dictionary = {
 
   person: 'Persona',
   together: 'Juntos',
+  crown: 'Más hábitos en los últimos 7 días',
   teamStreak: (n) => `Llama en equipo: racha de ${plural(n, 'día', 'días')}`,
   teamRule: (goal) => `Días seguidos en que ambos hicieron al menos ${goal} hábitos`,
   today: 'Hoy',
