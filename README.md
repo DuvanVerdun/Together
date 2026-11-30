@@ -28,7 +28,10 @@ To start with an empty local database, stop the app and delete the `.wrangler` f
 
 ## The app
 
-- **Today**: the five inputs for one day. Every change saves at once.
+- **Today**: the day's plan and the five inputs. Every change saves at once.
+- **Plan**: write what you will get done (up to 120 characters), any time of day, then check it
+  off. Unchecked, it shows as "Not checked yet", and "Written, not checked" once the day is over.
+  It is not one of the five habits, so it doesn't change progress or streaks.
 - **Summary**: time worked, then one row per habit (key number, a dot per day, streak), over 7 or
   30 days.
 - **You two**: tap a name to see that person's screens (read only). The ring and numbers show their
