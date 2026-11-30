@@ -36,80 +36,59 @@
   color: var(--text);
 }
 
-/* Work */
+/* Plans: what you set out to do */
 .hero-number {
   font-size: 48px;
   font-weight: 700;
   letter-spacing: -0.035em;
   line-height: 1.15;
 }
-.hero-detail {
+.plan-list {
+  max-height: 320px;
+  margin: 12px 0 0;
+  padding: 0 6px 0 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+  list-style: none;
+}
+.plan-list li {
   display: flex;
-  flex-wrap: wrap;
-  column-gap: 14px;
-  min-height: 21px;
-  color: var(--muted);
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
 }
-.delta-up {
-  color: var(--accent);
-  font-weight: 600;
-}
-.chart {
-  display: flex;
-  flex-direction: column;
-}
-.chart-readout {
-  margin: 8px 0 6px;
-  text-align: right;
+.plan-list small {
+  display: block;
   font-size: 12px;
   color: var(--muted);
 }
-.bars {
-  display: flex;
-  align-items: stretch;
-  gap: 2px;
-  height: 128px;
-  border-bottom: 1px solid var(--line);
+.plan-list small::first-letter {
+  text-transform: uppercase;
 }
-/* The whole column is the touch target, not just the bar. */
-.bars button {
-  flex: 1;
-  min-width: 0;
-  min-height: 0;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  padding: 0;
-  background: transparent;
-  border-radius: 0;
+.plan-list p {
+  overflow-wrap: anywhere;
 }
-.bars button span {
-  width: 100%;
-  max-width: 22px;
-  border-radius: 4px 4px 0 0;
-  background: var(--accent);
-  transition: height 0.4s;
-}
-.bars button[data-dimmed='true'] span {
-  opacity: 0.45;
-}
-.axis {
-  display: flex;
-  gap: 2px;
-  margin-top: 6px;
-  font-size: 11px;
+.plan-list li[data-status='missed'] p {
   color: var(--muted);
 }
-.axis span {
-  flex: 1;
-  text-align: center;
+.plan-mark {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 2px solid var(--line);
+  border-radius: 50%;
+  color: var(--accent-ink);
 }
-.axis.ends {
-  justify-content: space-between;
+.plan-list li[data-status='pending'] .plan-mark {
+  border-color: var(--accent);
 }
-.axis.ends span {
-  flex: 0;
-  white-space: nowrap;
+.plan-list li[data-status='done'] .plan-mark {
+  border-color: var(--accent);
+  background: var(--accent);
 }
 
 /* Habits */
@@ -204,7 +183,7 @@
     padding: 10px 0;
   }
 }
-/* Wide screens: work and habits side by side, so everything shows at once. */
+/* Wide screens: plans and habits side by side, so everything shows at once. */
 @media (min-width: 1240px) {
   .desktop .screen[data-screen='summary'] {
     max-width: 1160px;
@@ -212,12 +191,10 @@
   .summary-grid {
     grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
   }
-  .work-card .chart {
-    flex: 1;
-  }
-  .work-card .bars {
-    flex: 1;
-    height: auto;
-    min-height: 160px;
+  /* The list fills whatever height the habits take, and scrolls inside it. */
+  .plan-list {
+    flex: 1 1 0;
+    min-height: 240px;
+    max-height: none;
   }
 }

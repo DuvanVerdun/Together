@@ -6,7 +6,7 @@ import { formatClock, formatDate } from '../format'
 import { Icon } from '../Icon'
 import type { Dictionary, Language } from '../i18n'
 import { usePrefs } from '../prefs'
-import { WorkChart } from './WorkChart'
+import { PlansCard } from './PlansCard'
 import './summary.css'
 
 const RANGES = [7, 30]
@@ -39,38 +39,10 @@ export function Summary({ name, days, today }: Props) {
         </div>
       </header>
       <div className="summary-grid">
-        <WorkSection stats={stats} />
+        <PlansCard days={stats.days} tally={stats.plans} today={today} />
         <HabitList stats={stats} days={days} today={today} />
       </div>
     </div>
-  )
-}
-
-// Work is the priority, so it comes first and biggest.
-function WorkSection({ stats }: { stats: Stats }) {
-  const { t } = usePrefs()
-  const { total, previousTotal, averagePerWorkedDay } = stats.work
-  const range = stats.dates.length
-  const difference = total - previousTotal
-  const sign = difference > 0 ? '+' : '−'
-
-  return (
-    <section className="card work-card" aria-label={t.workTime}>
-      <h2 className="muted">{t.workTime}</h2>
-      <p className="hero-number">{formatDuration(total)}</p>
-      <p className="hero-detail">
-        {/* Nothing to compare with until there is an earlier period. */}
-        {previousTotal > 0 && (
-          <span className={difference > 0 ? 'delta-up' : undefined}>
-            {difference === 0
-              ? t.sameAsBefore(range)
-              : t.versusBefore(sign + formatDuration(Math.abs(difference)), range)}
-          </span>
-        )}
-        {total > 0 && <span>{t.perWorkDay(formatDuration(averagePerWorkedDay))}</span>}
-      </p>
-      <WorkChart days={stats.days} />
-    </section>
   )
 }
 
@@ -80,7 +52,7 @@ function describe(habit: Habit, stats: Stats, t: Dictionary, language: Language)
   const { work, sleep, eat, activity, meditation } = stats
   switch (habit) {
     case 'work':
-      return [t.daysOf(work.daysWorked, range)]
+      return [t.daysOf(work.days, range)]
     case 'sleep':
       if (sleep.average === null || !sleep.bedtime || !sleep.wakeTime) return [t.noData]
       return [

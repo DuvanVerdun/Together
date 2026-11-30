@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { emptyDay, type Day } from './day'
-import { indexDays, streak, summarize } from './stats'
+import { indexDays, streak, summarize, tallyPlans } from './stats'
 
 const day = (date: string, changes: Partial<Day>): Day => ({ ...emptyDay(date), ...changes })
 
@@ -25,14 +25,36 @@ describe('streak', () => {
   })
 })
 
+describe('tallyPlans', () => {
+  const plans = [
+    day('2026-03-08', { plan: 'Study', planDone: true }),
+    day('2026-03-09', { plan: 'Cook' }),
+    day('2026-03-09', {}),
+    day('2026-03-10', { plan: 'Run' }),
+  ]
+
+  it('counts the written plans and the ones done', () => {
+    expect(tallyPlans(plans, '2026-03-11')).toEqual({ done: 1, total: 3 })
+  })
+
+  it("leaves today's plan out until it is checked", () => {
+    expect(tallyPlans(plans, '2026-03-10')).toEqual({ done: 1, total: 2 })
+
+    const checked = [...plans, day('2026-03-10', { plan: 'Run', planDone: true })]
+    expect(tallyPlans(checked, '2026-03-10')).toEqual({ done: 2, total: 3 })
+  })
+})
+
 describe('summarize', () => {
   const days = indexDays([
-    day('2026-03-01', { workMin: 100 }), // previous period
+    day('2026-03-01', { workMin: 100, plan: 'Too old to count' }),
     day('2026-03-08', {
       workMin: 240,
       sleep: { start: '23:00', end: '07:00' },
       meals: { breakfast: 'good', lunch: 'good', dinner: 'skipped' },
       activity: true,
+      plan: 'Study',
+      planDone: true,
     }),
     day('2026-03-09', {
       workMin: 120,
@@ -56,24 +78,9 @@ describe('summarize', () => {
     expect(summary.dates.at(-1)).toBe('2026-03-10')
   })
 
-  it('totals work and compares with the previous period', () => {
-    expect(summary.work).toEqual({
-      total: 420,
-      previousTotal: 100,
-      averagePerWorkedDay: 140,
-      daysWorked: 3,
-    })
-  })
-
-  it('compares only finished days while today has no work', () => {
-    const history = indexDays([
-      day('2026-03-03', { workMin: 500 }), // same weekday as today, one week earlier
-      day('2026-03-02', { workMin: 100 }),
-    ])
-    expect(summarize(history, '2026-03-10', 7).work.previousTotal).toBe(100)
-
-    const started = indexDays([...history.values(), day('2026-03-10', { workMin: 15 })])
-    expect(summarize(started, '2026-03-10', 7).work.previousTotal).toBe(600)
+  it('counts days worked and the plans of those days', () => {
+    expect(summary.work).toEqual({ days: 3 })
+    expect(summary.plans).toEqual({ done: 1, total: 1 })
   })
 
   it('derives sleep averages', () => {
@@ -91,6 +98,6 @@ describe('summarize', () => {
     const empty = summarize(new Map(), '2026-03-10', 30)
     expect(empty.sleep.average).toBeNull()
     expect(empty.eat.goodPercent).toBeNull()
-    expect(empty.work.averagePerWorkedDay).toBe(0)
+    expect(empty.plans).toEqual({ done: 0, total: 0 })
   })
 })

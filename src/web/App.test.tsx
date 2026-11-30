@@ -207,8 +207,8 @@ describe('accountability pal', () => {
     expect(screen.queryByRole('button', { name: '+5m' })).not.toBeInTheDocument()
 
     await user.click(button('Summary'))
-    await screen.findByRole('region', { name: 'Time worked' })
-    expect(card('Time worked').getByText('2h 30m', { selector: '.hero-number' })).toBeVisible()
+    await screen.findByRole('region', { name: 'Plans done' })
+    expect(screen.getByRole('listitem', { name: 'Work' })).toHaveTextContent('1 of 7 days')
   })
 })
 
@@ -254,12 +254,12 @@ describe('navigation', () => {
 
     const menu = within(screen.getByRole('navigation'))
     expect(menu.getByRole('button', { name: 'Today' })).toHaveAttribute('aria-current', 'page')
-    expect(screen.queryByRole('region', { name: 'Time worked' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: 'Plans done' })).not.toBeInTheDocument()
     // Settings are always visible in the sidebar.
     expect(button(/Mode/)).toBeInTheDocument()
 
     await user.click(button('Summary'))
-    expect(await screen.findByRole('region', { name: 'Time worked' })).toBeInTheDocument()
+    expect(await screen.findByRole('region', { name: 'Plans done' })).toBeInTheDocument()
     expect(screen.queryByRole('region', { name: 'Work' })).not.toBeInTheDocument()
     expect(window.location.hash).toBe('#summary')
   })
@@ -268,6 +268,6 @@ describe('navigation', () => {
     window.location.hash = 'summary'
     installFakeApi({ signedInAs: duvanos })
     renderUI(<App />)
-    expect(await screen.findByRole('region', { name: 'Time worked' })).toBeInTheDocument()
+    expect(await screen.findByRole('region', { name: 'Plans done' })).toBeInTheDocument()
   })
 })

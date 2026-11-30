@@ -43,10 +43,22 @@ export function streak(days: DaysByDate, goal: Habit | 'perfect', today: string)
   return count
 }
 
+export interface PlanTally {
+  done: number
+  total: number
+}
+
+/** Written plans that can be judged: today's counts only once it is checked. */
+export function tallyPlans(days: Day[], today: string): PlanTally {
+  const judged = days.filter((d) => d.plan && (d.planDone || d.date < today))
+  return { done: judged.filter((d) => d.planDone).length, total: judged.length }
+}
+
 export interface Summary {
   dates: string[]
   days: Day[]
-  work: { total: number; previousTotal: number; averagePerWorkedDay: number; daysWorked: number }
+  plans: PlanTally
+  work: { days: number }
   sleep: { nights: number; average: number | null; bedtime: string | null; wakeTime: string | null }
   eat: { good: number; bad: number; skipped: number; goodPercent: number | null }
   activity: { days: number }
@@ -60,12 +72,6 @@ const sum = (values: number[]) => values.reduce((a, b) => a + b, 0)
 export function summarize(all: DaysByDate, today: string, length: number): Summary {
   const dates = lastDays(today, length)
   const days = dates.map((date) => dayOn(all, date))
-  const previous = lastDays(addDays(today, -length), length).map((date) => dayOn(all, date))
-  // While today has no work yet, leave its counterpart out too, so mornings compare fairly.
-  const comparable = dayOn(all, today).workMin > 0 ? previous : previous.slice(0, -1)
-
-  const workTotal = sum(days.map((d) => d.workMin))
-  const daysWorked = days.filter((d) => d.workMin > 0).length
   const nights = days.flatMap((d) => (d.sleep ? [d.sleep] : []))
   const meals = days.flatMap((d) => MEALS.map((meal) => d.meals[meal]))
   const good = meals.filter((m) => m === 'good').length
@@ -76,12 +82,8 @@ export function summarize(all: DaysByDate, today: string, length: number): Summa
   return {
     dates,
     days,
-    work: {
-      total: workTotal,
-      previousTotal: sum(comparable.map((d) => d.workMin)),
-      averagePerWorkedDay: daysWorked ? Math.round(workTotal / daysWorked) : 0,
-      daysWorked,
-    },
+    plans: tallyPlans(days, today),
+    work: { days: days.filter((d) => isDone(d, 'work')).length },
     sleep: {
       nights: nights.length,
       average: nights.length
@@ -96,7 +98,7 @@ export function summarize(all: DaysByDate, today: string, length: number): Summa
       skipped,
       goodPercent: logged ? Math.round((good / logged) * 100) : null,
     },
-    activity: { days: days.filter((d) => d.activity).length },
+    activity: { days: days.filter((d) => isDone(d, 'activity')).length },
     meditation: {
       total: sum(days.map((d) => d.meditationMin)),
       days: days.filter((d) => d.meditationMin > 0).length,

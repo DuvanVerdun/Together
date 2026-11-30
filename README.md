@@ -33,8 +33,8 @@ data has no work time: that only comes from ExecutionOS.
 - **Plan**: write what you will get done (up to 120 characters), any time of day, then check it
   off. Unchecked, it shows as "Not checked yet", and "Written, not checked" once the day is over.
   It is not one of the five habits, so it doesn't change progress or streaks.
-- **Summary**: time worked, then one row per habit (key number, a dot per day, streak), over 7 or
-  30 days.
+- **Summary**: the plans you wrote and how many you did, then one row per habit (key number, a dot
+  per day, streak), over 7 or 30 days.
 - **You two**: tap a name to see that person's screens (read only). The ring and numbers show their
   progress without leaving yours.
 - **Settings**: light or dark, blue or pink, English or Spanish. Saved on each device. Rulitos

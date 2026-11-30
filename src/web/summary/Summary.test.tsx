@@ -6,30 +6,44 @@ import { renderUI } from '../test/render'
 import { Summary } from './Summary'
 
 const days = indexDays([
-  { ...emptyDay('2026-03-01'), workMin: 300 },
+  { ...emptyDay('2026-03-01'), workMin: 300, plan: 'Clean the desk', planDone: true },
   {
     ...emptyDay('2026-03-09'),
     workMin: 120,
     sleep: { start: '23:00', end: '07:00' },
     meals: { breakfast: 'good', lunch: 'good', dinner: 'bad' },
     activity: true,
+    plan: 'Finish the report',
   },
-  { ...emptyDay('2026-03-10'), workMin: 90, activity: true },
+  { ...emptyDay('2026-03-08'), plan: 'Call mom', planDone: true },
+  { ...emptyDay('2026-03-10'), workMin: 90, activity: true, plan: 'Study React' },
 ])
 
 const render = (history = days) =>
   renderUI(<Summary name="Rulitos" days={history} today="2026-03-10" />)
 
-const work = () => within(screen.getByRole('region', { name: 'Time worked' }))
+const plans = () => within(screen.getByRole('region', { name: 'Plans done' }))
+const planRows = () => plans().getAllByRole('listitem')
 const habit = (name: string) => within(screen.getByRole('listitem', { name }))
 
 describe('Summary', () => {
-  it('puts work first with its comparison', () => {
+  it('shows how many plans were done, without judging today yet', () => {
     render()
     expect(screen.getByText('Rulitos')).toBeInTheDocument()
-    expect(work().getByText('3h 30m')).toBeInTheDocument()
-    expect(work().getByText('−1h 30m vs. previous 7 days')).toBeInTheDocument()
-    expect(work().getByText('1h 45m per work day')).toBeInTheDocument()
+    expect(plans().getByText('1 of 2')).toBeInTheDocument()
+  })
+
+  it('lists the plans, newest first, each with how it went', () => {
+    render()
+    const [today, yesterday, before] = planRows().map((row) => within(row))
+
+    expect(planRows()).toHaveLength(3)
+    expect(today!.getByText('Study React')).toBeInTheDocument()
+    expect(today!.getByRole('img', { name: 'Not checked yet' })).toBeInTheDocument()
+    expect(yesterday!.getByText('Finish the report')).toBeInTheDocument()
+    expect(yesterday!.getByRole('img', { name: 'Written, not checked' })).toBeInTheDocument()
+    expect(before!.getByText('Sun, Mar 8')).toBeInTheDocument()
+    expect(before!.getByRole('img', { name: 'Done' })).toBeInTheDocument()
   })
 
   it('gives each habit one row with its derived numbers', () => {
@@ -54,20 +68,15 @@ describe('Summary', () => {
   it('switches to 30 days', async () => {
     const { user } = render()
     await user.click(screen.getByRole('button', { name: '30 days' }))
-    expect(work().getByText('8h 30m')).toBeInTheDocument()
+    expect(plans().getByText('2 of 3')).toBeInTheDocument()
+    expect(planRows()).toHaveLength(4)
     expect(habit('Activity').getByText('2 of 30 days')).toBeInTheDocument()
-    // No earlier month of data, so no comparison.
-    expect(screen.queryByText(/previous 30 days/)).not.toBeInTheDocument()
-  })
-
-  it('reads a day from the chart', async () => {
-    const { user } = render()
-    await user.click(screen.getByRole('button', { name: 'Mon, Mar 9: 2h' }))
-    expect(screen.getByTestId('chart-readout')).toHaveTextContent('Mon, Mar 9: 2h')
   })
 
   it('works with no data', () => {
     render(new Map())
     expect(screen.getAllByText('No data yet')).toHaveLength(2)
+    expect(plans().getByText('No plan written')).toBeInTheDocument()
+    expect(plans().getByText('—')).toBeInTheDocument()
   })
 })
