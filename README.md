@@ -42,6 +42,17 @@ data has no work time: that only comes from ExecutionOS.
 - **Settings**: light or dark, blue or pink, English or Spanish. Saved on each device. Rulitos
   starts in pink.
 
+## Playing together
+
+- **Team flame**: days in a row you **both** did at least 3 habits. It lights up once today
+  counts, and an unfinished today doesn't break it.
+- **Crown**: worn by whoever did more habits in the last 7 days, today included. Nobody on a tie.
+- **Cheer**: on your partner's day, tap **Cheer … on**. They see it on that same day.
+- **Perfect day**: all 5 habits start an animation (and a vibration on phones) and turn your ring
+  into a star. It plays once per day on each device, for today or yesterday.
+
+## Habits
+
 | Habit      | Input                                       | Counts as done when            |
 | ---------- | ------------------------------------------- | ------------------------------ |
 | Work       | Nothing: it comes from ExecutionOS          | Any time worked                |
@@ -119,6 +130,7 @@ src/server        The API: login, daily logs, screenshots
 src/web           The React app
   cards/          The plan and the five habits
   summary/        The summary screen
+  celebration/    The perfect day animation
   components/     Layout, navigation, login, settings
   Icon.tsx        The icon set
   styles.css      Colors for the four themes
