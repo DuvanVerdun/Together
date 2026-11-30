@@ -19,6 +19,8 @@ export interface DaysApi {
   save: (date: string, patch: DayPatch) => void
   addProof: (date: string, kind: ProofKind, file: File) => void
   removeProof: (date: string, kind: ProofKind) => void
+  /** Only for your partner's history: your cheer on one of their days. */
+  cheer: (date: string, cheered: boolean) => void
 }
 
 /**
@@ -92,6 +94,12 @@ export function useDays(userId: string, today: string, sessions = NO_SESSIONS): 
         date,
         (day) => ({ ...day, proofs: day.proofs.filter((p) => p !== kind) }),
         () => api.removeProof(date, kind),
+      ),
+    cheer: (date, cheered) =>
+      change(
+        date,
+        (day) => ({ ...day, cheered }),
+        () => api.cheer(date, cheered),
       ),
   }
 }

@@ -71,6 +71,15 @@ export function installFakeApi({
       const days = state.days.get(user!) ?? []
       return reply({ days: days.filter((d) => d.date >= from! && d.date <= to!) })
     }
+    if (url.pathname.endsWith('/cheer')) {
+      const date = url.pathname.split('/').at(-2)!
+      const partner = state.me.id === duvanos.id ? rulitos : duvanos
+      const theirs = state.days.get(partner.id) ?? []
+      const day = theirs.find((d) => d.date === date) ?? emptyDay(date)
+      const cheered = { ...day, cheered: method === 'PUT' }
+      state.days.set(partner.id, [...theirs.filter((d) => d.date !== date), cheered])
+      return reply()
+    }
     if (method === 'PATCH') {
       if (state.failSaves) return reply({}, 500)
       const date = url.pathname.split('/').at(-1)!

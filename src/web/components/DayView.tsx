@@ -17,6 +17,8 @@ import type { WorkApi } from '../useWork'
 
 interface Props {
   owner: PublicUser
+  /** The person who is not signed in. */
+  partner: PublicUser
   history: DaysApi
   work: WorkApi
   readOnly: boolean
@@ -26,7 +28,8 @@ interface Props {
 }
 
 /** One day: the plan and the five habits. */
-export function DayView({ owner, history, work, readOnly, date, today, onDateChange }: Props) {
+export function DayView(props: Props) {
+  const { owner, partner, history, work, readOnly, date, today, onDateChange } = props
   const { t, language } = usePrefs()
   const day = dayOn(history.days, date)
   const relative = date === today ? t.today : date === addDays(today, -1) ? t.yesterday : null
@@ -63,8 +66,24 @@ export function DayView({ owner, history, work, readOnly, date, today, onDateCha
               <Icon name="star" size={16} /> {t.perfectDay}
             </p>
           )}
+          {!readOnly && day.cheered && (
+            <p className="cheered">
+              <Icon name="heart" size={16} /> {t.cheeredBy(partner.name)}
+            </p>
+          )}
         </div>
         <div className="stepper">
+          {readOnly && (
+            <button
+              className="ghost-icon cheer"
+              aria-label={t.cheer(owner.name)}
+              aria-pressed={day.cheered}
+              title={t.cheer(owner.name)}
+              onClick={() => history.cheer(date, !day.cheered)}
+            >
+              <Icon name="heart" size={24} />
+            </button>
+          )}
           <button
             className="ghost-icon"
             aria-label={t.previousDay}

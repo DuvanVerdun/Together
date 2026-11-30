@@ -220,6 +220,33 @@ describe('playing together', () => {
     expect(within(button(/Rulitos/)).queryByRole('img', crown)).not.toBeInTheDocument()
   })
 
+  it("cheers your partner's day with a heart, and takes it back", async () => {
+    const server = installFakeApi({ signedInAs: duvanos })
+    const { user } = renderUI(<App />)
+    await workCard()
+    const cheered = () => server.days.get(rulitos.id)?.[0]?.cheered
+    expect(screen.queryByRole('button', { name: 'Cheer Rulitos on' })).not.toBeInTheDocument()
+
+    await user.click(button(/Rulitos/))
+    await user.click(button('Cheer Rulitos on'))
+    expect(button('Cheer Rulitos on')).toHaveAttribute('aria-pressed', 'true')
+    await waitFor(() => expect(cheered()).toBe(true))
+
+    await user.click(button('Cheer Rulitos on'))
+    expect(button('Cheer Rulitos on')).toHaveAttribute('aria-pressed', 'false')
+    await waitFor(() => expect(cheered()).toBe(false))
+  })
+
+  it('shows the cheer you received on that day', async () => {
+    installFakeApi({
+      signedInAs: duvanos,
+      days: { [duvanos.id]: [{ ...emptyDay(today), cheered: true }] },
+    })
+    renderUI(<App />)
+
+    expect(await screen.findByText('Rulitos cheered you on')).toBeInTheDocument()
+  })
+
   it('shares one flame, lit once both did three habits today', async () => {
     const yesterday = addDays(today, -1)
     const server = installFakeApi({

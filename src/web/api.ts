@@ -60,6 +60,10 @@ export const api = {
   async saveDay(date: string, patch: DayPatch) {
     await request(`/api/days/${date}`, send('PATCH', patch))
   },
+  /** Leaves or takes back your cheer on your partner's day. */
+  async cheer(date: string, cheered: boolean) {
+    await request(`/api/days/${date}/cheer`, { method: cheered ? 'PUT' : 'DELETE' })
+  },
   work: () => workLinks('/api/work'),
   syncWork: () => workLinks('/api/work/sync', { method: 'POST' }),
   linkWork: (key: string) => workLinks('/api/work/link', send('PUT', { key })),

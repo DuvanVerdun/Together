@@ -76,6 +76,7 @@ export function Shell({ session, onSignedOut }: { session: Session; onSignedOut:
     content = (
       <DayView
         owner={owner}
+        partner={session.partner}
         history={history}
         work={work}
         readOnly={readOnly}
@@ -89,7 +90,7 @@ export function Shell({ session, onSignedOut }: { session: Session; onSignedOut:
   }
 
   // Success is silent: the screen already shows the change.
-  const toast = mine.failed && (
+  const toast = (mine.failed || theirs.failed) && (
     <p className="toast" role="alert">
       {t.saveError}
     </p>

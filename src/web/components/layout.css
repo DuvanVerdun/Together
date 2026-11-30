@@ -28,7 +28,8 @@
 .page-header p {
   color: var(--muted);
 }
-.page-header .perfect {
+.page-header .perfect,
+.page-header .cheered {
   display: flex;
   align-items: center;
   gap: 6px;
@@ -39,6 +40,25 @@
 }
 .stepper {
   display: flex;
+}
+/* A heart that fills when you cheer, and the one you receive. */
+.cheer[aria-pressed='true'] {
+  color: var(--accent);
+}
+.cheer[aria-pressed='true'] .icon {
+  fill: currentColor;
+  animation: beat 0.5s ease;
+}
+.cheered .icon {
+  fill: currentColor;
+}
+@keyframes beat {
+  35% {
+    transform: scale(1.35);
+  }
+  65% {
+    transform: scale(0.9);
+  }
 }
 
 /* The two people */

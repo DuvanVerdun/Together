@@ -34,6 +34,8 @@ const en = {
   nextDay: 'Next day',
   readOnly: 'read only',
   perfectDay: 'Perfect day',
+  cheer: (name: string) => `Cheer ${name} on`,
+  cheeredBy: (name: string) => `${name} cheered you on`,
 
   habits: {
     work: 'Work',
@@ -137,6 +139,8 @@ const es: Dictionary = {
   nextDay: 'Día siguiente',
   readOnly: 'solo lectura',
   perfectDay: 'Día perfecto',
+  cheer: (name) => `Animar a ${name}`,
+  cheeredBy: (name) => `${name} te animó`,
 
   habits: {
     work: 'Trabajo',
