@@ -57,13 +57,15 @@ describe('isDone', () => {
 
 describe('dayPatchSchema', () => {
   it('accepts partial changes', () => {
-    expect(dayPatchSchema.safeParse({ workMin: 30 }).success).toBe(true)
+    expect(dayPatchSchema.safeParse({ meditationMin: 30 }).success).toBe(true)
     expect(dayPatchSchema.safeParse({ sleep: null }).success).toBe(true)
   })
 
   it.each([
-    { workMin: -1 },
-    { workMin: 1.5 },
+    // Work time cannot be typed: it comes from ExecutionOS.
+    { workMin: 30 },
+    { meditationMin: -1 },
+    { meditationMin: 1.5 },
     { meditationMin: 2000 },
     { sleep: { start: '25:00', end: '07:00' } },
     { sleep: { start: '07:00', end: '07:00' } },

@@ -30,7 +30,6 @@ const list = async (cookie: string, user: string) => {
 describe('daily log', () => {
   it('saves a day and reads it back', async () => {
     const changes = {
-      workMin: 200,
       sleep: { start: '21:00', end: '06:00' },
       meals: { breakfast: 'good', lunch: 'bad', dinner: 'skipped' },
       activity: true,
@@ -39,29 +38,32 @@ describe('daily log', () => {
     }
     const response = await save(duvanos, '2026-01-10', changes)
     expect(response.status).toBe(200)
-    expect(await list(duvanos, 'pal1')).toEqual([{ ...emptyDay('2026-01-10'), ...changes }])
+    const { workMin, ...logged } = emptyDay('2026-01-10')
+    expect(await list(duvanos, 'pal1')).toEqual([{ ...logged, ...changes }])
   })
 
   it('only changes what was sent', async () => {
-    await save(duvanos, '2026-01-10', { workMin: 60, sleep: { start: '23:00', end: '07:00' } })
+    await save(duvanos, '2026-01-10', { activity: true, sleep: { start: '23:00', end: '07:00' } })
     await save(duvanos, '2026-01-10', { meditationMin: 10 })
     await save(duvanos, '2026-01-10', { sleep: null })
 
-    expect(await list(duvanos, 'pal1')).toMatchObject([{ workMin: 60, meditationMin: 10, sleep: null }])
+    expect(await list(duvanos, 'pal1')).toMatchObject([
+      { activity: true, meditationMin: 10, sleep: null },
+    ])
   })
 
   it('lets your partner see your days but keeps theirs separate', async () => {
-    await save(duvanos, '2026-01-10', { workMin: 60 })
-    await save(rulitos, '2026-01-10', { workMin: 90 })
+    await save(duvanos, '2026-01-10', { meditationMin: 6 })
+    await save(rulitos, '2026-01-10', { meditationMin: 9 })
 
-    expect(await list(rulitos, 'pal1')).toMatchObject([{ workMin: 60 }])
-    expect(await list(rulitos, 'pal2')).toMatchObject([{ workMin: 90 }])
+    expect(await list(rulitos, 'pal1')).toMatchObject([{ meditationMin: 6 }])
+    expect(await list(rulitos, 'pal2')).toMatchObject([{ meditationMin: 9 }])
   })
 
   it('never writes to another person', async () => {
     const response = await server.request(
       '/api/days/2026-01-10?user=pal1',
-      server.json('PATCH', { workMin: 999 }, rulitos),
+      server.json('PATCH', { meditationMin: 999 }, rulitos),
     )
     expect(response.status).toBe(200)
     expect(await list(duvanos, 'pal1')).toEqual([])
@@ -95,15 +97,16 @@ describe('daily log', () => {
   })
 
   it('requires signing in', async () => {
-    expect((await save('', '2026-01-10', { workMin: 1 })).status).toBe(401)
+    expect((await save('', '2026-01-10', { meditationMin: 1 })).status).toBe(401)
     expect((await server.request('/api/days?from=2026-01-01&to=2026-01-31')).status).toBe(401)
   })
 
   it('rejects bad input', async () => {
     const future = addDays(new Date().toISOString().slice(0, 10), 3)
-    expect((await save(duvanos, '2026-01-10', { workMin: -5 })).status).toBe(400)
-    expect((await save(duvanos, '2026-02-31', { workMin: 5 })).status).toBe(400)
-    expect((await save(duvanos, future, { workMin: 5 })).status).toBe(400)
+    expect((await save(duvanos, '2026-01-10', { meditationMin: -5 })).status).toBe(400)
+    expect((await save(duvanos, '2026-01-10', { workMin: 5 })).status).toBe(400)
+    expect((await save(duvanos, '2026-02-31', { meditationMin: 5 })).status).toBe(400)
+    expect((await save(duvanos, future, { meditationMin: 5 })).status).toBe(400)
     const unknown = await server.request('/api/days?user=x&from=2026-01-01&to=2026-01-31', {
       headers: { Cookie: duvanos },
     })

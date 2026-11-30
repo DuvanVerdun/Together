@@ -1,14 +1,20 @@
 import type { D1Database } from '@cloudflare/workers-types'
 import { Hono } from 'hono'
 import { addDays, isISODate } from '../shared/dates'
-import { dayPatchSchema, emptyDay, type Day, type DayPatch, type MealRating, type ProofKind } from '../shared/day'
+import {
+  dayPatchSchema,
+  emptyDay,
+  type DayPatch,
+  type LoggedDay,
+  type MealRating,
+  type ProofKind,
+} from '../shared/day'
 import { requireUser } from './auth'
 import type { AppContext } from './env'
 import { getAccounts } from './users'
 
 interface DayRow {
   date: string
-  work_min: number
   sleep_start: string | null
   sleep_end: string | null
   breakfast: MealRating | null
@@ -21,10 +27,9 @@ interface DayRow {
   plan_done: number
 }
 
-function toDay(row: DayRow, proofs: ProofKind[]): Day {
+function toDay(row: DayRow, proofs: ProofKind[]): LoggedDay {
   return {
     date: row.date,
-    workMin: row.work_min,
     sleep: row.sleep_start && row.sleep_end ? { start: row.sleep_start, end: row.sleep_end } : null,
     meals: { breakfast: row.breakfast, lunch: row.lunch, dinner: row.dinner },
     activity: row.activity === 1,
@@ -36,7 +41,7 @@ function toDay(row: DayRow, proofs: ProofKind[]): Day {
   }
 }
 
-async function listDays(db: D1Database, userId: string, from: string, to: string): Promise<Day[]> {
+async function listDays(db: D1Database, userId: string, from: string, to: string) {
   const range = 'user_id = ? AND date BETWEEN ? AND ?'
   const [days, proofs] = await Promise.all([
     db.prepare(`SELECT * FROM days WHERE ${range} ORDER BY date`).bind(userId, from, to).all<DayRow>(),
@@ -56,7 +61,6 @@ async function listDays(db: D1Database, userId: string, from: string, to: string
 // Writes only the columns present in the patch. Column names never come from user input.
 async function saveDay(db: D1Database, userId: string, date: string, patch: DayPatch) {
   const columns: Record<string, string | number | null> = {}
-  if (patch.workMin !== undefined) columns.work_min = patch.workMin
   if (patch.sleep !== undefined) {
     columns.sleep_start = patch.sleep?.start ?? null
     columns.sleep_end = patch.sleep?.end ?? null

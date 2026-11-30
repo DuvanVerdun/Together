@@ -30,7 +30,6 @@ const sleep = z
 /** What can be changed on a day. Every field is optional: send only what changed. */
 export const dayPatchSchema = z
   .strictObject({
-    workMin: minutes,
     sleep: sleep.nullable(),
     meals: z.strictObject({ breakfast: rating, lunch: rating, dinner: rating }),
     activity: z.boolean(),
