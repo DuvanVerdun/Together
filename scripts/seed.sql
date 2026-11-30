@@ -1,4 +1,5 @@
 -- Demo data for local development only. Replaces everything in the LOCAL database.
+-- Run with `npm run seed`, which fills in {today} with this computer's date.
 DELETE FROM days;
 DELETE FROM proofs;
 
@@ -10,7 +11,7 @@ INSERT INTO days (user_id, date, work_min, sleep_start, sleep_end, breakfast, lu
                   activity, activity_note, meditation_min)
 SELECT
   user_id,
-  date('now', 'localtime', '-' || i || ' days'),
+  date('{today}', '-' || i || ' days'),
   CASE WHEN (i + o) % 7 = 0 THEN 0 ELSE 150 + ((i * 47 + o * 31) % 14) * 15 END,
   printf('%02d:%02d', (22 + (i + o) % 3) % 24, (i * 17 + o) % 60),
   printf('%02d:%02d', 6 + (i + o) % 2, (i * 11 + o * 7) % 60),
@@ -25,4 +26,4 @@ FROM n, pals;
 -- The second pal has already started today, so there is something to peek at.
 INSERT INTO days (user_id, date, work_min, sleep_start, sleep_end, breakfast, activity,
                   activity_note, meditation_min)
-VALUES ('pal2', date('now', 'localtime'), 135, '23:10', '06:45', 'good', 1, 'Run', 0);
+VALUES ('pal2', '{today}', 135, '23:10', '06:45', 'good', 1, 'Run', 0);

@@ -10,7 +10,7 @@
     "dev": "npm run db:setup && vite",
     "dev:phone": "npm run db:setup && vite --host",
     "db:setup": "node scripts/setup.mjs",
-    "seed": "npm run db:setup && wrangler d1 execute accpal --local --file=scripts/seed.sql",
+    "seed": "npm run db:setup && node scripts/seed.mjs",
     "test": "vitest run",
     "test:watch": "vitest",
     "typecheck": "tsc",
