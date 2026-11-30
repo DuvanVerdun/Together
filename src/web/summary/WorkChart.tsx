@@ -19,7 +19,7 @@ export function WorkChart({ days }: { days: Day[] }) {
     `${formatDate(day.date, language, { weekday: 'short', month: 'short', day: 'numeric' })}: ${formatDuration(day.workMin)}`
 
   return (
-    <div>
+    <div className="chart">
       <p className="chart-readout" data-testid="chart-readout">
         <strong>{label(shown)}</strong>
       </p>
@@ -28,7 +28,8 @@ export function WorkChart({ days }: { days: Day[] }) {
           <button
             key={day.date}
             aria-label={label(day)}
-            data-active={day.date === shown.date}
+            // Others fade only while a day is being pointed at.
+            data-dimmed={picked !== null && day.date !== picked}
             onMouseEnter={() => setPicked(day.date)}
             onFocus={() => setPicked(day.date)}
             onClick={() => setPicked(day.date)}

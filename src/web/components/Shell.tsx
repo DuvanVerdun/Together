@@ -1,9 +1,9 @@
 import { useState, type ReactNode } from 'react'
 import { api, type Session } from '../api'
-import { Dashboard } from '../dashboard/Dashboard'
 import { useMediaQuery, useScreen, useToday, type Screen } from '../hooks'
 import { Icon } from '../Icon'
 import { usePrefs } from '../prefs'
+import { Summary } from '../summary/Summary'
 import { useDays } from '../useDays'
 import { DayView } from './DayView'
 import { People } from './People'
@@ -81,7 +81,7 @@ export function Shell({ session, onSignedOut }: { session: Session; onSignedOut:
       />
     )
   } else {
-    content = <Dashboard key={owner.id} days={history.days} today={today} />
+    content = <Summary key={owner.id} name={owner.name} days={history.days} today={today} />
   }
 
   // Success is silent: the screen already shows the change.

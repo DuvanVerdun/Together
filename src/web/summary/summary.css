@@ -1,0 +1,223 @@
+.summary {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.summary .page-header {
+  margin-bottom: 4px;
+}
+
+.summary-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+/* Week or month */
+.segmented {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  background: var(--line);
+  border-radius: 12px;
+}
+.segmented button {
+  min-height: 32px;
+  padding: 0 12px;
+  background: transparent;
+  border-radius: 9px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.segmented button[aria-pressed='true'] {
+  background: var(--surface);
+  color: var(--text);
+}
+
+/* Work */
+.hero-number {
+  font-size: 48px;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 1.15;
+}
+.hero-detail {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 14px;
+  min-height: 21px;
+  color: var(--muted);
+}
+.delta-up {
+  color: var(--accent);
+  font-weight: 600;
+}
+.chart {
+  display: flex;
+  flex-direction: column;
+}
+.chart-readout {
+  margin: 8px 0 6px;
+  text-align: right;
+  font-size: 12px;
+  color: var(--muted);
+}
+.bars {
+  display: flex;
+  align-items: stretch;
+  gap: 2px;
+  height: 128px;
+  border-bottom: 1px solid var(--line);
+}
+/* The whole column is the touch target, not just the bar. */
+.bars button {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0;
+  background: transparent;
+  border-radius: 0;
+}
+.bars button span {
+  width: 100%;
+  max-width: 22px;
+  border-radius: 4px 4px 0 0;
+  background: var(--accent);
+  transition: height 0.4s;
+}
+.bars button[data-dimmed='true'] span {
+  opacity: 0.45;
+}
+.axis {
+  display: flex;
+  gap: 2px;
+  margin-top: 6px;
+  font-size: 11px;
+  color: var(--muted);
+}
+.axis span {
+  flex: 1;
+  text-align: center;
+}
+.axis.ends {
+  justify-content: space-between;
+}
+.axis.ends span {
+  flex: 0;
+  white-space: nowrap;
+}
+
+/* Habits */
+.habits {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.habits li {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) auto;
+  grid-template-areas:
+    'badge text streak'
+    'dots dots dots';
+  align-items: center;
+  gap: 10px 12px;
+  padding: 14px 0;
+}
+.habits li:first-child {
+  padding-top: 0;
+}
+.habits li + li {
+  border-top: 1px solid var(--line);
+}
+.habits .badge {
+  grid-area: badge;
+}
+.habit-text {
+  grid-area: text;
+  min-width: 0;
+}
+.habit-text p {
+  font-size: 13px;
+}
+.habit-text small {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+}
+.dots {
+  grid-area: dots;
+  display: flex;
+  justify-content: space-between;
+  gap: 2px;
+}
+.dots span {
+  flex: 1;
+  max-width: 16px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--line);
+}
+.dots span[data-on='true'] {
+  background: var(--accent);
+}
+.streak {
+  grid-area: streak;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  min-width: 44px;
+  font-size: 18px;
+  font-weight: 650;
+  color: var(--muted);
+}
+.streak[data-live='true'] {
+  color: var(--text);
+}
+.streak[data-live='true'] .icon {
+  color: var(--accent);
+}
+.perfect-count {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  font-weight: 500;
+}
+.perfect-count .icon {
+  color: var(--accent);
+}
+
+/* Desktop: each habit on a single line */
+@media (min-width: 900px) {
+  .habits li {
+    grid-template-columns: 36px 180px minmax(0, 1fr) 48px;
+    grid-template-areas: 'badge text dots streak';
+    gap: 14px;
+    min-height: 78px;
+    padding: 10px 0;
+  }
+}
+/* Wide screens: work and habits side by side, so everything shows at once. */
+@media (min-width: 1240px) {
+  .desktop .screen[data-screen='summary'] {
+    max-width: 1160px;
+  }
+  .summary-grid {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  }
+  .work-card .chart {
+    flex: 1;
+  }
+  .work-card .bars {
+    flex: 1;
+    height: auto;
+    min-height: 160px;
+  }
+}
