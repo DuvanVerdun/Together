@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { addDays, isISODate, lastDays, toISODate } from './dates'
+import { addDays, countDays, isISODate, lastDays, toISODate } from './dates'
 import { dayPatchSchema, doneCount, emptyDay, isDone } from './day'
 
 describe('dates', () => {
@@ -16,6 +16,11 @@ describe('dates', () => {
     expect(isISODate('2026-02-28')).toBe(true)
     expect(isISODate('2026-02-30')).toBe(false)
     expect(isISODate('yesterday')).toBe(false)
+  })
+
+  it('counts both ends', () => {
+    expect(countDays('2026-02-28', '2026-03-01')).toBe(2)
+    expect(countDays('2026-03-01', '2026-03-01')).toBe(1)
   })
 
   it('lists the last days oldest first', () => {

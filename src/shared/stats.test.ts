@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import { emptyDay, type Day } from './day'
-import { indexDays, streak, summarize, tallyPlans } from './stats'
+import {
+  daysRecorded,
+  daysSinceFirst,
+  indexDays,
+  lastWeeks,
+  streak,
+  summarize,
+  tallyPlans,
+} from './stats'
 
 const day = (date: string, changes: Partial<Day>): Day => ({ ...emptyDay(date), ...changes })
 
@@ -22,6 +30,35 @@ describe('streak', () => {
 
   it('breaks after a full missed day', () => {
     expect(streak(days, 'activity', '2026-03-06')).toBe(0)
+  })
+})
+
+describe('all time', () => {
+  const days = indexDays([
+    day('2026-03-01', {}), // Opened, but nothing recorded.
+    day('2026-03-03', { meals: { breakfast: 'skipped', lunch: null, dinner: null } }),
+    day('2026-03-09', { activity: true }),
+  ])
+
+  it('starts on the first day with something recorded', () => {
+    expect(daysRecorded(days, '2026-03-10')).toBe(8)
+    expect(daysRecorded(new Map(), '2026-03-10')).toBe(1)
+  })
+
+  it('groups the latest weeks, ending today', () => {
+    const weeks = lastWeeks(days, '2026-03-10', 2)
+
+    expect(weeks.map((week) => week.length)).toEqual([7, 7])
+    expect(weeks[0]![0]!.date).toBe('2026-02-25')
+    expect(weeks[1]![0]!.date).toBe('2026-03-04')
+    expect(weeks[1]![5]).toMatchObject({ date: '2026-03-09', activity: true })
+  })
+
+  it('counts each habit from the first day it was done', () => {
+    const week = lastWeeks(days, '2026-03-10', 1)[0]!
+
+    expect(daysSinceFirst(week, 'activity')).toBe(2)
+    expect(daysSinceFirst(week, 'meditation')).toBe(0)
   })
 })
 

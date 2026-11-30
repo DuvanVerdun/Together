@@ -20,6 +20,12 @@ export function isISODate(value: string): boolean {
   return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(value)
 }
 
+/** How many days go from `start` to `end`, counting both. */
+export function countDays(start: string, end: string): number {
+  // Both parse as UTC midnight, so the difference is always whole days.
+  return (Date.parse(end) - Date.parse(start)) / 86_400_000 + 1
+}
+
 /** The `count` days ending on `end`, oldest first. */
 export function lastDays(end: string, count: number): string[] {
   return Array.from({ length: count }, (_, i) => addDays(end, i - count + 1))

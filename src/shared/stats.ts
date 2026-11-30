@@ -1,4 +1,4 @@
-import { addDays, lastDays } from './dates'
+import { addDays, countDays, lastDays } from './dates'
 import {
   doneCount,
   emptyDay,
@@ -43,6 +43,27 @@ export function streak(days: DaysByDate, goal: Habit | 'perfect', today: string)
   return count
 }
 
+/** How many days there are from the first one with something recorded until today. */
+export function daysRecorded(all: DaysByDate, today: string): number {
+  const recorded = [...all.values()].filter(
+    (day) => doneCount(day) > 0 || day.plan || MEALS.some((meal) => day.meals[meal]),
+  )
+  const first = recorded.reduce((min, day) => (day.date < min ? day.date : min), today)
+  return countDays(first, today)
+}
+
+/** The `count` weeks ending today, oldest first, each one as its seven days. */
+export function lastWeeks(all: DaysByDate, today: string, count: number): Day[][] {
+  const days = lastDays(today, count * 7).map((date) => dayOn(all, date))
+  return Array.from({ length: count }, (_, week) => days.slice(week * 7, week * 7 + 7))
+}
+
+/** How many of these days came since a habit was first done, that one included. */
+export function daysSinceFirst(days: Day[], habit: Habit): number {
+  const first = days.findIndex((day) => isDone(day, habit))
+  return first < 0 ? 0 : days.length - first
+}
+
 export interface PlanTally {
   done: number
   total: number
@@ -68,7 +89,7 @@ export interface Summary {
 
 const sum = (values: number[]) => values.reduce((a, b) => a + b, 0)
 
-/** Everything the dashboard shows for the last `length` days. */
+/** Everything the Summary shows for the last `length` days. */
 export function summarize(all: DaysByDate, today: string, length: number): Summary {
   const dates = lastDays(today, length)
   const days = dates.map((date) => dayOn(all, date))

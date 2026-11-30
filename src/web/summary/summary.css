@@ -4,6 +4,7 @@
   gap: 12px;
 }
 .summary .page-header {
+  flex-wrap: wrap;
   margin-bottom: 4px;
 }
 
@@ -13,7 +14,7 @@
   gap: 12px;
 }
 
-/* Week or month */
+/* Week, month or all time */
 .segmented {
   display: flex;
   gap: 2px;
@@ -34,6 +35,15 @@
 .segmented button[aria-pressed='true'] {
   background: var(--surface);
   color: var(--text);
+}
+/* On phones the three periods get a row of their own. */
+@media (max-width: 480px) {
+  .segmented {
+    width: 100%;
+  }
+  .segmented button {
+    flex: 1;
+  }
 }
 
 /* Plans: what you set out to do */
@@ -88,6 +98,30 @@
 }
 .plan-list li[data-status='done'] .plan-mark {
   border-color: var(--accent);
+  background: var(--accent);
+}
+/* All time: a month and how much of it was done. */
+.plan-list li.month {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px 12px;
+}
+.month > span:first-child {
+  display: block;
+}
+.month > span:first-child::first-letter {
+  text-transform: uppercase;
+}
+.meter {
+  grid-column: 1 / -1;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--line);
+}
+.meter span {
+  display: block;
+  height: 100%;
   background: var(--accent);
 }
 

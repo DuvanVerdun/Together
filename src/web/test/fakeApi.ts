@@ -67,7 +67,9 @@ export function installFakeApi({
       return reply({ links: state.work })
     }
     if (url.pathname === '/api/days') {
-      return reply({ days: state.days.get(url.searchParams.get('user')!) ?? [] })
+      const { user, from, to } = Object.fromEntries(url.searchParams)
+      const days = state.days.get(user!) ?? []
+      return reply({ days: days.filter((d) => d.date >= from! && d.date <= to!) })
     }
     if (method === 'PATCH') {
       if (state.failSaves) return reply({}, 500)

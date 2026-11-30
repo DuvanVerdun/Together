@@ -73,10 +73,47 @@ describe('Summary', () => {
     expect(habit('Activity').getByText('2 of 30 days')).toBeInTheDocument()
   })
 
+  it('shows all time with a row per month of plans', async () => {
+    const { user } = render()
+    await user.click(screen.getByRole('button', { name: 'All time' }))
+
+    expect(plans().getByText('2 of 3', { selector: '.hero-number' })).toBeInTheDocument()
+    const [march, ...others] = planRows()
+    expect(others).toHaveLength(0)
+    expect(march).toHaveTextContent('March 20262 of 3')
+  })
+
+  it('shows all time as 30 weekly dots, each habit counted since it began', async () => {
+    const { user } = render()
+    await user.click(screen.getByRole('button', { name: 'All time' }))
+
+    // Work began on March 1 and activity on March 9.
+    expect(habit('Work').getByText('3 of 10 days')).toBeInTheDocument()
+    expect(habit('Activity').getByText('2 of 2 days')).toBeInTheDocument()
+    expect(habit('Meditation').getByText('No data yet')).toBeInTheDocument()
+
+    const dots = habit('Work').getByRole('img', { name: '3 of 10 days done' })
+    expect(dots.children).toHaveLength(30)
+    expect(dots.lastElementChild).toHaveAttribute(
+      'title',
+      'Mar 4 – Mar 10: 2 of 7 days done',
+    )
+    expect(dots.children[28]).toHaveAttribute('title', 'Feb 25 – Mar 3: 1 of 7 days done')
+    expect(dots.children[27]).toHaveAttribute('data-on', 'false')
+  })
+
   it('works with no data', () => {
     render(new Map())
     expect(screen.getAllByText('No data yet')).toHaveLength(2)
     expect(plans().getByText('No plan written')).toBeInTheDocument()
     expect(plans().getByText('—')).toBeInTheDocument()
+  })
+
+  it('shows all time with no data', async () => {
+    const { user } = render(new Map())
+    await user.click(screen.getByRole('button', { name: 'All time' }))
+
+    expect(screen.getAllByText('No data yet')).toHaveLength(5)
+    expect(plans().getByText('No plan written')).toBeInTheDocument()
   })
 })

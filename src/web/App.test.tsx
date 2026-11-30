@@ -264,6 +264,18 @@ describe('navigation', () => {
     expect(window.location.hash).toBe('#summary')
   })
 
+  it('counts years back in All time', async () => {
+    window.location.hash = 'summary'
+    const old = { ...emptyDay('2020-05-04'), plan: 'Start', planDone: true }
+    installFakeApi({ signedInAs: duvanos, days: { [duvanos.id]: [old] } })
+    const { user } = renderUI(<App />)
+    await screen.findByRole('region', { name: 'Plans done' })
+
+    await user.click(button('All time'))
+
+    expect(card('Plans done').getByText('May 2020')).toBeInTheDocument()
+  })
+
   it('opens the screen named in the address', async () => {
     window.location.hash = 'summary'
     installFakeApi({ signedInAs: duvanos })

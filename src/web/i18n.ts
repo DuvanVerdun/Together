@@ -83,6 +83,7 @@ const en = {
 
   range: 'Period',
   days: (n: number) => `${n} days`,
+  allTime: 'All time',
   plansDone: 'Plans done',
   outOf: (done: number, total: number) => `${done} of ${total}`,
   habitsTitle: 'Habits',
@@ -181,6 +182,7 @@ const es: Dictionary = {
 
   range: 'Periodo',
   days: (n) => `${n} días`,
+  allTime: 'Siempre',
   plansDone: 'Planes cumplidos',
   outOf: (done, total) => `${done} de ${total}`,
   habitsTitle: 'Hábitos',

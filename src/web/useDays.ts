@@ -1,5 +1,4 @@
 import { useCallback, useMemo, useRef, useState } from 'react'
-import { addDays } from '../shared/dates'
 import { emptyDay, type DayPatch, type LoggedDay, type ProofKind } from '../shared/day'
 import { indexDays, type DaysByDate } from '../shared/stats'
 import { addWork, type WorkSession } from '../shared/work'
@@ -7,7 +6,8 @@ import { api } from './api'
 import { useRefresh } from './hooks'
 import { compressImage } from './image'
 
-const HISTORY_DAYS = 365
+// Before AccPal existed: everything is loaded, so Summary can show all time.
+const FIRST_DAY = '2000-01-01'
 const NO_SESSIONS: WorkSession[] = []
 
 export interface DaysApi {
@@ -37,7 +37,7 @@ export function useDays(userId: string, today: string, sessions = NO_SESSIONS): 
     queue.current = queue.current.then(async () => {
       const editsBefore = edits.current
       try {
-        const list = await api.days(userId, addDays(today, -HISTORY_DAYS), today)
+        const list = await api.days(userId, FIRST_DAY, today)
         // Skip stale data if something changed while it was loading.
         if (editsBefore === edits.current) setLogged(indexDays(list))
         setState('ready')

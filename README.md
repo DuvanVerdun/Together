@@ -34,7 +34,9 @@ data has no work time: that only comes from ExecutionOS.
   off. Unchecked, it shows as "Not checked yet", and "Written, not checked" once the day is over.
   It is not one of the five habits, so it doesn't change progress or streaks.
 - **Summary**: the plans you wrote and how many you did, then one row per habit (key number, a dot
-  per day, streak), over 7 or 30 days.
+  per day, streak), over 7 days, 30 days or all time. All time groups plans by month and shows a
+  dot per week (the latest 30, brighter when more days were done); each habit counts from the first
+  day you did it.
 - **You two**: tap a name to see that person's screens (read only). The ring and numbers show their
   progress without leaving yours.
 - **Settings**: light or dark, blue or pink, English or Spanish. Saved on each device. Rulitos
