@@ -17,23 +17,26 @@ import type { DaysApi } from '../useDays'
 const RADIUS = 18
 const LENGTH = 2 * Math.PI * RADIUS
 
-/** An initial inside a ring that fills as the day's habits get done. */
+/**
+ * An initial inside a ring that fills as the day's habits get done. A full ring turns
+ * into a star.
+ */
 function Ring({ initial, progress }: { initial: string; progress: number }) {
+  const complete = progress === 1
   return (
-    <span className="ring" aria-hidden>
+    <span className="ring" data-complete={complete} aria-hidden>
       <svg viewBox="0 0 40 40" width="40" height="40">
         <circle cx="20" cy="20" r={RADIUS} />
-        {progress > 0 && (
-          <circle
-            className="ring-value"
-            cx="20"
-            cy="20"
-            r={RADIUS}
-            strokeDasharray={`${progress * LENGTH} ${LENGTH}`}
-          />
-        )}
+        <circle
+          className="ring-value"
+          data-empty={progress === 0}
+          cx="20"
+          cy="20"
+          r={RADIUS}
+          strokeDasharray={`${progress * LENGTH} ${LENGTH}`}
+        />
       </svg>
-      {initial}
+      {complete ? <Icon name="star" /> : initial}
     </span>
   )
 }

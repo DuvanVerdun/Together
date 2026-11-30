@@ -141,8 +141,54 @@ describe('logging', () => {
     })
     renderUI(<App />)
 
-    expect(await screen.findByText('Perfect day')).toBeInTheDocument()
+    expect(await screen.findByRole('status', { name: 'Perfect day' })).toBeInTheDocument()
     expect(screen.getAllByRole('img', { name: 'done' })).toHaveLength(5)
+    expect(button(/Duvanos/).querySelector('[data-icon="star"]')).toBeInTheDocument()
+  })
+
+  it('celebrates the moment the fifth habit is done', async () => {
+    const almost = {
+      ...emptyDay(today),
+      sleep: { start: '23:00', end: '07:00' },
+      meals: { breakfast: 'good', lunch: 'good', dinner: 'good' } as const,
+      activity: true,
+    }
+    installFakeApi({
+      signedInAs: duvanos,
+      days: { [duvanos.id]: [almost] },
+      work: { [duvanos.id]: linked('duvan', { [today]: 60 }) },
+    })
+    const { user } = renderUI(<App />)
+    await workCard()
+    await waitFor(() => expect(button(/Duvanos/)).toHaveTextContent('4/5'))
+    const celebration = () => screen.queryByRole('status', { name: 'Perfect day' })
+    expect(celebration()).not.toBeInTheDocument()
+
+    await user.click(card('Meditation').getByRole('button', { name: '+5m' }))
+    await user.click(celebration()!)
+
+    expect(celebration()).not.toBeInTheDocument()
+    expect(button(/Duvanos/)).toHaveTextContent('5/5')
+  })
+
+  it("does not celebrate your partner's perfect day", async () => {
+    const perfect = {
+      ...emptyDay(today),
+      sleep: { start: '23:00', end: '07:00' },
+      meals: { breakfast: 'good', lunch: 'good', dinner: 'good' } as const,
+      activity: true,
+      meditationMin: 5,
+    }
+    installFakeApi({
+      signedInAs: duvanos,
+      days: { [rulitos.id]: [perfect] },
+      work: { [rulitos.id]: linked('rulitos', { [today]: 60 }) },
+    })
+    renderUI(<App />)
+    await workCard()
+
+    await waitFor(() => expect(button(/Rulitos/)).toHaveTextContent('5/5'))
+    expect(screen.queryByRole('status', { name: 'Perfect day' })).not.toBeInTheDocument()
   })
 })
 

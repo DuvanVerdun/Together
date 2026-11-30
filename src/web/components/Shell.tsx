@@ -1,5 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { api, type Session } from '../api'
+import { Celebration } from '../celebration/Celebration'
+import { useCelebration } from '../celebration/useCelebration'
 import { useMediaQuery, useScreen, useToday, type Screen } from '../hooks'
 import { Icon } from '../Icon'
 import { usePrefs } from '../prefs'
@@ -31,6 +33,7 @@ export function Shell({ session, onSignedOut }: { session: Session; onSignedOut:
   const readOnly = viewing === session.partner.id
   const owner = readOnly ? session.partner : session.me
   const history = readOnly ? theirs : mine
+  const celebration = useCelebration(session.me.id, mine.days, today)
 
   async function signOut() {
     await api.logout()
@@ -89,11 +92,17 @@ export function Shell({ session, onSignedOut }: { session: Session; onSignedOut:
     content = <Summary key={owner.id} name={owner.name} days={history.days} today={today} />
   }
 
-  // Success is silent: the screen already shows the change.
-  const toast = (mine.failed || theirs.failed) && (
-    <p className="toast" role="alert">
-      {t.saveError}
-    </p>
+  // What floats above either layout. Success is silent (the screen already shows the
+  // change), except for the one worth celebrating.
+  const overlays = (
+    <>
+      {(mine.failed || theirs.failed) && (
+        <p className="toast" role="alert">
+          {t.saveError}
+        </p>
+      )}
+      {celebration.celebrating && <Celebration onDone={celebration.finish} />}
+    </>
   )
 
   if (desktop) {
@@ -108,7 +117,7 @@ export function Shell({ session, onSignedOut }: { session: Session; onSignedOut:
         <main className="screen" data-screen={screen}>
           {content}
         </main>
-        {toast}
+        {overlays}
       </div>
     )
   }
@@ -123,7 +132,7 @@ export function Shell({ session, onSignedOut }: { session: Session; onSignedOut:
         {content}
       </main>
       <nav className="tabs">{navigation}</nav>
-      {toast}
+      {overlays}
     </div>
   )
 }

@@ -122,11 +122,30 @@
   fill: none;
   stroke: var(--line);
   stroke-width: 3;
+  transition: fill 0.4s;
 }
 .ring circle.ring-value {
   stroke: var(--accent);
   stroke-linecap: round;
-  transition: stroke-dasharray 0.4s;
+  transition:
+    stroke-dasharray 0.6s cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 0.2s;
+}
+/* A round line cap would leave a dot on an empty ring. */
+.ring circle.ring-value[data-empty='true'] {
+  opacity: 0;
+}
+/* A full day: filled, with a star. */
+.ring[data-complete='true'] {
+  color: var(--accent-ink);
+}
+.ring[data-complete='true'] circle:first-of-type {
+  fill: var(--accent);
+}
+.ring .icon {
+  position: relative;
+  fill: currentColor;
+  animation: pop 0.6s ease;
 }
 
 /* The flame you share, between your names */
