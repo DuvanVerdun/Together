@@ -43,10 +43,12 @@ export const dayPatchSchema = z
 
 export type DayPatch = z.infer<typeof dayPatchSchema>
 
-/** A day as AccPal saves it: only what you enter yourself. */
+/** A day as AccPal saves it: what you enter, plus your partner's cheer. */
 export interface LoggedDay extends Required<DayPatch> {
   date: string
   proofs: ProofKind[]
+  /** Only your partner can set this. */
+  cheered: boolean
 }
 
 export interface Day extends LoggedDay {
@@ -66,6 +68,7 @@ export function emptyDay(date: string): Day {
     plan: '',
     planDone: false,
     proofs: [],
+    cheered: false,
   }
 }
 

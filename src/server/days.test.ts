@@ -27,6 +27,9 @@ const list = async (cookie: string, user: string) => {
   return ((await response.json()) as { days: Day[] }).days
 }
 
+const cheer = (cookie: string, date: string, method = 'PUT') =>
+  server.request(`/api/days/${date}/cheer`, { method, headers: { Cookie: cookie } })
+
 describe('daily log', () => {
   it('saves a day and reads it back', async () => {
     const changes = {
@@ -94,6 +97,32 @@ describe('daily log', () => {
   it('never checks an empty plan', async () => {
     await save(duvanos, '2026-01-10', { planDone: true })
     expect(await list(duvanos, 'pal1')).toMatchObject([{ plan: '', planDone: false }])
+  })
+
+  it("keeps a cheer on your partner's day until taken back", async () => {
+    await save(duvanos, '2026-01-10', { activity: true })
+
+    expect((await cheer(rulitos, '2026-01-10')).status).toBe(204)
+    // Editing the day afterwards keeps it.
+    await save(duvanos, '2026-01-10', { meditationMin: 5 })
+    expect(await list(duvanos, 'pal1')).toMatchObject([{ activity: true, cheered: true }])
+
+    await cheer(rulitos, '2026-01-10', 'DELETE')
+    expect(await list(duvanos, 'pal1')).toMatchObject([{ activity: true, cheered: false }])
+  })
+
+  it('only ever cheers the other person', async () => {
+    await cheer(duvanos, '2026-01-10')
+
+    expect(await list(duvanos, 'pal1')).toEqual([])
+    expect(await list(duvanos, 'pal2')).toMatchObject([{ cheered: true }])
+    expect((await save(duvanos, '2026-01-10', { cheered: true })).status).toBe(400)
+  })
+
+  it('refuses a cheer without signing in or for a day yet to come', async () => {
+    const future = addDays(new Date().toISOString().slice(0, 10), 3)
+    expect((await cheer('', '2026-01-10')).status).toBe(401)
+    expect((await cheer(duvanos, future)).status).toBe(400)
   })
 
   it('requires signing in', async () => {

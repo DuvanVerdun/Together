@@ -25,6 +25,7 @@ interface DayRow {
   meditation_min: number
   plan: string
   plan_done: number
+  cheered: number
 }
 
 function toDay(row: DayRow, proofs: ProofKind[]): LoggedDay {
@@ -38,6 +39,7 @@ function toDay(row: DayRow, proofs: ProofKind[]): LoggedDay {
     plan: row.plan,
     planDone: row.plan_done === 1 && row.plan !== '',
     proofs,
+    cheered: row.cheered === 1,
   }
 }
 
@@ -90,6 +92,16 @@ async function saveDay(db: D1Database, userId: string, date: string, patch: DayP
     .run()
 }
 
+async function saveCheer(db: D1Database, userId: string, date: string, cheered: boolean) {
+  await db
+    .prepare(
+      `INSERT INTO days (user_id, date, cheered) VALUES (?, ?, ?)
+       ON CONFLICT (user_id, date) DO UPDATE SET cheered = excluded.cheered`,
+    )
+    .bind(userId, date, cheered ? 1 : 0)
+    .run()
+}
+
 /** A real date that is not in the future (allowing for timezones ahead of the server). */
 export function isLoggableDate(date: string): boolean {
   return isISODate(date) && date <= addDays(new Date().toISOString().slice(0, 10), 1)
@@ -103,6 +115,16 @@ export const days = new Hono<AppContext>()
     if (!getAccounts(c.env).some((a) => a.id === user)) return c.json({ error: 'Unknown user' }, 404)
     if (!isISODate(from) || !isISODate(to)) return c.json({ error: 'Invalid dates' }, 400)
     return c.json({ days: await listDays(c.env.DB, user, from, to) })
+  })
+  // The one thing you write on your partner's day: a cheer (PUT) or taking it back (DELETE).
+  .on(['PUT', 'DELETE'], '/:date/cheer', async (c) => {
+    const date = c.req.param('date')
+    if (!isLoggableDate(date)) return c.json({ error: 'Invalid request' }, 400)
+
+    // Always the other person, so nobody can cheer themselves.
+    const partner = getAccounts(c.env).find((a) => a.id !== c.var.userId)!
+    await saveCheer(c.env.DB, partner.id, date, c.req.method === 'PUT')
+    return c.body(null, 204)
   })
   // Writing: always your own day. There is no way to name another user here.
   .patch('/:date', async (c) => {
