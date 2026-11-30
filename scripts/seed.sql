@@ -7,12 +7,11 @@ DELETE FROM proofs;
 WITH RECURSIVE
   n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 20),
   pals(user_id, o) AS (VALUES ('pal1', 0), ('pal2', 3))
-INSERT INTO days (user_id, date, work_min, sleep_start, sleep_end, breakfast, lunch, dinner,
+INSERT INTO days (user_id, date, sleep_start, sleep_end, breakfast, lunch, dinner,
                   activity, activity_note, meditation_min, plan, plan_done)
 SELECT
   user_id,
   date('{today}', '-' || i || ' days'),
-  CASE WHEN (i + o) % 7 = 0 THEN 0 ELSE 150 + ((i * 47 + o * 31) % 14) * 15 END,
   printf('%02d:%02d', (22 + (i + o) % 3) % 24, (i * 17 + o) % 60),
   printf('%02d:%02d', 6 + (i + o) % 2, (i * 11 + o * 7) % 60),
   CASE WHEN (i + o) % 9 = 0 THEN 'skipped' ELSE 'good' END,
@@ -31,7 +30,7 @@ SELECT
 FROM n, pals;
 
 -- The second pal has already started today, so there is something to peek at.
-INSERT INTO days (user_id, date, work_min, sleep_start, sleep_end, breakfast, activity,
+INSERT INTO days (user_id, date, sleep_start, sleep_end, breakfast, activity,
                   activity_note, meditation_min, plan)
-VALUES ('pal2', '{today}', 135, '23:10', '06:45', 'good', 1, 'Run', 0,
+VALUES ('pal2', '{today}', '23:10', '06:45', 'good', 1, 'Run', 0,
         'Finish the design review and walk for 30 minutes');
