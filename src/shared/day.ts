@@ -44,9 +44,15 @@ export const dayPatchSchema = z
 
 export type DayPatch = z.infer<typeof dayPatchSchema>
 
-export interface Day extends Required<DayPatch> {
+/** A day as AccPal saves it: only what you enter yourself. */
+export interface LoggedDay extends Required<DayPatch> {
   date: string
   proofs: ProofKind[]
+}
+
+export interface Day extends LoggedDay {
+  /** Comes from ExecutionOS. */
+  workMin: number
 }
 
 export function emptyDay(date: string): Day {

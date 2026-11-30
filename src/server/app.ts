@@ -4,6 +4,7 @@ import { days } from './days'
 import type { AppContext } from './env'
 import { proofs } from './proofs'
 import { getAccounts } from './users'
+import { work } from './work'
 
 export const app = new Hono<AppContext>()
   .basePath('/api')
@@ -17,5 +18,6 @@ export const app = new Hono<AppContext>()
   .route('/', auth)
   .route('/days', days)
   .route('/proofs', proofs)
+  .route('/work', work)
 
 app.notFound((c) => c.json({ error: 'Not found' }, 404))
