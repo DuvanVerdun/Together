@@ -24,11 +24,12 @@ run from `.dev.vars.example`). Restart after editing it.
 | `npm run dev:phone`  | Same as `dev`, reachable from your phone on the same Wi-Fi          |
 | `npm run deploy`     | Publishes the app (after the one-time setup below)                  |
 
-To start with an empty local database, stop the app and delete the `.wrangler` folder.
+To start with an empty local database, stop the app and delete the `.wrangler` folder. The demo
+data has no work time: that only comes from ExecutionOS.
 
 ## The app
 
-- **Today**: the day's plan and the five inputs. Every change saves at once.
+- **Today**: the day's plan and the five habits. Every change saves at once.
 - **Plan**: write what you will get done (up to 120 characters), any time of day, then check it
   off. Unchecked, it shows as "Not checked yet", and "Written, not checked" once the day is over.
   It is not one of the five habits, so it doesn't change progress or streaks.
@@ -41,13 +42,29 @@ To start with an empty local database, stop the app and delete the `.wrangler` f
 
 | Habit      | Input                                       | Counts as done when            |
 | ---------- | ------------------------------------------- | ------------------------------ |
-| Work       | Tap `+15m` `+30m` `+1h`, or type `1h 20m`   | Any time logged                |
+| Work       | Nothing: it comes from ExecutionOS          | Any time worked                |
 | Sleep      | Bedtime and wake-up (logged on wake-up day) | Both filled                    |
 | Meals      | Per meal: healthy, junk or skipped          | All three eaten (none skipped) |
 | Activity   | One check, optional note                    | Checked                        |
 | Meditation | Tap `+1m` `+5m` `+10m`, or type `8`         | Any time logged                |
 
 Sleep and activity accept an optional screenshot (paperclip) as proof.
+
+## Work time (ExecutionOS)
+
+Each person pastes their key in the Work card and taps **Link**. From then on:
+
+- Opening AccPal, or coming back to it, updates **both** people (also once a minute while open).
+- Each day shows the total of the sessions that ended that day, in your local time. A session from
+  23:00 to 02:00 counts on the second day. Running timers don't count.
+- AccPal keeps a copy, so the time shows at once even while ExecutionOS is waking up. Each update
+  replaces it, so deleted sessions disappear too.
+- Keys are stored encrypted and never sent back to a phone or browser. The encryption comes from
+  `SESSION_SECRET`: if you change it, paste the keys again.
+
+The keys are created in ExecutionOS: its `INTEGRATION_KEYS` setting on Render. Local development
+talks to the real ExecutionOS too (read only); set `EXECUTIONOS_URL` in `.dev.vars` to point
+somewhere else.
 
 ## Put it online (one time, free Cloudflare account)
 
@@ -98,7 +115,7 @@ It opens full screen like any app and updates itself after each deploy.
 src/shared        The data model and all the math (used by both sides)
 src/server        The API: login, daily logs, screenshots
 src/web           The React app
-  cards/          The five inputs
+  cards/          The plan and the five habits
   summary/        The summary screen
   components/     Layout, navigation, login, settings
   Icon.tsx        The icon set
