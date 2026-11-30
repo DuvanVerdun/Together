@@ -2,6 +2,9 @@
 import type { ReactNode } from 'react'
 
 const PATHS = {
+  // The day's plan: a flag to reach
+  plan: <path d="M5.500 21V4M5.500 4.500h13l-3 4.250 3 4.250h-13" />,
+
   // The five habits
   work: (
     <>

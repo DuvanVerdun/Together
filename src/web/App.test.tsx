@@ -103,6 +103,27 @@ describe('logging', () => {
     expect(await heading('Today')).toBeInTheDocument()
   })
 
+  it('writes the plan, checks it and saves both', async () => {
+    const server = installFakeApi({ signedInAs: duvanos })
+    const { user } = renderUI(<App />)
+    await workCard()
+    const plan = card('Plan')
+
+    await user.type(plan.getByRole('textbox'), 'Study React')
+    // Tapping elsewhere saves it too.
+    await user.tab()
+    await user.click(plan.getByRole('button', { name: 'Did you do it?' }))
+
+    await waitFor(() =>
+      expect(server.saved).toEqual([
+        { date: today, patch: { plan: 'Study React' } },
+        { date: today, patch: { planDone: true } },
+      ]),
+    )
+    // The plan is not one of the five habits.
+    expect(button(/Duvanos/)).toHaveTextContent('0/5')
+  })
+
   it('celebrates a perfect day', async () => {
     const perfect = {
       ...emptyDay(today),

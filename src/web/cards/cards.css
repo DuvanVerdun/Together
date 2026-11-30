@@ -1,4 +1,4 @@
-/* The five inputs. No borders: space and a soft surface separate things. */
+/* The plan and the five inputs. No borders: space and a soft surface separate things. */
 .cards {
   display: grid;
   gap: 12px;
@@ -53,6 +53,36 @@
   animation: pop 0.4s ease;
 }
 
+/* Plan: reads like a sentence, edits like a field. */
+.plan-text {
+  flex: 1;
+  font-size: 17px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+textarea.plan-text {
+  min-height: 64px;
+  padding: 8px 12px;
+  resize: none;
+  field-sizing: content;
+}
+/* Once written it looks like plain text until you touch it. */
+textarea.plan-text:not(:placeholder-shown, :focus, :hover) {
+  background: transparent;
+}
+p.plan-text {
+  padding: 0 4px;
+}
+
+/* A check fills its row (plan and activity) */
+.check {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
 /* Work and meditation */
 .duration {
   border: 0;
@@ -74,6 +104,7 @@
 }
 .card[data-habit='work'] .duration {
   width: 100%;
+  margin: auto 0;
   font-size: 48px;
   font-weight: 700;
   line-height: 1.15;
@@ -159,18 +190,14 @@
   display: flex;
   gap: 8px;
 }
-.activity-toggle {
+.activity .check {
   flex: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
 }
 .activity .field {
   flex: 1;
   min-height: 42px;
 }
-.activity-toggle:has(+ .field) {
+.activity .check:has(+ .field) {
   flex: 0 0 auto;
   padding: 0 16px;
 }

@@ -5,6 +5,7 @@ import { api } from '../api'
 import { ActivityCard } from '../cards/ActivityCard'
 import { DurationCard } from '../cards/DurationCard'
 import { EatCard } from '../cards/EatCard'
+import { PlanCard } from '../cards/PlanCard'
 import { ProofButton } from '../cards/ProofButton'
 import { SleepCard } from '../cards/SleepCard'
 import { formatDate } from '../format'
@@ -21,7 +22,7 @@ interface Props {
   onDateChange: (date: string) => void
 }
 
-/** One day: the five inputs. */
+/** One day: the plan and the five inputs. */
 export function DayView({ owner, history, readOnly, date, today, onDateChange }: Props) {
   const { t, language } = usePrefs()
   const day = dayOn(history.days, date)
@@ -81,6 +82,15 @@ export function DayView({ owner, history, readOnly, date, today, onDateChange }:
 
       {/* A new key per person and day resets anything half typed. */}
       <div className="cards" key={`${owner.id}-${date}`}>
+        <PlanCard
+          plan={day.plan}
+          done={day.planDone}
+          past={date < today}
+          readOnly={readOnly}
+          // Erasing the plan takes its check with it (the server does the same).
+          onWrite={(plan) => history.save(date, plan ? { plan } : { plan, planDone: false })}
+          onToggle={(planDone) => history.save(date, { planDone })}
+        />
         <DurationCard
           habit="work"
           minutes={day.workMin}

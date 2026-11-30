@@ -195,16 +195,9 @@
   margin: 0 auto;
   padding: 20px 32px;
 }
-/* The whole day fits on one screen: work on top, the rest in pairs. */
+/* The whole day fits on one screen, in three pairs: plan and work lead. */
 .desktop .cards {
   grid-template-columns: 1fr 1fr;
-}
-.desktop .card[data-habit='work'] {
-  grid-column: 1 / -1;
-}
-.desktop .card[data-habit='work'] .chips {
-  width: min(100%, 420px);
-  margin: 0 auto;
 }
 
 /* Mobile: the same on the Android app and in narrow windows */

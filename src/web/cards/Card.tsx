@@ -5,7 +5,7 @@ import { usePrefs } from '../prefs'
 import './cards.css'
 
 interface Props {
-  habit: Habit
+  habit: Habit | 'plan'
   done: boolean
   readOnly: boolean
   note?: string
@@ -18,7 +18,7 @@ interface Props {
 
 export function Card({ habit, done, readOnly, note, value, action, children }: Props) {
   const { t } = usePrefs()
-  const title = t.habits[habit]
+  const title = habit === 'plan' ? t.plan.title : t.habits[habit]
   return (
     <section className="card" data-habit={habit} data-done={done} aria-label={title}>
       <header>

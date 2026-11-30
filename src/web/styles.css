@@ -71,7 +71,8 @@ h2 {
   font-weight: 600;
 }
 button,
-input {
+input,
+textarea {
   font: inherit;
   color: inherit;
 }
