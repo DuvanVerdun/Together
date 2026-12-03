@@ -37,6 +37,12 @@ data has no work time: that only comes from ExecutionOS.
   per day, streak), over 7 days, 30 days or all time. All time groups plans by month and shows the
   latest 30 weeks, one column each with Monday on top; each habit counts from the first day you did
   it.
+- **Behavior**: *Same condition, new behavior*. A tree of skills, each with the condition you face,
+  the behavior you'll try (**B**) and a rep goal (**M**). Log a rep (what you did), add its result
+  later, and nest sub-skills as deep as you need. Your tree saves as you edit. Yours and your
+  partner's are separate: you can edit only yours, and your partner's is read only. You start
+  with a few example skills to edit or delete. **Import backup** loads the JSON backup file of the
+  standalone app, so nothing you tracked there is lost.
 - **You two**: tap a name to see that person's screens (read only). The ring and numbers show their
   progress without leaving yours.
 - **Settings**: light or dark, blue or pink, English or Spanish. Saved on each device. Rulitos
@@ -125,15 +131,16 @@ It opens full screen like any app and updates itself after each deploy.
 ## Where things are
 
 ```
-src/shared        The data model and all the math (used by both sides)
-src/server        The API: login, daily logs, screenshots
+src/shared        The data model and all the math (used by both sides); behavior.ts is the skills tree
+src/server        The API: login, daily logs, screenshots, skills
 src/web           The React app
   cards/          The plan and the five habits
   summary/        The summary screen
+  behavior/       The skills tree (screen, autosave, starter skills in content.ts)
   celebration/    The perfect day animation
   components/     Layout, navigation, login, settings
   Icon.tsx        The icon set
-  styles.css      Colors for the four themes
+  styles.css      Colors for the four themes, and the soft color wash behind everything
 migrations        Database tables
 ```
 
