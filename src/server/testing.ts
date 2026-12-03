@@ -38,7 +38,7 @@ export async function createTestServer() {
   }
 
   const reset = async () => {
-    for (const table of ['days', 'proofs', 'login_failures', 'executionos_links']) {
+    for (const table of ['days', 'proofs', 'login_failures', 'executionos_links', 'behavior']) {
       await env.DB.prepare(`DELETE FROM ${table}`).run()
     }
   }
