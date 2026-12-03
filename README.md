@@ -41,7 +41,8 @@ data has no work time: that only comes from ExecutionOS.
   the behavior you'll try (**B**) and a rep goal (**M**). Log a rep (what you did), add its result
   later, and nest sub-skills as deep as you need. Your tree saves as you edit. Yours and your
   partner's are separate: you can edit only yours, and your partner's is read only. You start
-  with a few example skills to edit or delete. **Import backup** loads the JSON backup file of the
+  with a few example skills to edit or delete (your partner sees them on your tab too, until you
+  save your own; they are shown, never stored for you). **Import backup** loads the JSON backup file of the
   standalone app, so nothing you tracked there is lost.
 - **You two**: tap a name to see that person's screens (read only). The ring and numbers show their
   progress without leaving yours.

@@ -137,48 +137,49 @@ export function BehaviorScreen({ owner, readOnly }: Props) {
         </span>
       </div>
 
-      <details className="rules">
-        <summary>
-          {words.rulesTitle} <span className="rules-count">{words.rules.length}</span>
-        </summary>
-        <ul>
-          {words.rules.map((rule) => (
-            <li key={rule.lead}>
-              <b>{rule.lead}</b>
-              {rule.text}
-            </li>
-          ))}
-        </ul>
-        <p className="legend">
-          {words.legend.map((item) => (
-            <span key={item.key} className="tag">
-              <i>{item.key}</i>
-              {item.label}
-            </span>
-          ))}
-        </p>
-      </details>
-
       {failed && (
         <p className="error" role="alert">
           {t.tree.saveFailed}
         </p>
       )}
 
-      <div className="tree">
-        {skills.length === 0 && (
-          <p className="muted empty">{readOnly ? t.tree.emptyTheirs : t.tree.empty}</p>
-        )}
-        {skills.map((skill, index) => (
-          <SkillNode
-            key={skill.id}
-            skill={skill}
-            depth={0}
-            index={index}
-            readOnly={readOnly}
-            actions={actions}
-          />
-        ))}
+      <div className="behavior-list">
+        <details className="rules">
+          <summary>
+            {words.rulesTitle} <span className="rules-count">{words.rules.length}</span>
+          </summary>
+          <ul>
+            {words.rules.map((rule) => (
+              <li key={rule.lead}>
+                <b>{rule.lead}</b>
+                {rule.text}
+              </li>
+            ))}
+          </ul>
+          <p className="legend">
+            {words.legend.map((item) => (
+              <span key={item.key} className="tag">
+                <i>{item.key}</i>
+                {item.label}
+              </span>
+            ))}
+          </p>
+        </details>
+        <div className="tree">
+          {skills.length === 0 && (
+            <p className="muted empty">{readOnly ? t.tree.emptyTheirs : t.tree.empty}</p>
+          )}
+          {skills.map((skill, index) => (
+            <SkillNode
+              key={skill.id}
+              skill={skill}
+              depth={0}
+              index={index}
+              readOnly={readOnly}
+              actions={actions}
+            />
+          ))}
+        </div>
       </div>
 
       {!readOnly && (

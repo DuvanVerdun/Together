@@ -114,6 +114,23 @@ describe('Behavior screen', () => {
     expect(server.behavior.get(rulitos.id)!.savedAt).toBe(100)
   })
 
+  it("shows the starter skills on your partner's tab until she saves her own", async () => {
+    const server = installFakeApi({ signedInAs: duvanos })
+    open()
+    const { user } = renderUI(<App />)
+    await heading()
+
+    await user.click(button(/Rulitos/))
+
+    expect(await screen.findByText("Rulitos's reps · read only")).toBeInTheDocument()
+    expect(screen.getByText('Find a problem people pay for')).toBeInTheDocument()
+    expect(screen.queryByText('Nothing here yet.')).not.toBeInTheDocument()
+    // Only shown: nothing is saved for her.
+    await new Promise((resolve) => setTimeout(resolve, 800))
+    expect(server.behaviorSaves).toEqual([])
+    expect(server.behavior.has(rulitos.id)).toBe(false)
+  })
+
   it('asks before deleting a skill that has reps', async () => {
     const server = installFakeApi({ signedInAs: duvanos })
     const withRep = saved('Busy')

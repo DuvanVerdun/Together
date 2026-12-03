@@ -20,7 +20,9 @@ export interface BehaviorApi {
  * One person's tree of skills. Yours is saved as you edit (newest save wins); your
  * partner's is only ever read, and refreshes while the screen is open.
  *
- * `starter` is what a person sees before saving anything for the first time.
+ * `starter` is what a person sees before saving anything for the first time. It is only
+ * shown, never stored for them: it is saved with their first edit. Your partner sees it too
+ * until she makes her own.
  */
 export function useBehavior(userId: string, editable: boolean, starter: () => Skill[]): BehaviorApi {
   const [skills, setSkills] = useState<Skill[]>([])
@@ -52,7 +54,7 @@ export function useBehavior(userId: string, editable: boolean, starter: () => Sk
         if (dirty.current) return
         if (stored.data) {
           if (stored.savedAt !== stamp.current) adopt(parseSkills(stored.data), stored.savedAt)
-        } else if (stamp.current === 0 && latest.current.length === 0 && editable) {
+        } else if (stamp.current === 0 && latest.current.length === 0) {
           adopt(starterRef.current(), 0)
         }
         setState('ready')

@@ -34,7 +34,7 @@ const en: Content = {
     { lead: 'Learning', text: ' = same condition, new behavior. Intelligence = speed of learning.' },
     { lead: 'Skill', text: ' = a chain of adapted behaviors.' },
     { lead: 'Deconstruct', text: ' until you reach behaviors you can count.' },
-    { lead: 'Define success', text: ': every leaf has a number. No tracking, no caring.' },
+    { lead: 'Define success', text: ': every condition gets a rep goal (M). No tracking, no caring.' },
     { lead: 'Ignore the black box', text: ': log what you did and what happened, not why.' },
     { lead: 'Observe the top 10%', text: ': copy what they do, then study your own top 10% and repeat.' },
     { lead: 'Repetition', text: ': the fastest iteration speed wins over time.' },
@@ -109,17 +109,17 @@ const en: Content = {
 }
 
 const es: Content = {
-  headline: ['Misma condición,', 'nueva conducta.'],
+  headline: ['Misma condición,', 'nuevo comportamiento.'],
   sub: 'Elige una condición, cambia lo que haces, anótalo y repite.',
   rulesTitle: 'Las reglas de Hormozi',
   rules: [
     {
       lead: 'Aprender',
-      text: ' = misma condición, nueva conducta. Inteligencia = velocidad de aprendizaje.',
+      text: ' = misma condición, nuevo comportamiento. Inteligencia = velocidad de aprendizaje.',
     },
-    { lead: 'Habilidad', text: ' = una cadena de conductas adaptadas.' },
-    { lead: 'Descompón', text: ' hasta llegar a conductas que puedas contar.' },
-    { lead: 'Define el éxito', text: ': cada hoja tiene un número. Sin medir, no importa.' },
+    { lead: 'Habilidad', text: ' = una cadena de comportamientos adaptados.' },
+    { lead: 'Descompón', text: ' hasta llegar a comportamientos que puedas contar.' },
+    { lead: 'Define el éxito', text: ': cada condición lleva una meta de reps (M). Sin medir, no importa.' },
     {
       lead: 'Ignora la caja negra',
       text: ': anota lo que hiciste y lo que pasó, no el porqué.',
@@ -132,7 +132,7 @@ const es: Content = {
   ],
   legend: [
     { key: 'C', label: 'Condición: la situación' },
-    { key: 'B', label: 'Conducta: lo que haces' },
+    { key: 'B', label: 'Comportamiento: lo que haces' },
     { key: 'M', label: 'Métrica: tu meta de reps' },
   ],
   starter: [
