@@ -48,9 +48,10 @@
 
 /* Plans: what you set out to do */
 .hero-number {
-  font-size: 48px;
-  font-weight: 700;
-  letter-spacing: -0.035em;
+  font-family: var(--display);
+  font-size: 58px;
+  font-weight: 400;
+  letter-spacing: -0.02em;
   line-height: 1.15;
 }
 .plan-list {

@@ -1,50 +1,69 @@
 /* Two modes (light, dark) times two colors (blue, pink). Only colors change. */
 :root {
   color-scheme: light;
-  --bg: #f7f7f5;
-  --surface: #ffffff;
-  --sunken: #f1f1ee;
+  --bg: #f9f8f3;
+  /* Glass: panels let the soft color behind them through. */
+  --surface: rgba(255, 255, 255, 0.78);
+  --panel: rgba(255, 255, 255, 0.46);
+  --sunken: rgba(28, 28, 30, 0.05);
   --text: #1c1c1e;
   --muted: #6b6b70;
-  --line: #eaeae6;
+  --line: rgba(28, 28, 30, 0.09);
   --accent: #2468c4;
   --accent-ink: #ffffff;
   --error: #c0262d;
-  --radius: 20px;
+  --radius: 22px;
+  --shadow: 0 1px 2px rgb(28 28 30 / 0.04), 0 10px 32px rgb(28 28 30 / 0.06);
+  /* The color wash behind everything (DayFlow-style). */
+  --wash-1: #cfe0ff;
+  --wash-2: #e4d8ff;
+  --wash-3: #ffdcc6;
+  --wash-strength: 0.75;
+  --display: 'EB Garamond Variable', Georgia, 'Times New Roman', serif;
 }
 :root[data-mode='dark'] {
   color-scheme: dark;
   --bg: #0e0e10;
-  --surface: #17171a;
-  --sunken: #222226;
+  --surface: rgba(255, 255, 255, 0.06);
+  --panel: rgba(255, 255, 255, 0.025);
+  --sunken: rgba(255, 255, 255, 0.07);
   --text: #ededf0;
   --muted: #94949c;
-  --line: #26262a;
+  --line: rgba(255, 255, 255, 0.09);
   --accent: #4a90e8;
   --accent-ink: #08111f;
   --error: #ff7a7f;
+  --shadow: 0 1px 0 rgb(255 255 255 / 0.05) inset, 0 14px 44px rgb(0 0 0 / 0.45);
+  --wash-1: #1a2f5c;
+  --wash-2: #2d2160;
+  --wash-3: #4a2414;
+  --wash-strength: 0.8;
 }
 :root[data-color='pink'] {
-  --bg: #fcf5f8;
-  --surface: #ffffff;
-  --sunken: #fbedf3;
+  --bg: #fcf6f8;
   --text: #3d1427;
   --muted: #85566c;
-  --line: #f5e2ea;
+  --line: rgba(61, 20, 39, 0.1);
+  --sunken: rgba(61, 20, 39, 0.05);
   --accent: #c92a68;
   --accent-ink: #ffffff;
   --error: #b3141c;
+  --wash-1: #ffd3e1;
+  --wash-2: #ecd8ff;
+  --wash-3: #ffe0c2;
 }
 :root[data-color='pink'][data-mode='dark'] {
   --bg: #140c10;
-  --surface: #1e1318;
-  --sunken: #2c1c24;
   --text: #f6e9ef;
   --muted: #ab8b9b;
-  --line: #2f1f27;
+  --line: rgba(255, 255, 255, 0.09);
+  --sunken: rgba(255, 255, 255, 0.07);
   --accent: #e0598f;
   --accent-ink: #1f0711;
   --error: #ff7a7f;
+  --wash-1: #5a1f3a;
+  --wash-2: #3a1f58;
+  --wash-3: #4a2a14;
 }
 
 * {
@@ -54,12 +73,24 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--text);
-  font-family: 'Inter Variable', system-ui, sans-serif;
+  font-family: 'Figtree Variable', system-ui, sans-serif;
   font-size: 15px;
   line-height: 1.4;
-  font-feature-settings: 'cv11';
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
+}
+/* The color wash: soft blobs of the theme's colors, fixed behind the app. */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: var(--wash-strength);
+  background:
+    radial-gradient(640px 440px at 90% -6%, var(--wash-3), transparent 70%),
+    radial-gradient(720px 540px at -4% 6%, var(--wash-1), transparent 70%),
+    radial-gradient(660px 540px at 64% 112%, var(--wash-2), transparent 70%);
 }
 h1,
 h2,
@@ -84,7 +115,7 @@ button {
   padding: 0 14px;
   background: var(--sunken);
   border: 0;
-  border-radius: 12px;
+  border-radius: 14px;
 }
 button:disabled {
   cursor: default;
@@ -124,11 +155,16 @@ button:disabled {
 .ghost-icon[data-has='true'] {
   color: var(--accent);
 }
+/* The one main action: a dark pill. */
+.primary,
+.go {
+  background: var(--text);
+  color: var(--bg);
+  font-weight: 600;
+}
 .primary {
   min-height: 48px;
-  background: var(--accent);
-  color: var(--accent-ink);
-  font-weight: 600;
+  border-radius: 999px;
 }
 /* Hover is a gentle shade; selected items keep their own color. */
 @media (hover: hover) {
@@ -185,9 +221,11 @@ fieldset:disabled button[aria-pressed='true'] {
   color: var(--error);
 }
 .brand {
-  font-size: 17px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
+  font-family: var(--display);
+  font-size: 26px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  line-height: 1;
 }
 @keyframes pop {
   40% {
@@ -230,7 +268,7 @@ fieldset:disabled button[aria-pressed='true'] {
 }
 .login-box .brand {
   margin-bottom: 20px;
-  font-size: 32px;
+  font-size: 52px;
 }
 .who {
   display: grid;
