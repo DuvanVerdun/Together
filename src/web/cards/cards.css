@@ -46,9 +46,11 @@
   place-items: center;
   background: var(--sunken);
   color: var(--muted);
-  transition:
-    background 0.25s,
-    color 0.25s;
+}
+/* Light mode: the icons carry the theme color, so it shows on a white page too. */
+:root:not([data-mode='dark']) .badge {
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  color: var(--accent);
 }
 .card[data-done='true'] .badge {
   background: var(--accent);

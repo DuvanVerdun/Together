@@ -242,23 +242,24 @@
   box-shadow: 0 12px 32px rgb(0 0 0 / 0.18);
 }
 
-/* Desktop: navigation recedes on the left, one focused screen on the right */
+/* Desktop: navigation recedes on the left, one focused screen on the right.
+   The page itself never scrolls: it is exactly the window. */
 .desktop {
   display: grid;
   grid-template-columns: 236px minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
   gap: 8px;
+  height: 100dvh;
   padding: 10px 10px 10px 0;
-  min-height: 100dvh;
+  overflow: hidden;
 }
 .sidebar {
-  position: sticky;
-  top: 0;
-  height: 100dvh;
+  min-height: 0;
   overflow-y: auto;
   display: flex;
   flex-direction: column;
   gap: 24px;
-  padding: 24px 14px 18px;
+  padding: 24px 14px 8px;
 }
 .sidebar .brand {
   padding: 0 12px;
@@ -298,7 +299,10 @@
 /* The screen floats as one rounded sheet; its content keeps a readable width. */
 .desktop .screen {
   min-width: 0;
-  min-height: calc(100dvh - 20px);
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
   padding: 32px 40px;
   background: var(--panel);
   border: 1px solid var(--line);
@@ -309,6 +313,16 @@
 .desktop .screen > * {
   max-width: 820px;
   margin-inline: auto;
+}
+/* Screens ease in when they open. */
+.screen > * {
+  animation: screen-in 0.3s ease both;
+}
+@keyframes screen-in {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
 }
 /* The whole day fits on one screen, in three pairs: plan and work lead. */
 .desktop .cards {

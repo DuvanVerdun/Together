@@ -3,22 +3,22 @@
   color-scheme: light;
   --bg: #f9f8f3;
   /* Glass: panels let the soft color behind them through. */
-  --surface: rgba(255, 255, 255, 0.78);
-  --panel: rgba(255, 255, 255, 0.46);
+  --surface: rgba(255, 255, 255, 0.64);
+  --panel: rgba(255, 255, 255, 0.34);
   --sunken: rgba(28, 28, 30, 0.05);
   --text: #1c1c1e;
   --muted: #6b6b70;
   --line: rgba(28, 28, 30, 0.09);
-  --accent: #2468c4;
+  --accent: #1a62ff;
   --accent-ink: #ffffff;
   --error: #c0262d;
   --radius: 22px;
   --shadow: 0 1px 2px rgb(28 28 30 / 0.04), 0 10px 32px rgb(28 28 30 / 0.06);
   /* The color wash behind everything (DayFlow-style). */
-  --wash-1: #cfe0ff;
-  --wash-2: #e4d8ff;
-  --wash-3: #ffdcc6;
-  --wash-strength: 0.75;
+  --wash-1: #a6c6ff;
+  --wash-2: #cdb8ff;
+  --wash-3: #ffc7a3;
+  --wash-strength: 1;
   --display: 'EB Garamond Variable', Georgia, 'Times New Roman', serif;
 }
 :root[data-mode='dark'] {
@@ -45,12 +45,12 @@
   --muted: #85566c;
   --line: rgba(61, 20, 39, 0.1);
   --sunken: rgba(61, 20, 39, 0.05);
-  --accent: #c92a68;
+  --accent: #e8206c;
   --accent-ink: #ffffff;
   --error: #b3141c;
-  --wash-1: #ffd3e1;
-  --wash-2: #ecd8ff;
-  --wash-3: #ffe0c2;
+  --wash-1: #ffb0cd;
+  --wash-2: #dcb8ff;
+  --wash-3: #ffcba0;
 }
 :root[data-color='pink'][data-mode='dark'] {
   --bg: #140c10;
@@ -68,6 +68,33 @@
 
 * {
   box-sizing: border-box;
+}
+/* Everything eases between states in 0.3s: hover, selection, and the theme itself. */
+*,
+::before,
+::after {
+  transition-property: color, background-color, border-color, box-shadow, opacity, filter, fill,
+    stroke, transform, translate, rotate, scale;
+  transition-duration: 0.3s;
+  transition-timing-function: ease;
+}
+@property --wash-1 {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #a6c6ff;
+}
+@property --wash-2 {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #cdb8ff;
+}
+@property --wash-3 {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #ffc7a3;
+}
+:root {
+  transition-property: --wash-1, --wash-2, --wash-3, background-color, color;
 }
 body {
   margin: 0;
@@ -125,9 +152,6 @@ button:disabled {
   min-width: 0;
   padding: 0 4px;
   font-weight: 500;
-  transition:
-    background-color 0.15s,
-    color 0.15s;
 }
 .chip .icon {
   color: var(--muted);
@@ -180,6 +204,34 @@ button:disabled {
   label.ghost-icon:hover {
     background: var(--sunken);
   }
+  /* Quiet buttons (navigation, people, rows) fill in and brighten their text. */
+  .side-nav button:not([aria-current='page']):hover,
+  .tabs button:not([aria-current='page']):hover,
+  .people button[aria-pressed='false']:hover,
+  .segmented button[aria-pressed='false']:hover,
+  .who button[aria-pressed='false']:hover,
+  .row:hover:enabled {
+    background: var(--sunken);
+    color: var(--text);
+    filter: none;
+  }
+  .tabs button:not([aria-current='page']):hover {
+    background: transparent;
+  }
+  .chip[aria-pressed='false']:hover:enabled {
+    background: color-mix(in srgb, var(--accent) 16%, var(--sunken));
+  }
+  /* The dark pill lifts. */
+  .primary:hover:enabled,
+  .go:hover:enabled {
+    transform: translateY(-1px);
+    box-shadow: 0 8px 20px color-mix(in srgb, var(--text) 24%, transparent);
+  }
+}
+/* Pressing is quicker than hovering. */
+button:active:enabled {
+  transform: scale(0.97);
+  transition-duration: 0.1s;
 }
 :focus-visible {
   outline: 2px solid var(--accent);
