@@ -102,7 +102,7 @@ function HabitList({ stats, days, today, allTime }: HabitListProps) {
 
   return (
     <section className="card" aria-label={t.habitsTitle}>
-      <ul className="habits">
+      <ul className="habits slim-scroll">
         {HABITS.map((habit) => {
           // Over all time, a habit counts from the first day you did it.
           const total = allTime ? daysSinceFirst(stats.days, habit) : stats.dates.length

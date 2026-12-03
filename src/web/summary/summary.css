@@ -237,9 +237,40 @@
   .desktop .screen[data-screen='summary'] > * {
     max-width: none;
   }
+  /* The screen never scrolls: when the habits are taller than it, they scroll in their card. */
+  .desktop .screen[data-screen='summary'] {
+    overflow: hidden;
+  }
+  .desktop .summary {
+    height: 100%;
+    min-height: 0;
+  }
   /* The habits get the wider side: their day dots need the room to be readable. */
+  /* Side by side as a row (not a grid) so both cards can be shortened to the screen's height:
+     the plans then scroll in their list and the habits in theirs. */
   .summary-grid {
-    grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+    display: flex;
+    flex: 0 1 auto;
+    min-height: 0;
+  }
+  .summary-grid > * {
+    min-width: 0;
+    min-height: 0;
+  }
+  .summary-grid > :first-child {
+    flex: 4 1 0;
+  }
+  .summary-grid > :last-child {
+    flex: 7 1 0;
+  }
+  .desktop .habits {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    scrollbar-gutter: stable;
+    /* The bar sits 8px from the rows, in the card's padding. */
+    padding-right: 8px;
+    margin-right: -14px;
   }
   .habits li {
     grid-template-columns: 36px 150px minmax(0, 1fr) 48px;
