@@ -1,6 +1,7 @@
 // One skill in the tree, and (inside it) its sub-skills and reps.
 import { useState } from 'react'
 import { progress, totalReps, type Rep, type Skill } from '../../shared/behavior'
+import { Collapse } from '../components/Collapse'
 import { Icon } from '../Icon'
 import { usePrefs } from '../prefs'
 
@@ -183,7 +184,7 @@ export function SkillNode({ skill, depth, index, readOnly, actions }: Props) {
           <div style={{ width: `${progress(skill)}%` }} />
         </div>
       )}
-      {open && (
+      <Collapse open={open}>
         <div className="node-body">
           {showSpec && (
             <div className="spec">
@@ -232,7 +233,7 @@ export function SkillNode({ skill, depth, index, readOnly, actions }: Props) {
           ))}
           {!readOnly && <AddRow skill={skill} actions={actions} />}
         </div>
-      )}
+      </Collapse>
     </div>
   )
 }

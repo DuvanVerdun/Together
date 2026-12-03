@@ -17,6 +17,7 @@ import {
   type Skill,
 } from '../../shared/behavior'
 import type { PublicUser } from '../../shared/day'
+import { Collapse } from '../components/Collapse'
 import { Icon } from '../Icon'
 import { usePrefs } from '../prefs'
 import { content, starterSkills } from './content'
@@ -39,6 +40,7 @@ export function BehaviorScreen({ owner, readOnly }: Props) {
   // Looking at your partner's skills: opening one only changes what you see.
   const [peeked, setPeeked] = useState<Record<string, boolean>>({})
   const [newSkill, setNewSkill] = useState('')
+  const [rulesOpen, setRulesOpen] = useState(false)
   const file = useRef<HTMLInputElement>(null)
 
   const actions: Actions = {
@@ -143,28 +145,34 @@ export function BehaviorScreen({ owner, readOnly }: Props) {
         </p>
       )}
 
-      <div className="behavior-list">
-        <details className="rules">
-          <summary>
+      <div className="behavior-list slim-scroll">
+        <div className="rules">
+          <button
+            className="rules-head"
+            aria-expanded={rulesOpen}
+            onClick={() => setRulesOpen(!rulesOpen)}
+          >
             {words.rulesTitle} <span className="rules-count">{words.rules.length}</span>
-          </summary>
-          <ul>
-            {words.rules.map((rule) => (
-              <li key={rule.lead}>
-                <b>{rule.lead}</b>
-                {rule.text}
-              </li>
-            ))}
-          </ul>
-          <p className="legend">
-            {words.legend.map((item) => (
-              <span key={item.key} className="tag">
-                <i>{item.key}</i>
-                {item.label}
-              </span>
-            ))}
-          </p>
-        </details>
+          </button>
+          <Collapse open={rulesOpen}>
+            <ul>
+              {words.rules.map((rule) => (
+                <li key={rule.lead}>
+                  <b>{rule.lead}</b>
+                  {rule.text}
+                </li>
+              ))}
+            </ul>
+            <p className="legend">
+              {words.legend.map((item) => (
+                <span key={item.key} className="tag">
+                  <i>{item.key}</i>
+                  {item.label}
+                </span>
+              ))}
+            </p>
+          </Collapse>
+        </div>
         <div className="tree">
           {skills.length === 0 && (
             <p className="muted empty">{readOnly ? t.tree.emptyTheirs : t.tree.empty}</p>

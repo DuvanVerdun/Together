@@ -54,9 +54,12 @@ describe('Behavior screen', () => {
 
     expect(screen.getByText('Sent 10 DMs')).toBeInTheDocument()
     expect(document.querySelector('.stat')).toHaveTextContent('Today 1 · Total 1')
-    await waitFor(() => expect(server.behaviorSaves).toHaveLength(1))
-    const [saved1] = server.behaviorSaves
-    expect(saved1!.data[0]!.kids[0]!.reps.map((rep) => rep.text)).toEqual(['Sent 10 DMs'])
+    // The save that follows the rep (opening the skill may have been saved a moment before).
+    await waitFor(() =>
+      expect(server.behaviorSaves.at(-1)?.data[0]?.kids[0]?.reps.map((rep) => rep.text)).toEqual([
+        'Sent 10 DMs',
+      ]),
+    )
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 
