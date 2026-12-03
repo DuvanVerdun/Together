@@ -1,6 +1,7 @@
 // A tiny in-memory stand-in for the server, for whole-app tests.
 import { vi } from 'vitest'
 import { emptyDay, type Day, type PublicUser } from '../../shared/day'
+import type { Skill } from '../../shared/behavior'
 import type { WorkLink, WorkLinks, WorkSession } from '../../shared/work'
 
 export const duvanos: PublicUser = { id: 'pal1', name: 'Duvanos', defaultColor: 'blue' }
@@ -32,6 +33,9 @@ export function installFakeApi({
     syncs: 0,
     saved: [] as { date: string; patch: Partial<Day> }[],
     failSaves: false,
+    /** Each person's saved skills. */
+    behavior: new Map<string, { data: Skill[]; savedAt: number }>(),
+    behaviorSaves: [] as { data: Skill[]; savedAt: number }[],
   }
 
   const reply = (body?: unknown, status = body === undefined ? 204 : 200) =>
@@ -65,6 +69,16 @@ export function installFakeApi({
         state.work = { ...state.work, [state.me.id]: method === 'PUT' ? account : null }
       }
       return reply({ links: state.work })
+    }
+    if (url.pathname === '/api/behavior') {
+      if (method === 'PUT') {
+        const body = JSON.parse(init.body as string)
+        state.behaviorSaves.push(body)
+        state.behavior.set(state.me.id, body)
+        return reply()
+      }
+      const stored = state.behavior.get(url.searchParams.get('user')!)
+      return reply(stored ?? { data: null, savedAt: 0 })
     }
     if (url.pathname === '/api/days') {
       const { user, from, to } = Object.fromEntries(url.searchParams)

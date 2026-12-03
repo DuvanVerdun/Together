@@ -36,7 +36,8 @@ export function useRefresh(refresh: () => void) {
   }, [refresh])
 }
 
-export type Screen = 'today' | 'summary'
+export const SCREENS = ['today', 'summary', 'behavior'] as const
+export type Screen = (typeof SCREENS)[number]
 
 const onHashChange = (onChange: () => void) => {
   window.addEventListener('hashchange', onChange)
@@ -45,8 +46,9 @@ const onHashChange = (onChange: () => void) => {
 
 /** The open screen lives in the address, so reload and the Android back button work. */
 export function useScreen(): [Screen, (screen: Screen) => void] {
-  const screen = useSyncExternalStore(onHashChange, (): Screen =>
-    window.location.hash === '#summary' ? 'summary' : 'today',
+  const screen = useSyncExternalStore(
+    onHashChange,
+    (): Screen => SCREENS.find((name) => window.location.hash === `#${name}`) ?? 'today',
   )
   return [
     screen,

@@ -78,6 +78,10 @@ const PATHS = {
     </>
   ),
   summary: <path d="M5.500 20v-8M12 20V4M18.500 20v-5" />,
+  // Reps: the same condition, again
+  behavior: (
+    <path d="M4 12a8 8 0 0 1 13.500-5.800M17.500 3v3.500H14M20 12a8 8 0 0 1-13.500 5.800M6.500 21v-3.500H10" />
+  ),
   settings: (
     <>
       <path d="M4 7.500h8.500M17.500 7.500H20M4 16.500h2.500M11.500 16.500H20" />

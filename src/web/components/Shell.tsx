@@ -1,8 +1,9 @@
 import { useState, type ReactNode } from 'react'
 import { api, type Session } from '../api'
+import { BehaviorScreen } from '../behavior/BehaviorScreen'
 import { Celebration } from '../celebration/Celebration'
 import { useCelebration } from '../celebration/useCelebration'
-import { useMediaQuery, useScreen, useToday, type Screen } from '../hooks'
+import { SCREENS, useMediaQuery, useScreen, useToday } from '../hooks'
 import { Icon } from '../Icon'
 import { usePrefs } from '../prefs'
 import { Summary } from '../summary/Summary'
@@ -14,7 +15,6 @@ import { Settings, SettingsMenu } from './Settings'
 import './layout.css'
 
 export const DESKTOP_QUERY = '(min-width: 900px)'
-const SCREENS: Screen[] = ['today', 'summary']
 
 /** The signed-in app: two screens, in a desktop or mobile layout. */
 export function Shell({ session, onSignedOut }: { session: Session; onSignedOut: () => void }) {
@@ -66,7 +66,10 @@ export function Shell({ session, onSignedOut }: { session: Session; onSignedOut:
 
   // Nothing can be edited before the saved data has arrived.
   let content: ReactNode
-  if (history.state === 'loading') {
+  if (screen === 'behavior') {
+    // The skills load on their own; a new key per person starts from a clean screen.
+    content = <BehaviorScreen key={owner.id} owner={owner} readOnly={readOnly} />
+  } else if (history.state === 'loading') {
     content = <p className="muted">{t.loading}</p>
   } else if (history.state === 'error') {
     content = (
