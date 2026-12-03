@@ -171,7 +171,7 @@
 }
 .dots span {
   flex: 1;
-  max-width: 16px;
+  max-width: 20px;
   aspect-ratio: 1;
   border-radius: 50%;
   background: var(--line);
@@ -232,10 +232,20 @@
 /* Wide screens: plans and habits side by side, so everything shows at once. */
 @media (min-width: 1240px) {
   .desktop .screen[data-screen='summary'] {
-    max-width: 1160px;
+    max-width: 1320px;
   }
+  .desktop .screen[data-screen='summary'] > * {
+    max-width: none;
+  }
+  /* The habits get the wider side: their day dots need the room to be readable. */
   .summary-grid {
-    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+  }
+  .habits li {
+    grid-template-columns: 36px 150px minmax(0, 1fr) 48px;
+  }
+  .dots {
+    gap: 3px;
   }
   /* The list fills whatever height the habits take, and scrolls inside it. */
   .plan-list {
