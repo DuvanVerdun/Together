@@ -143,7 +143,7 @@ export function Calendar({ days, weeks }: { days: { date: string; count: number 
 
 export function Legend({ items }: { items: [kind: string, label: string][] }) {
   return (
-    <div className="legend">
+    <div className="chart-legend">
       {items.map(([kind, label]) => (
         <span key={kind}>
           <i data-kind={kind} />

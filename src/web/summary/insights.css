@@ -68,7 +68,7 @@
   color: var(--accent);
 }
 .panel > header small,
-.panel > header .legend {
+.panel > header .chart-legend {
   margin-left: auto;
 }
 .panel .hero-number {
@@ -314,18 +314,18 @@
   border-radius: 3px;
 }
 
-.legend {
+.chart-legend {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
   font-size: 12px;
 }
-.legend span {
+.chart-legend span {
   display: flex;
   align-items: center;
   gap: 5px;
 }
-.legend i {
+.chart-legend i {
   width: 8px;
   height: 8px;
   border-radius: 50%;
@@ -341,7 +341,7 @@
 [data-kind='skipped'] {
   --kind: color-mix(in srgb, var(--muted) 45%, transparent);
 }
-.legend i,
+.chart-legend i,
 .split i {
   background: var(--kind);
 }
