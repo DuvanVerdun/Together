@@ -19,8 +19,28 @@ const days = indexDays([
   { ...emptyDay('2026-03-10'), workMin: 90, activity: true, plan: 'Study React' },
 ])
 
-const render = (history = days) =>
-  renderUI(<Summary name="Rulitos" days={history} today="2026-03-10" />)
+const session = { endedAt: '2026-03-10T15:30:00.000Z', seconds: 90 * 60 }
+
+const render = (history = days, partner: typeof days = new Map()) =>
+  renderUI(
+    <Summary
+      userId="pal2"
+      name="Rulitos"
+      days={history}
+      partner={partner}
+      sessions={history.size ? [session] : []}
+      today="2026-03-10"
+    />,
+  )
+
+/** Renders and opens one of the tabs. */
+async function open(view: string, history = days, partner: typeof days = new Map()) {
+  const rendered = render(history, partner)
+  await rendered.user.click(screen.getByRole('button', { name: view }))
+  return rendered
+}
+
+const panel = (name: string) => within(screen.getByRole('region', { name }))
 
 const plans = () => within(screen.getByRole('region', { name: 'Plans done' }))
 const planRows = () => plans().getAllByRole('listitem')
@@ -112,5 +132,93 @@ describe('Summary', () => {
 
     expect(screen.getAllByText('No data yet')).toHaveLength(5)
     expect(plans().getByText('No plan written')).toBeInTheDocument()
+  })
+})
+
+describe('Consistency', () => {
+  it('scores the period and compares it with the one before', async () => {
+    await open('Consistency')
+
+    expect(panel('Habit score').getByRole('img', { name: 'Habit score: 17%' })).toBeInTheDocument()
+    expect(panel('Habit score').getByText('6 of 35 habits')).toBeInTheDocument()
+    expect(panel('Habit score').getByText('↑ 14 points over the period before')).toBeInTheDocument()
+  })
+
+  it('follows the period buttons', async () => {
+    const { user } = await open('Consistency')
+    await user.click(screen.getByRole('button', { name: 'All time' }))
+
+    expect(panel('Habit score').queryByText(/period before/)).not.toBeInTheDocument()
+    expect(panel('Habit strength').getByText('3 of 10 days')).toBeInTheDocument()
+  })
+
+  it('counts the run of good days and ranks the habits', async () => {
+    await open('Consistency')
+
+    expect(panel('Good day streak').getByText('1 day')).toBeInTheDocument()
+    expect(panel('By weekday').getByText('Monday is your strongest')).toBeInTheDocument()
+    const [first] = panel('Habit strength').getAllByRole('listitem')
+    expect(first).toHaveAccessibleName('Work')
+  })
+
+  it('works with no data', async () => {
+    await open('Consistency', new Map())
+
+    expect(panel('Habit score').getByText('0 of 35 habits')).toBeInTheDocument()
+    expect(panel('By weekday').getByText('No data yet')).toBeInTheDocument()
+  })
+})
+
+describe('Rhythm', () => {
+  it('draws sleep and work over the hours of each day', async () => {
+    await open('Rhythm')
+    const week = panel('Your week, hour by hour')
+
+    expect(week.getByRole('img', { name: 'Work · 11:00 AM – 12:30 PM' })).toBeInTheDocument()
+    expect(week.getByRole('img', { name: 'Sleep · 11:00 PM – 12:00 AM' })).toBeInTheDocument()
+    expect(week.getByRole('img', { name: 'Sleep · 12:00 AM – 7:00 AM' })).toBeInTheDocument()
+  })
+
+  it('adds up the work, the nights and the meals', async () => {
+    await open('Rhythm')
+
+    expect(panel('Time worked').getByText('3h 30m')).toBeInTheDocument()
+    expect(panel('When you work').getByText('You work most around 11:00 AM')).toBeInTheDocument()
+    expect(panel('Sleep').getByText('1 of 1 nights had 7h or more')).toBeInTheDocument()
+    expect(
+      panel('Meals').getByRole('img', { name: 'Dinner: 0 Healthy, 1 Junk, 0 Skipped' }),
+    ).toBeInTheDocument()
+  })
+
+  it('says when there is nothing to draw', async () => {
+    await open('Rhythm', new Map())
+
+    expect(panel('When you work').getByText('No data yet')).toBeInTheDocument()
+    expect(panel('Sleep').getByText('No data yet')).toBeInTheDocument()
+  })
+})
+
+describe('Wins', () => {
+  it('adds up everything since the start, whatever the period buttons say', async () => {
+    await open('Wins')
+
+    expect(panel('Hours worked').getByText('8h')).toBeInTheDocument()
+    expect(panel('Habits done').getByText('7')).toBeInTheDocument()
+    expect(panel('Personal bests').getAllByText('5h')).toHaveLength(2)
+    expect(screen.getByRole('button', { name: 'All time' })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('button', { name: '7 days' })).toBeDisabled()
+  })
+
+  it('shows how far each next milestone is', async () => {
+    await open('Wins')
+    const habits = panel('Next milestones').getByRole('listitem', { name: 'Habits done' })
+
+    expect(habits).toHaveTextContent('Next: 10')
+  })
+
+  it('counts the days you both did enough', async () => {
+    await open('Wins', days, days)
+
+    expect(panel('Days together').getByText('1', { selector: '.hero-number' })).toBeInTheDocument()
   })
 })

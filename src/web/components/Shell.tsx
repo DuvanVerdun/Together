@@ -90,7 +90,16 @@ export function Shell({ session, onSignedOut }: { session: Session; onSignedOut:
       />
     )
   } else {
-    content = <Summary key={owner.id} name={owner.name} days={history.days} today={today} />
+    content = (
+      <Summary
+        userId={owner.id}
+        name={owner.name}
+        days={history.days}
+        partner={(readOnly ? mine : theirs).days}
+        sessions={work.links?.[owner.id]?.sessions ?? []}
+        today={today}
+      />
+    )
   }
 
   const overlays = (

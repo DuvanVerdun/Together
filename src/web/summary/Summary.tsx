@@ -1,42 +1,52 @@
 import { useState } from 'react'
 import { HABITS, isDone, type Habit } from '../../shared/day'
 import {
-  daysRecorded,
   daysSinceFirst,
   lastWeeks,
   streak,
-  summarize,
   type DaysByDate,
   type Summary as Stats,
 } from '../../shared/stats'
 import { formatDuration } from '../../shared/time'
+import type { WorkSession } from '../../shared/work'
 import { formatClock, formatDate } from '../format'
 import { Icon } from '../Icon'
 import type { Dictionary, Language } from '../i18n'
 import { usePrefs } from '../prefs'
+import { Consistency } from './Consistency'
+import { periodOf, type Range } from './period'
 import { PlansCard } from './PlansCard'
+import { Rhythm } from './Rhythm'
 import './summary.css'
+import './insights.css'
+import { Wins } from './Wins'
 
-const RANGES = [7, 30, 'all'] as const
-type Range = (typeof RANGES)[number]
+const RANGES: Range[] = [7, 30, 'all']
+const VIEWS = ['overview', 'consistency', 'rhythm', 'wins'] as const
 /** Week columns for all time, as many as the 30 day view has dots. */
 const WEEKS = 30
 
 interface Props {
+  userId: string
   name: string
   days: DaysByDate
+  partner: DaysByDate
+  sessions: WorkSession[]
   today: string
 }
 
-/** The second screen: how the last week, month or all of it went. */
-export function Summary({ name, days, today }: Props) {
+/** The second screen: how it went, seen four ways. */
+export function Summary({ userId, name, days, partner, sessions, today }: Props) {
   const { t } = usePrefs()
+  const [view, setView] = useState<(typeof VIEWS)[number]>('overview')
   const [range, setRange] = useState<Range>(7)
-  const allTime = range === 'all'
-  const stats = summarize(days, today, allTime ? daysRecorded(days, today) : range)
+  const period = periodOf(days, today, range)
+  const shared = { days, today, period }
+  /** Wins always count everything. */
+  const shown = view === 'wins' ? 'all' : range
 
   return (
-    <div className="summary">
+    <div className="summary" data-view={view}>
       <header className="page-header">
         <div>
           <h1>{t.summary}</h1>
@@ -44,16 +54,42 @@ export function Summary({ name, days, today }: Props) {
         </div>
         <div className="segmented" role="group" aria-label={t.range}>
           {RANGES.map((option) => (
-            <button key={option} aria-pressed={range === option} onClick={() => setRange(option)}>
+            <button
+              key={option}
+              aria-pressed={shown === option}
+              disabled={view === 'wins' && option !== 'all'}
+              onClick={() => setRange(option)}
+            >
               {option === 'all' ? t.allTime : t.days(option)}
             </button>
           ))}
         </div>
       </header>
-      <div className="summary-grid">
-        <PlansCard days={stats.days} tally={stats.plans} today={today} byMonth={allTime} />
-        <HabitList stats={stats} days={days} today={today} allTime={allTime} />
-      </div>
+      <nav className="views" aria-label={t.view}>
+        {VIEWS.map((option) => (
+          <button
+            key={option}
+            aria-current={view === option ? 'page' : undefined}
+            onClick={() => setView(option)}
+          >
+            {t.views[option]}
+          </button>
+        ))}
+      </nav>
+      {view === 'overview' && (
+        <div className="summary-grid">
+          <PlansCard
+            days={period.days}
+            tally={period.stats.plans}
+            today={today}
+            byMonth={period.allTime}
+          />
+          <HabitList stats={period.stats} days={days} today={today} allTime={period.allTime} />
+        </div>
+      )}
+      {view === 'consistency' && <Consistency {...shared} />}
+      {view === 'rhythm' && <Rhythm {...shared} sessions={sessions} />}
+      {view === 'wins' && <Wins {...shared} userId={userId} partner={partner} />}
     </div>
   )
 }

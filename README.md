@@ -35,10 +35,16 @@ data has no work time: that only comes from ExecutionOS.
 - **Plan**: write what you will get done (up to 120 characters), any time of day, then check it
   off. Unchecked, it shows as "Not checked yet", and "Written, not checked" once the day is over.
   It is not one of the five habits, so it doesn't change progress or streaks.
-- **Summary**: the plans you wrote and how many you did, then one row per habit (key number, a dot
-  per day, streak), over 7 days, 30 days or all time. All time groups plans by month and shows the
-  latest 30 weeks, one column each with Monday on top; each habit counts from the first day you did
-  it.
+- **Summary**: how it went, over 7 days, 30 days or all time, in four tabs:
+  - **Overview**: the plans you wrote and how many you did, then one row per habit (key number, a
+    dot per day, streak). All time groups plans by month and shows the latest 30 weeks, one column
+    each with Monday on top; each habit counts from the first day you did it.
+  - **Consistency**: a habit score against the period before, your run of good days (3 habits or
+    more), your strongest weekday (last 12 weeks), each habit's strength and a 26 week calendar.
+  - **Rhythm**: your last 7 days hour by hour (sleep and work), time worked, the hours you work
+    most, sleep, meals, activity and meditation.
+  - **Wins**: everything since the start: totals, the next milestone of each kind and your personal
+    bests.
 - **Behavior**: *Same condition, new behavior*. A tree of skills, each with the condition you face,
   the behavior you'll try (**B**) and a rep goal (**M**). Log a rep (what you did), add its result
   later, and nest sub-skills as deep as you need. Your tree saves as you edit. Yours and your
