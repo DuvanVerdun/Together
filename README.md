@@ -5,6 +5,8 @@ activity** and **meditation**. Web and Android from one codebase.
 
 ## Run it
 
+Needs Node 22.13 or newer.
+
 ```powershell
 npm install
 ```
