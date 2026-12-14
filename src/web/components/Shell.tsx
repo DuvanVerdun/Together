@@ -1,6 +1,5 @@
 import { useState, type ReactNode } from 'react'
 import { api, type Session } from '../api'
-import { BehaviorScreen } from '../behavior/BehaviorScreen'
 import { Celebration } from '../celebration/Celebration'
 import { useCelebration } from '../celebration/useCelebration'
 import { SCREENS, useMediaQuery, useScreen, useToday } from '../hooks'
@@ -65,9 +64,7 @@ export function Shell({ session, onSignedOut }: { session: Session; onSignedOut:
   ))
 
   let content: ReactNode
-  if (screen === 'behavior') {
-    content = <BehaviorScreen key={owner.id} owner={owner} readOnly={readOnly} />
-  } else if (history.state === 'loading') {
+  if (history.state === 'loading') {
     content = <p className="muted">{t.loading}</p>
   } else if (history.state === 'error') {
     content = (
@@ -92,7 +89,6 @@ export function Shell({ session, onSignedOut }: { session: Session; onSignedOut:
   } else {
     content = (
       <Summary
-        userId={owner.id}
         name={owner.name}
         days={history.days}
         partner={(readOnly ? mine : theirs).days}

@@ -1,4 +1,3 @@
-import type { Skill } from '../shared/behavior'
 import type { DayPatch, LoggedDay, ProofKind, PublicUser } from '../shared/day'
 import type { WorkLinks } from '../shared/work'
 
@@ -64,14 +63,6 @@ export const api = {
   /** Leaves or takes back your cheer on your partner's day. */
   async cheer(date: string, cheered: boolean) {
     await request(`/api/days/${date}/cheer`, { method: cheered ? 'PUT' : 'DELETE' })
-  },
-  /** Anyone's tree. `data` is null until that person saves one. */
-  async behavior(userId: string): Promise<{ data: Skill[] | null; savedAt: number }> {
-    return (await request(`/api/behavior?user=${userId}`)).json()
-  },
-  /** Your own tree only. A 409 means a newer one is already saved. */
-  async saveBehavior(data: Skill[], savedAt: number) {
-    await request('/api/behavior', send('PUT', { data, savedAt }))
   },
   work: () => workLinks('/api/work'),
   syncWork: () => workLinks('/api/work/sync', { method: 'POST' }),

@@ -24,7 +24,6 @@ const session = { endedAt: '2026-03-10T15:30:00.000Z', seconds: 90 * 60 }
 const render = (history = days, partner: typeof days = new Map()) =>
   renderUI(
     <Summary
-      userId="pal2"
       name="Rulitos"
       days={history}
       partner={partner}

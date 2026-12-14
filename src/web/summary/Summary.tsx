@@ -27,7 +27,6 @@ const VIEWS = ['overview', 'consistency', 'rhythm', 'wins'] as const
 const WEEKS = 30
 
 interface Props {
-  userId: string
   name: string
   days: DaysByDate
   partner: DaysByDate
@@ -36,7 +35,7 @@ interface Props {
 }
 
 /** The second screen: how it went, seen four ways. */
-export function Summary({ userId, name, days, partner, sessions, today }: Props) {
+export function Summary({ name, days, partner, sessions, today }: Props) {
   const { t } = usePrefs()
   const [view, setView] = useState<(typeof VIEWS)[number]>('overview')
   const [range, setRange] = useState<Range>(7)
@@ -89,7 +88,7 @@ export function Summary({ userId, name, days, partner, sessions, today }: Props)
       )}
       {view === 'consistency' && <Consistency {...shared} />}
       {view === 'rhythm' && <Rhythm {...shared} sessions={sessions} />}
-      {view === 'wins' && <Wins {...shared} userId={userId} partner={partner} />}
+      {view === 'wins' && <Wins {...shared} partner={partner} />}
     </div>
   )
 }

@@ -1,10 +1,7 @@
-import { useEffect, useState } from 'react'
-import { totalReps } from '../../shared/behavior'
 import { HABITS } from '../../shared/day'
 import { milestone, records, teamRecord, totals, type Best } from '../../shared/insights'
 import type { DaysByDate } from '../../shared/stats'
 import { formatDuration } from '../../shared/time'
-import { api } from '../api'
 import { formatDate } from '../format'
 import { Icon, type IconName } from '../Icon'
 import { usePrefs } from '../prefs'
@@ -17,11 +14,9 @@ const PERFECT_STEPS = [1, 5, 10, 25, 50, 100]
 const MEAL_STEPS = [10, 25, 50, 100, 250, 500]
 const CALM_STEPS = [30, 60, 180, 600, 1500, 3000]
 const PLAN_STEPS = [1, 5, 10, 25, 50, 100]
-const REP_STEPS = [1, 10, 25, 50, 100, 250]
 const TEAM_STEPS = [1, 7, 30, 100, 365]
 
 interface Props extends ViewProps {
-  userId: string
   partner: DaysByDate
 }
 
@@ -37,9 +32,8 @@ interface Track {
 }
 
 /** Everything you have earned since the start. */
-export function Wins({ days, today, period, userId, partner }: Props) {
+export function Wins({ days, today, period, partner }: Props) {
   const { t, language } = usePrefs()
-  const reps = useReps(userId)
   const all = totals(period.history)
   const bests = records(period.history)
   const team = teamRecord(days, partner, today)
@@ -60,7 +54,6 @@ export function Wins({ days, today, period, userId, partner }: Props) {
       format: formatDuration,
     },
     { name: t.insights.plansKept, icon: 'plan', value: all.plansKept, steps: PLAN_STEPS },
-    { name: t.insights.reps, icon: 'behavior', value: reps, steps: REP_STEPS },
     { name: t.insights.teamDays, icon: 'flame', value: team.days, steps: TEAM_STEPS },
     { name: t.insights.perfectDays, icon: 'star', value: all.perfectDays, steps: PERFECT_STEPS },
   ]
@@ -161,23 +154,4 @@ export function Wins({ days, today, period, userId, partner }: Props) {
       </Panel>
     </div>
   )
-}
-
-/** Reps logged on the Behavior screen. Zero while loading or offline. */
-function useReps(userId: string): number {
-  const [reps, setReps] = useState(0)
-  useEffect(() => {
-    let current = true
-    api.behavior(userId).then(
-      ({ data }) => {
-        if (current) setReps((data ?? []).reduce((total, skill) => total + totalReps(skill), 0))
-      },
-      () => {},
-    )
-    return () => {
-      current = false
-      setReps(0)
-    }
-  }, [userId])
-  return reps
 }

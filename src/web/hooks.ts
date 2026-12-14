@@ -36,7 +36,7 @@ export function useRefresh(refresh: () => void) {
   }, [refresh])
 }
 
-export const SCREENS = ['today', 'summary', 'behavior'] as const
+export const SCREENS = ['today', 'summary'] as const
 export type Screen = (typeof SCREENS)[number]
 
 const onHashChange = (onChange: () => void) => {

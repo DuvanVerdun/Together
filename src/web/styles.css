@@ -13,7 +13,6 @@
   --error: #c0262d;
   --radius: 22px;
   --shadow: 0 1px 2px rgb(28 28 30 / 0.04), 0 10px 32px rgb(28 28 30 / 0.06);
-  --shadow-tight: 0 1px 2px rgb(28 28 30 / 0.04), 0 3px 10px rgb(28 28 30 / 0.06);
   --wash-1: #a6c6ff;
   --wash-2: #cdb8ff;
   --wash-3: #ffc7a3;
@@ -34,7 +33,6 @@
   --second: #c4772f;
   --error: #ff7a7f;
   --shadow: 0 1px 0 rgb(255 255 255 / 0.05) inset, 0 14px 44px rgb(0 0 0 / 0.45);
-  --shadow-tight: 0 1px 0 rgb(255 255 255 / 0.05) inset, 0 3px 10px rgb(0 0 0 / 0.3);
   --wash-1: #1a2f5c;
   --wash-2: #2d2160;
   --wash-3: #4a2414;
@@ -179,8 +177,7 @@ button:disabled {
 .ghost-icon[data-has='true'] {
   color: var(--accent);
 }
-.primary,
-.go {
+.primary {
   background: var(--text);
   color: var(--bg);
   font-weight: 600;
@@ -218,8 +215,7 @@ button:disabled {
   .chip[aria-pressed='false']:hover:enabled {
     background: color-mix(in srgb, var(--accent) 16%, var(--sunken));
   }
-  .primary:hover:enabled,
-  .go:hover:enabled {
+  .primary:hover:enabled {
     transform: translateY(-1px);
     box-shadow: 0 8px 20px color-mix(in srgb, var(--text) 24%, transparent);
   }
@@ -272,35 +268,6 @@ fieldset:disabled button[aria-pressed='true'] {
   font-weight: 500;
   letter-spacing: -0.01em;
   line-height: 1;
-}
-.collapse {
-  display: grid;
-  grid-template-rows: 1fr;
-  animation: expand 0.3s ease both;
-}
-.collapse[data-open='false'] {
-  grid-template-rows: 0fr;
-  animation: collapse 0.3s ease both;
-}
-.collapse-inner {
-  min-height: 0;
-  overflow: hidden;
-}
-@keyframes expand {
-  from {
-    grid-template-rows: 0fr;
-    opacity: 0;
-  }
-}
-@keyframes collapse {
-  from {
-    grid-template-rows: 1fr;
-    opacity: 1;
-  }
-  to {
-    grid-template-rows: 0fr;
-    opacity: 0;
-  }
 }
 .desktop .slim-scroll::-webkit-scrollbar {
   width: 6px;
