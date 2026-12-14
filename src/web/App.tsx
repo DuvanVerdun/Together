@@ -4,7 +4,7 @@ import { Login } from './components/Login'
 import { Shell } from './components/Shell'
 import { usePrefs } from './prefs'
 
-// undefined: still checking. null: signed out.
+/** `undefined` while checking, `null` when signed out. */
 type SessionState = Session | null | undefined
 
 export function App() {

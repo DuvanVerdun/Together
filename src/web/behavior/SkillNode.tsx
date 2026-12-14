@@ -1,4 +1,3 @@
-// One skill in the tree, and (inside it) its sub-skills and reps.
 import { useState } from 'react'
 import { progress, totalReps, type Rep, type Skill } from '../../shared/behavior'
 import { Collapse } from '../components/Collapse'
@@ -143,7 +142,6 @@ export function SkillNode({ skill, depth, index, readOnly, actions }: Props) {
     : root
       ? t.tree.reps(totalReps(skill))
       : String(totalReps(skill))
-  // A root that only groups sub-skills has no behavior or goal of its own.
   const showSpec = !(root && skill.kids.length > 0)
 
   return (

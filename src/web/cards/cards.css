@@ -1,4 +1,3 @@
-/* The plan and the five habits. No borders: space and a soft surface separate things. */
 .cards {
   display: grid;
   gap: 12px;
@@ -47,7 +46,6 @@
   background: var(--sunken);
   color: var(--muted);
 }
-/* Light mode: the icons carry the theme color, so it shows on a white page too. */
 :root:not([data-mode='dark']) .badge {
   background: color-mix(in srgb, var(--accent) 14%, transparent);
   color: var(--accent);
@@ -58,7 +56,6 @@
   animation: pop 0.4s ease;
 }
 
-/* Plan: reads like a sentence, edits like a field. */
 .plan-text {
   flex: 1;
   font-size: 17px;
@@ -71,7 +68,6 @@ textarea.plan-text {
   resize: none;
   field-sizing: content;
 }
-/* Once written it looks like plain text until you touch it. */
 textarea.plan-text:not(:placeholder-shown, :focus, :hover) {
   background: transparent;
 }
@@ -79,7 +75,6 @@ p.plan-text {
   padding: 0 4px;
 }
 
-/* A check fills its row (plan and activity) */
 .check {
   flex: none;
   display: flex;
@@ -88,7 +83,6 @@ p.plan-text {
   gap: 6px;
 }
 
-/* Work: the day's time, or the field that links ExecutionOS */
 .card[data-habit='work'] .card-body {
   justify-content: center;
   text-align: center;
@@ -128,7 +122,6 @@ p.plan-text {
   color: var(--muted);
 }
 
-/* Meditation */
 .duration {
   width: 108px;
   padding: 2px 6px;
@@ -150,7 +143,6 @@ p.plan-text {
   grid-auto-columns: 1fr;
   gap: 8px;
 }
-/* Floats in the card's padding, so nothing moves while typing. */
 .field-hint {
   position: absolute;
   inset: auto 0 1px;
@@ -160,8 +152,6 @@ p.plan-text {
   color: var(--muted);
 }
 
-/* Sleep */
-/* Centered in whatever room is left; the spacer balances the clear button. */
 .sleep-total {
   flex: 1;
   display: flex;
@@ -196,12 +186,10 @@ p.plan-text {
   font-weight: 500;
   text-align: center;
 }
-/* Typing is quicker than the picker button on desktop; phones open theirs on tap. */
 .sleep-row input::-webkit-calendar-picker-indicator {
   display: none;
 }
 
-/* Meals */
 .meal-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) repeat(3, 62px);
@@ -219,7 +207,6 @@ p.plan-text {
   color: var(--muted);
 }
 
-/* Activity: the check fills the row, then makes room for the note. */
 .activity {
   display: flex;
   gap: 8px;
@@ -236,7 +223,6 @@ p.plan-text {
   padding: 0 16px;
 }
 
-/* Optional screenshot */
 .proof-add input {
   position: absolute;
   opacity: 0;

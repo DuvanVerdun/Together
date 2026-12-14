@@ -19,7 +19,7 @@ import './summary.css'
 
 const RANGES = [7, 30, 'all'] as const
 type Range = (typeof RANGES)[number]
-// All time draws a column per week, as many columns as the 30 days have.
+/** Week columns for all time, as many as the 30 day view has dots. */
 const WEEKS = 30
 
 interface Props {
@@ -95,7 +95,6 @@ interface HabitListProps {
   allTime: boolean
 }
 
-// One row per habit: its number, a dot for every day, and the current streak.
 function HabitList({ stats, days, today, allTime }: HabitListProps) {
   const { t, language } = usePrefs()
   const dots = allTime ? lastWeeks(days, today, WEEKS) : stats.days
@@ -104,7 +103,6 @@ function HabitList({ stats, days, today, allTime }: HabitListProps) {
     <section className="card" aria-label={t.habitsTitle}>
       <ul className="habits slim-scroll">
         {HABITS.map((habit) => {
-          // Over all time, a habit counts from the first day you did it.
           const total = allTime ? daysSinceFirst(stats.days, habit) : stats.dates.length
           const [main, detail] = describe(habit, stats, total, t, language)
           const current = streak(days, habit, today)

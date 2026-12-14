@@ -87,12 +87,10 @@ describe('Summary', () => {
     const { user } = render()
     await user.click(screen.getByRole('button', { name: 'All time' }))
 
-    // Work began on March 1 and activity on March 9.
     expect(habit('Work').getByText('3 of 10 days')).toBeInTheDocument()
     expect(habit('Activity').getByText('2 of 2 days')).toBeInTheDocument()
     expect(habit('Meditation').getByText('No data yet')).toBeInTheDocument()
 
-    // 29 full weeks, then Monday and today, a Tuesday.
     const dots = habit('Work').getByRole('img', { name: '3 of 10 days done' })
     expect(dots.children).toHaveLength(29 * 7 + 2)
     const done = [...dots.querySelectorAll('[data-on="true"]')].map((dot) =>

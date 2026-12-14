@@ -18,13 +18,11 @@ describe('minutesPerDay', () => {
   })
 
   it('uses the local day, not the UTC one', () => {
-    // 02:30 UTC is still 23:30 of the day before at UTC-3.
     const sessions = [session('2026-10-28T02:30:15.250Z', 600)]
     expect([...minutesPerDay(sessions)]).toEqual([['2026-10-27', 10]])
   })
 
   it('counts a session that passes midnight on the day it ended', () => {
-    // Started 23:00 and ended 02:00 local time.
     const sessions = [session('2026-10-28T05:00:00.000Z', 3 * 3600)]
     expect([...minutesPerDay(sessions)]).toEqual([['2026-10-28', 180]])
   })

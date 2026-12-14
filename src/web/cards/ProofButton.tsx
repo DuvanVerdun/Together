@@ -1,4 +1,3 @@
-// The optional screenshot: a small icon that never gets in the way.
 import { useState } from 'react'
 import { PROOF_TYPES } from '../../shared/day'
 import { Icon } from '../Icon'

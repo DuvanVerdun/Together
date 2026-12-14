@@ -5,10 +5,10 @@ import { requireUser } from './auth'
 import type { AppContext } from './env'
 import { getAccounts } from './users'
 
-/** D1 rows hold up to 2 MB; stay well under it. */
+/** Stays well under D1's 2 MB row limit. */
 export const MAX_CHARS = 1_500_000
 
-// Newer data wins: an older save (a stale tab) never overwrites a newer one.
+/** An older save, such as from a stale tab, never overwrites a newer one. */
 const UPSERT = `INSERT INTO behavior (user_id, data, saved_at) VALUES (?, ?, ?)
   ON CONFLICT(user_id) DO UPDATE SET data = excluded.data, saved_at = excluded.saved_at
   WHERE excluded.saved_at >= behavior.saved_at`
@@ -36,13 +36,11 @@ function readBody(text: string): { data: unknown[]; savedAt: number } | null {
 
 export const behavior = new Hono<AppContext>()
   .use(requireUser)
-  // Reading: either person's tree. That is the point of an accountability pal.
   .get('/', async (c) => {
     const { user = c.var.userId } = c.req.query()
     if (!getAccounts(c.env).some((a) => a.id === user)) return c.json({ error: 'Unknown user' }, 404)
     return c.json(await current(c.env.DB, user))
   })
-  // Writing: always your own tree. There is no way to name another user here.
   .put('/', async (c) => {
     const text = await c.req.text()
     if (text.length > MAX_CHARS) return c.json({ error: 'Too large' }, 413)

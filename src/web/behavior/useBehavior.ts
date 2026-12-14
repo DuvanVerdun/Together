@@ -17,12 +17,10 @@ export interface BehaviorApi {
 }
 
 /**
- * One person's tree of skills. Yours is saved as you edit (newest save wins); your
- * partner's is only ever read, and refreshes while the screen is open.
+ * One person's tree of skills. Yours is saved as you edit (newest save wins) and whenever you
+ * leave the screen; your partner's is read only and refreshes while open.
  *
- * `starter` is what a person sees before saving anything for the first time. It is only
- * shown, never stored for them: it is saved with their first edit. Your partner sees it too
- * until she makes her own.
+ * `starter` shows until the first save. It is stored only with the owner's first edit.
  */
 export function useBehavior(userId: string, editable: boolean, starter: () => Skill[]): BehaviorApi {
   const [skills, setSkills] = useState<Skill[]>([])
@@ -50,7 +48,6 @@ export function useBehavior(userId: string, editable: boolean, starter: () => Sk
       if (dirty.current) return
       try {
         const stored = await api.behavior(userId)
-        // Something was typed while this was loading: keep that.
         if (dirty.current) return
         if (stored.data) {
           if (stored.savedAt !== stamp.current) adopt(parseSkills(stored.data), stored.savedAt)
@@ -77,7 +74,6 @@ export function useBehavior(userId: string, editable: boolean, starter: () => Sk
       if (latest.current === data) dirty.current = false
     } catch (cause) {
       if (cause instanceof ApiError && cause.status === 409) {
-        // Another device saved a newer tree: show it instead.
         dirty.current = false
         const stored = await api.behavior(userId).catch(() => null)
         if (stored?.data) adopt(parseSkills(stored.data), stored.savedAt)
@@ -92,7 +88,6 @@ export function useBehavior(userId: string, editable: boolean, starter: () => Sk
     queue.current = queue.current.then(flush)
   }, [flush])
 
-  // Leaving the screen, switching person or hiding the app saves what is waiting.
   useEffect(() => {
     const onHide = () => {
       if (document.visibilityState === 'hidden') saveNow()

@@ -1,4 +1,3 @@
-// "Same condition, new behavior": the skills you are practicing, and the reps you logged.
 import { useMemo, useRef, useState } from 'react'
 import {
   addChild,
@@ -37,7 +36,7 @@ export function BehaviorScreen({ owner, readOnly }: Props) {
   const words = content[language]
   const starter = useMemo(() => () => starterSkills(language), [language])
   const { skills, state, failed, reload, change } = useBehavior(owner.id, !readOnly, starter)
-  // Looking at your partner's skills: opening one only changes what you see.
+  /** What you opened on your partner's tree. Never saved. */
   const [peeked, setPeeked] = useState<Record<string, boolean>>({})
   const [newSkill, setNewSkill] = useState('')
   const [rulesOpen, setRulesOpen] = useState(false)

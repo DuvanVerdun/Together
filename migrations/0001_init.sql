@@ -1,4 +1,3 @@
--- One row per person per day. That is the whole data model.
 CREATE TABLE days (
   user_id        TEXT    NOT NULL,
   date           TEXT    NOT NULL,
@@ -14,7 +13,6 @@ CREATE TABLE days (
   PRIMARY KEY (user_id, date)
 );
 
--- Optional screenshots (compressed in the browser before upload).
 CREATE TABLE proofs (
   user_id TEXT NOT NULL,
   date    TEXT NOT NULL,
@@ -24,7 +22,6 @@ CREATE TABLE proofs (
   PRIMARY KEY (user_id, date, kind)
 );
 
--- Used to slow down password guessing.
 CREATE TABLE login_failures (
   user_id TEXT    NOT NULL,
   at      INTEGER NOT NULL

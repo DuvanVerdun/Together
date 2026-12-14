@@ -1,4 +1,3 @@
-// Tap a chip to add time, or type the exact amount.
 import { useState } from 'react'
 import { formatDuration, MINUTES_PER_DAY, parseDuration } from '../../shared/time'
 import { usePrefs } from '../prefs'
@@ -12,6 +11,7 @@ interface Props {
   onChange: (minutes: number) => void
 }
 
+/** Add time with a chip, or type the exact amount. */
 export function MeditationCard({ minutes, readOnly, onChange }: Props) {
   const { t } = usePrefs()
   const [draft, setDraft] = useState<string | null>(null)

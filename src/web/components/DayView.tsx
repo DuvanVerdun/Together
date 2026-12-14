@@ -53,7 +53,6 @@ export function DayView(props: Props) {
     <div className="day">
       <header className="page-header">
         <div>
-          {/* Tapping the title jumps back to today. */}
           <h1>
             <button onClick={() => onDateChange(today)}>{title}</button>
           </h1>
@@ -101,14 +100,12 @@ export function DayView(props: Props) {
         </div>
       </header>
 
-      {/* A new key per person and day resets anything half typed. */}
       <div className="cards" key={`${owner.id}-${date}`}>
         <PlanCard
           plan={day.plan}
           done={day.planDone}
           past={date < today}
           readOnly={readOnly}
-          // Erasing the plan takes its check with it (the server does the same).
           onWrite={(plan) => history.save(date, plan ? { plan } : { plan, planDone: false })}
           onToggle={(planDone) => history.save(date, { planDone })}
         />

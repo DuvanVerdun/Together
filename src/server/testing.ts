@@ -1,9 +1,9 @@
-// Test helper: the real app against a real (in-memory) D1 database.
 import { readdirSync, readFileSync } from 'node:fs'
 import { getPlatformProxy } from 'wrangler'
 import { app } from './app'
 import type { Env } from './env'
 
+/** The real app against an in-memory D1 database. */
 export async function createTestServer() {
   const proxy = await getPlatformProxy<Env>({ persist: false })
   const env: Env = {

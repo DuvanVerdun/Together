@@ -60,7 +60,6 @@ export function Login({ onSignedIn }: { onSignedIn: () => void }) {
             </button>
           ))}
         </div>
-        {/* Helps password managers remember which person this password belongs to. */}
         <input type="text" name="username" autoComplete="username" value={userId ?? ''} readOnly hidden />
         <input
           type="password"

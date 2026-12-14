@@ -1,4 +1,3 @@
-// Each row shows the current choice; one tap switches it.
 import { useEffect, useState } from 'react'
 import { Icon, type IconName } from '../Icon'
 import { usePrefs } from '../prefs'

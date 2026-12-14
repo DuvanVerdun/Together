@@ -103,7 +103,6 @@ describe('daily log', () => {
     await save(duvanos, '2026-01-10', { activity: true })
 
     expect((await cheer(rulitos, '2026-01-10')).status).toBe(204)
-    // Editing the day afterwards keeps it.
     await save(duvanos, '2026-01-10', { meditationMin: 5 })
     expect(await list(duvanos, 'pal1')).toMatchObject([{ activity: true, cheered: true }])
 

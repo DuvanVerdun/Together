@@ -9,7 +9,6 @@ import { MeditationCard } from './MeditationCard'
 import { ProofButton } from './ProofButton'
 import { SleepCard } from './SleepCard'
 
-// Gives a card the state its parent normally holds.
 function Stateful<T>(props: {
   initial: T
   onChange: (value: T) => void

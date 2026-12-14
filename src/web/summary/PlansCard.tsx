@@ -1,4 +1,3 @@
-// What you set out to do, and whether you did it.
 import type { Day } from '../../shared/day'
 import { tallyPlans, type PlanTally } from '../../shared/stats'
 import { formatDate } from '../format'
@@ -16,7 +15,6 @@ interface Props {
 export function PlansCard({ days, tally, today, byMonth }: Props) {
   const { t } = usePrefs()
   const score = useScore()
-  // Newest first.
   const written = days.filter((day) => day.plan).reverse()
   const months = [...new Set(written.map((day) => day.date.slice(0, 7)))]
 

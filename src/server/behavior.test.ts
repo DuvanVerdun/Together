@@ -48,7 +48,6 @@ describe('behavior tree', () => {
     expect(await titles(duvanos, 'pal2')).toEqual(['Hers'])
     expect(await titles(duvanos, 'pal1')).toEqual(['Mine'])
 
-    // A body that names another user changes nothing: you only ever write your own.
     const attempt = server.json('PUT', { data: [], savedAt: 99, userId: 'pal2', user: 'pal2' }, duvanos)
     await server.request('/api/behavior?user=pal2', attempt)
     expect(await titles(rulitos, 'pal2')).toEqual(['Hers'])

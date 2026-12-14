@@ -1,4 +1,3 @@
-// No calories: one tap per meal says whether it was healthy, junk or skipped.
 import { emptyDay, isDone, MEAL_RATINGS, MEALS, type Meals } from '../../shared/day'
 import { Icon } from '../Icon'
 import { usePrefs } from '../prefs'
@@ -10,11 +9,11 @@ interface Props {
   onChange: (meals: Meals) => void
 }
 
+/** One tap per meal: healthy, junk or skipped. */
 export function EatCard({ meals, readOnly, onChange }: Props) {
   const { t } = usePrefs()
   return (
     <Card habit="eat" done={isDone({ ...emptyDay(''), meals }, 'eat')} readOnly={readOnly}>
-      {/* Words appear once, as column titles; each choice is just its icon. */}
       <div className="meal-row meal-head" aria-hidden>
         <span />
         {MEAL_RATINGS.map((rating) => (
@@ -31,7 +30,6 @@ export function EatCard({ meals, readOnly, onChange }: Props) {
               aria-label={t.ratings[rating]}
               title={t.ratings[rating]}
               aria-pressed={meals[meal] === rating}
-              // Tapping the selected one again removes it.
               onClick={() => onChange({ ...meals, [meal]: meals[meal] === rating ? null : rating })}
             >
               <Icon name={rating} />

@@ -6,7 +6,7 @@ import { api } from './api'
 import { useRefresh } from './hooks'
 import { compressImage } from './image'
 
-// Before AccPal existed: everything is loaded, so Summary can show all time.
+/** Predates AccPal, so everything loads and Summary can show all time. */
 const FIRST_DAY = '2000-01-01'
 const NO_SESSIONS: WorkSession[] = []
 
@@ -40,7 +40,6 @@ export function useDays(userId: string, today: string, sessions = NO_SESSIONS): 
       const editsBefore = edits.current
       try {
         const list = await api.days(userId, FIRST_DAY, today)
-        // Skip stale data if something changed while it was loading.
         if (editsBefore === edits.current) setLogged(indexDays(list))
         setState('ready')
       } catch {
@@ -64,7 +63,7 @@ export function useDays(userId: string, today: string, sessions = NO_SESSIONS): 
       } catch {
         setFailed(true)
         edits.current++
-        reload() // Show what is really saved.
+        reload()
       }
     })
   }

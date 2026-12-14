@@ -16,7 +16,6 @@ const validTarget = createMiddleware<AppContext>(async (c, next) => {
 
 export const proofs = new Hono<AppContext>()
   .use(requireUser)
-  // Either person can look.
   .get('/:date/:kind', validTarget, async (c) => {
     const { date, kind } = c.req.param()
     const userId = c.req.query('user') ?? c.var.userId
@@ -31,7 +30,6 @@ export const proofs = new Hono<AppContext>()
       'X-Content-Type-Options': 'nosniff',
     })
   })
-  // Only the owner can add or remove.
   .put('/:date/:kind', validTarget, async (c) => {
     const { date, kind } = c.req.param()
     const mime = c.req.header('Content-Type') ?? ''
@@ -43,7 +41,6 @@ export const proofs = new Hono<AppContext>()
       return c.json({ error: 'Image is empty or too large' }, 413)
     }
     await c.env.DB.batch([
-      // The day must exist for the proof to show up when listing days.
       c.env.DB.prepare('INSERT OR IGNORE INTO days (user_id, date) VALUES (?, ?)').bind(
         c.var.userId,
         date,

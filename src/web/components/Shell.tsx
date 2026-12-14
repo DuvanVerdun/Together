@@ -23,7 +23,7 @@ export function Shell({ session, onSignedOut }: { session: Session; onSignedOut:
   const desktop = useMediaQuery(DESKTOP_QUERY)
   const [screen, setScreen] = useScreen()
   const [viewing, setViewing] = useState(session.me.id)
-  // null follows "today", even when the day changes.
+  /** `null` follows today, even when the day changes. */
   const [picked, setPicked] = useState<string | null>(null)
   const date = picked ?? today
 
@@ -64,10 +64,8 @@ export function Shell({ session, onSignedOut }: { session: Session; onSignedOut:
     </button>
   ))
 
-  // Nothing can be edited before the saved data has arrived.
   let content: ReactNode
   if (screen === 'behavior') {
-    // The skills load on their own; a new key per person starts from a clean screen.
     content = <BehaviorScreen key={owner.id} owner={owner} readOnly={readOnly} />
   } else if (history.state === 'loading') {
     content = <p className="muted">{t.loading}</p>
@@ -95,8 +93,6 @@ export function Shell({ session, onSignedOut }: { session: Session; onSignedOut:
     content = <Summary key={owner.id} name={owner.name} days={history.days} today={today} />
   }
 
-  // What floats above either layout. Success is silent (the screen already shows the
-  // change), except for the one worth celebrating.
   const overlays = (
     <>
       {(mine.failed || theirs.failed) && (

@@ -1,4 +1,3 @@
-// Switches between the two of you, and is also the at-a-glance accountability check.
 import { Fragment } from 'react'
 import { doneCount, HABITS, type PublicUser } from '../../shared/day'
 import {
@@ -74,7 +73,6 @@ interface Props {
 export function People({ people, selected, date, today, onSelect }: Props) {
   const { t } = usePrefs()
   const [first, second] = people
-  // Nothing is compared until both histories have arrived. A tie leaves the crown unworn.
   const ready = people.every(({ history }) => history.state === 'ready')
   const scores = people.map(({ history }) => recentHabits(history.days, today))
   return (

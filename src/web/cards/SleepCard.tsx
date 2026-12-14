@@ -1,4 +1,3 @@
-// Two times in, total sleep out. Saved as soon as both are filled.
 import { useState, type ReactNode } from 'react'
 import type { Day } from '../../shared/day'
 import { formatDuration, sleepMinutes } from '../../shared/time'
@@ -15,9 +14,9 @@ interface Props {
   onChange: (sleep: Day['sleep']) => void
 }
 
+/** Saves once both bedtime and wake-up are filled. */
 export function SleepCard({ sleep, readOnly, action, onChange }: Props) {
   const { t } = usePrefs()
-  // Holds what is being typed until it is complete enough to save.
   const [draft, setDraft] = useState<Sleep | null>(null)
   const { start, end } = draft ?? sleep ?? { start: '', end: '' }
 

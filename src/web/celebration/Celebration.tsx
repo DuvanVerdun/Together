@@ -1,4 +1,3 @@
-// A full day, celebrated: the five habits spiral together and a star bursts out of them.
 import { useEffect, type CSSProperties } from 'react'
 import { HABITS } from '../../shared/day'
 import { Icon } from '../Icon'
@@ -14,12 +13,11 @@ const SPARKS = 16
 const turn = (index: number, count: number) =>
   ({ '--turn': `${(index * 360) / count}deg`, '--order': index }) as CSSProperties
 
-/** Covers the screen for a moment. Tap to skip. */
+/** Shown when all habits are done. Tap to skip. */
 export function Celebration({ onDone }: { onDone: () => void }) {
   const { t } = usePrefs()
 
   useEffect(() => {
-    // Phones vibrate as the star lands.
     const buzz = setTimeout(() => navigator.vibrate?.([40, 60, 90]), STAR_MS)
     const end = setTimeout(onDone, CELEBRATION_MS)
     return () => {

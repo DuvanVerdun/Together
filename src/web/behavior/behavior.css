@@ -1,4 +1,3 @@
-/* Behavior: a tree of skills. Glass cards, a serif voice, one dark pill for the main action. */
 .behavior {
   display: flex;
   flex-direction: column;
@@ -14,8 +13,6 @@
   margin-top: 8px;
 }
 
-/* The rules and the skills, one stack. On desktop the stack scrolls by itself, so the page
-   never does: the bar sits 12px to the right of the cards, the same gap they have between them. */
 .behavior-list {
   display: flex;
   flex-direction: column;
@@ -33,7 +30,6 @@
   min-height: 0;
   overflow-y: auto;
   scrollbar-gutter: stable;
-  /* Room for the cards' shadows (a scroller cuts them off), taken back with the margin. */
   padding: 14px 12px 14px 14px;
   margin: -14px -18px -14px -14px;
 }
@@ -78,7 +74,6 @@
   font-weight: 500;
 }
 
-/* The rules: closed by default, like a promo banner you can open. */
 .rules {
   background: var(--surface);
   border: 1px solid var(--line);
@@ -163,14 +158,12 @@
   text-align: center;
 }
 
-/* A skill. The first level is a card; deeper ones hang off it on a thin line. */
 .node[data-root='true'] {
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--radius);
   box-shadow: var(--shadow);
   backdrop-filter: blur(14px);
-  /* The row is 46px tall around 34px buttons: 6px here makes 12px on every side of them. */
   padding: 6px 12px;
 }
 .node[data-root='false'] {
@@ -250,7 +243,6 @@
   padding: 6px 8px 12px;
 }
 
-/* Plain text boxes that become fields when you touch them. */
 .node input:not(.field) {
   width: 100%;
   min-width: 0;
@@ -267,7 +259,6 @@
   color: var(--muted);
 }
 
-/* B: the behavior to try, M: the number of reps you are after */
 .spec {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 110px;
@@ -297,7 +288,6 @@
   background: transparent;
 }
 
-/* A logged rep */
 .rep {
   display: flex;
   align-items: flex-start;
@@ -341,7 +331,6 @@ div.rep-result {
   min-height: 30px;
 }
 
-/* The row that logs a rep */
 .rep-add {
   display: flex;
   gap: 8px;

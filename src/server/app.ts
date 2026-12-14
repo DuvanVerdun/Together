@@ -13,7 +13,6 @@ export const app = new Hono<AppContext>()
     const configured = c.env.SESSION_SECRET && getAccounts(c.env).every((a) => a.password)
     if (!configured) return c.json({ error: 'Server is not configured' }, 500)
     await next()
-    // Private data: never keep it in any cache.
     c.header('Cache-Control', 'no-store')
   })
   .route('/', auth)

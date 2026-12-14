@@ -1,6 +1,3 @@
-// "Same condition, new behavior": a tree of skills, each with the reps you logged.
-// Everything here is pure, so both the server and the app can use it.
-
 /** One logged attempt inside a skill. */
 export interface Rep {
   id: string
@@ -13,11 +10,11 @@ export interface Rep {
 /** A node in the tree: a skill, a sub-skill, or a condition (leaf). */
 export interface Skill {
   id: string
-  /** The condition / name. */
+  /** The condition, or the skill's name. */
   title: string
-  /** Behavior: what I will do. */
+  /** The behavior to try. */
   note: string
-  /** Metric: rep goal. 0 = no goal. */
+  /** Rep goal. 0 means none. */
   target: number
   open: boolean
   kids: Skill[]
@@ -128,8 +125,6 @@ export function startOfDay(ts: number): number {
   d.setHours(0, 0, 0, 0)
   return d.getTime()
 }
-
-// ---- Reading untrusted data (the server, imported files) ----
 
 type Obj = Record<string, unknown>
 

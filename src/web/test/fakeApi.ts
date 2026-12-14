@@ -1,4 +1,3 @@
-// A tiny in-memory stand-in for the server, for whole-app tests.
 import { vi } from 'vitest'
 import { emptyDay, type Day, type PublicUser } from '../../shared/day'
 import type { Skill } from '../../shared/behavior'

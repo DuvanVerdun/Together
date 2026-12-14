@@ -1,8 +1,6 @@
-/* Two modes (light, dark) times two colors (blue, pink). Only colors change. */
 :root {
   color-scheme: light;
   --bg: #f9f8f3;
-  /* Glass: panels let the soft color behind them through. */
   --surface: rgba(255, 255, 255, 0.64);
   --panel: rgba(255, 255, 255, 0.34);
   --sunken: rgba(28, 28, 30, 0.05);
@@ -14,9 +12,7 @@
   --error: #c0262d;
   --radius: 22px;
   --shadow: 0 1px 2px rgb(28 28 30 / 0.04), 0 10px 32px rgb(28 28 30 / 0.06);
-  /* The same, small enough to fit inside a scroller without being cut off. */
   --shadow-tight: 0 1px 2px rgb(28 28 30 / 0.04), 0 3px 10px rgb(28 28 30 / 0.06);
-  /* The color wash behind everything (DayFlow-style). */
   --wash-1: #a6c6ff;
   --wash-2: #cdb8ff;
   --wash-3: #ffc7a3;
@@ -72,7 +68,6 @@
 * {
   box-sizing: border-box;
 }
-/* Everything eases between states in 0.3s: hover, selection, and the theme itself. */
 *,
 ::before,
 ::after {
@@ -109,7 +104,6 @@ body {
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
 }
-/* The color wash: soft blobs of the theme's colors, fixed behind the app. */
 body::before {
   content: '';
   position: fixed;
@@ -138,7 +132,6 @@ textarea {
   color: inherit;
 }
 
-/* Buttons are flat: a soft fill instead of a border. */
 button {
   cursor: pointer;
   min-height: 42px;
@@ -182,7 +175,6 @@ button:disabled {
 .ghost-icon[data-has='true'] {
   color: var(--accent);
 }
-/* The one main action: a dark pill. */
 .primary,
 .go {
   background: var(--text);
@@ -193,7 +185,6 @@ button:disabled {
   min-height: 48px;
   border-radius: 999px;
 }
-/* Hover is a gentle shade; selected items keep their own color. */
 @media (hover: hover) {
   button:hover:enabled,
   .ghost-icon:hover {
@@ -207,7 +198,6 @@ button:disabled {
   label.ghost-icon:hover {
     background: var(--sunken);
   }
-  /* Quiet buttons (navigation, people, rows) fill in and brighten their text. */
   .side-nav button:not([aria-current='page']):hover,
   .tabs button:not([aria-current='page']):hover,
   .people button[aria-pressed='false']:hover,
@@ -224,14 +214,12 @@ button:disabled {
   .chip[aria-pressed='false']:hover:enabled {
     background: color-mix(in srgb, var(--accent) 16%, var(--sunken));
   }
-  /* The dark pill lifts. */
   .primary:hover:enabled,
   .go:hover:enabled {
     transform: translateY(-1px);
     box-shadow: 0 8px 20px color-mix(in srgb, var(--text) 24%, transparent);
   }
 }
-/* Pressing is quicker than hovering. */
 button:active:enabled {
   transform: scale(0.97);
   transition-duration: 0.1s;
@@ -258,7 +246,6 @@ fieldset {
   padding: 0;
   min-width: 0;
 }
-/* Read only: keep choices fully legible. */
 fieldset:disabled button {
   opacity: 0.55;
 }
@@ -282,7 +269,6 @@ fieldset:disabled button[aria-pressed='true'] {
   letter-spacing: -0.01em;
   line-height: 1;
 }
-/* Content that opens and closes: the row grows from nothing and fades in. */
 .collapse {
   display: grid;
   grid-template-rows: 1fr;
@@ -312,7 +298,6 @@ fieldset:disabled button[aria-pressed='true'] {
     opacity: 0;
   }
 }
-/* A thin bar that sits beside its content (desktop; each use makes room for it). */
 .desktop .slim-scroll::-webkit-scrollbar {
   width: 6px;
 }
@@ -352,7 +337,6 @@ fieldset:disabled button[aria-pressed='true'] {
   white-space: nowrap;
 }
 
-/* Login */
 .login {
   min-height: 100dvh;
   display: grid;

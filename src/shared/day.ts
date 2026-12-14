@@ -35,7 +35,7 @@ export const dayPatchSchema = z
     activity: z.boolean(),
     activityNote: z.string().max(NOTE_MAX_LENGTH),
     meditationMin: minutes,
-    // What you intend to do that day, and whether you did it. Not one of the habits.
+    /** Not one of the habits. */
     plan: z.string().max(PLAN_MAX_LENGTH),
     planDone: z.boolean(),
   })
@@ -80,7 +80,6 @@ export function isDone(day: Day, habit: Habit): boolean {
     case 'sleep':
       return day.sleep !== null
     case 'eat':
-      // All three meals logged and none skipped.
       return MEALS.every((meal) => day.meals[meal] === 'good' || day.meals[meal] === 'bad')
     case 'activity':
       return day.activity

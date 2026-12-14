@@ -70,7 +70,6 @@ describe('linking ExecutionOS', () => {
     expect(response.status).toBe(200)
     const expected = { username: 'duvan', status: 'ok', sessions: [SAVED] }
     expect(response.links.pal1).toEqual(expected)
-    // Your partner sees it too.
     expect((await read(rulitos)).pal1).toEqual(expected)
     const [url] = executionOS.mock.calls[0]!
     expect(url.href).toBe('https://executionos.onrender.com/api/integrations/work-sessions')
@@ -203,7 +202,6 @@ describe('opening the app', () => {
 
   it('does not overwrite a link made while it was loading', async () => {
     executionOS.mockImplementation(async () => {
-      // Meanwhile, both saved keys are replaced.
       await server.env.DB.prepare("UPDATE executionos_links SET key = 'newer'").run()
       return Response.json({ username: 'old', sessions: [] })
     })

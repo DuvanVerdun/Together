@@ -22,7 +22,6 @@ export function Card({ habit, done, readOnly, note, value, action, children }: P
   return (
     <section className="card" data-habit={habit} data-done={done} aria-label={title}>
       <header>
-        {/* The icon filling with color is the only "done" signal. */}
         <span
           className="badge"
           role={done ? 'img' : undefined}

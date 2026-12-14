@@ -35,7 +35,6 @@ describe('WorkCard, not linked', () => {
     expect(screen.queryByText('1h 20m')).not.toBeInTheDocument()
     expect(button('Link')).toBeDisabled()
 
-    // Spaces picked up while copying are ignored.
     await user.type(input(), '  xos_key {Enter}')
     expect(onLink).toHaveBeenCalledExactlyOnceWith('xos_key')
   })

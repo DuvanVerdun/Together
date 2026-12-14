@@ -18,7 +18,6 @@ const day = (date: string, changes: Partial<Day>): Day => ({ ...emptyDay(date), 
 describe('streak', () => {
   const days = indexDays([
     day('2026-03-01', { activity: true }),
-    // 2026-03-02 missed
     day('2026-03-03', { activity: true }),
     day('2026-03-04', { activity: true }),
   ])
@@ -38,7 +37,7 @@ describe('streak', () => {
 
 describe('all time', () => {
   const days = indexDays([
-    day('2026-03-01', {}), // Opened, but nothing recorded.
+    day('2026-03-01', {}),
     day('2026-03-03', { meals: { breakfast: 'skipped', lunch: null, dinner: null } }),
     day('2026-03-09', { activity: true }),
   ])
@@ -49,7 +48,6 @@ describe('all time', () => {
   })
 
   it('lists the latest weeks from a Monday up to today', () => {
-    // A Tuesday: one full week, then Monday and Tuesday.
     const shown = lastWeeks(days, '2026-03-10', 2)
 
     expect(shown).toHaveLength(9)
@@ -96,7 +94,7 @@ describe('team flame', () => {
   ])
   const theirs = indexDays([
     day('2026-03-01', three),
-    day('2026-03-02', { activity: true, meditationMin: 5 }), // Only two.
+    day('2026-03-02', { activity: true, meditationMin: 5 }),
     day('2026-03-03', three),
     day('2026-03-04', three),
   ])
@@ -116,7 +114,7 @@ describe('team flame', () => {
 describe('recentHabits', () => {
   it('adds up the habits of the last seven days only', () => {
     const days = indexDays([
-      day('2026-03-03', { activity: true }), // Eight days ago.
+      day('2026-03-03', { activity: true }),
       day('2026-03-04', { activity: true, meditationMin: 5 }),
       day('2026-03-10', { workMin: 60 }),
     ])

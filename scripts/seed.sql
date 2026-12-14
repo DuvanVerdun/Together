@@ -1,9 +1,6 @@
--- Demo data for local development only. Replaces everything in the LOCAL database.
--- Run with `npm run seed`, which fills in {today} with this computer's date.
 DELETE FROM days;
 DELETE FROM proofs;
 
--- The previous 20 days for both pals, with some variety.
 WITH RECURSIVE
   n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 20),
   pals(user_id, o) AS (VALUES ('pal1', 0), ('pal2', 3))
@@ -29,7 +26,6 @@ SELECT
   CASE WHEN (i + o) % 4 = 0 OR (i + o) % 5 = 0 THEN 0 ELSE 1 END
 FROM n, pals;
 
--- The second pal has already started today, so there is something to peek at.
 INSERT INTO days (user_id, date, sleep_start, sleep_end, breakfast, activity,
                   activity_note, meditation_min, plan)
 VALUES ('pal2', '{today}', '23:10', '06:45', 'good', 1, 'Run', 0,

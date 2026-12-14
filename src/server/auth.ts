@@ -23,7 +23,7 @@ async function startSession(c: Context<AppContext>, userId: string) {
   })
 }
 
-// Compares hashes so the time taken says nothing about how close a guess was.
+/** Compares hashes, so timing does not reveal how close a guess was. */
 async function samePassword(given: string, expected: string): Promise<boolean> {
   const hash = async (text: string) =>
     new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)))
@@ -44,7 +44,6 @@ export const requireUser = createMiddleware<AppContext>(async (c, next) => {
 })
 
 export const auth = new Hono<AppContext>()
-  // Public on purpose: the login screen shows one button per person.
   .get('/users', (c) => c.json({ users: getAccounts(c.env).map(toPublic) }))
   .post('/login', async (c) => {
     const body = loginSchema.safeParse(await c.req.json().catch(() => null))
@@ -81,7 +80,6 @@ export const auth = new Hono<AppContext>()
     const accounts = getAccounts(c.env).map(toPublic)
     const me = accounts.find((a) => a.id === c.var.userId)!
     const partner = accounts.find((a) => a.id !== c.var.userId)!
-    // Opening the app renews the session, so you sign in once per device.
     await startSession(c, me.id)
     return c.json({ me, partner })
   })

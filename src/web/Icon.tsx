@@ -1,11 +1,8 @@
-// AccPal's own icon set: one color (the text color), one stroke width, 24x24 grid.
 import type { ReactNode } from 'react'
 
 const PATHS = {
-  // The day's plan: a flag to reach
   plan: <path d="M5.500 21V4M5.500 4.500h13l-3 4.250 3 4.250h-13" />,
 
-  // The five habits
   work: (
     <>
       <rect x="3" y="7.5" width="18" height="12.5" rx="3" />
@@ -40,7 +37,6 @@ const PATHS = {
     </>
   ),
 
-  // Meal ratings
   good: (
     <>
       <path d="M3 12.5h18a9 8 0 0 1-18 0z" />
@@ -60,7 +56,6 @@ const PATHS = {
     </>
   ),
 
-  // Rewards
   heart: (
     <path d="M12 20s-8.500-4.800-8.500-11a4.600 4.600 0 0 1 8.500-2.500A4.600 4.600 0 0 1 20.500 9c0 6.200-8.500 11-8.500 11z" />
   ),
@@ -70,7 +65,6 @@ const PATHS = {
   ),
   star: <path d="M12 3.500l2.600 5.300 5.900.9-4.250 4.100 1 5.850L12 16.9l-5.250 2.750 1-5.850L3.500 9.700l5.900-.9z" />,
 
-  // Navigation and actions
   today: (
     <>
       <rect x="3.5" y="3.5" width="17" height="17" rx="5" />
@@ -78,7 +72,6 @@ const PATHS = {
     </>
   ),
   summary: <path d="M5.500 20v-8M12 20V4M18.500 20v-5" />,
-  // Reps: the same condition, again
   behavior: (
     <path d="M4 12a8 8 0 0 1 13.500-5.800M17.500 3v3.500H14M20 12a8 8 0 0 1-13.500 5.800M6.500 21v-3.500H10" />
   ),
@@ -104,7 +97,6 @@ const PATHS = {
   left: <path d="M14.500 6l-6 6 6 6" />,
   right: <path d="M9.500 6l6 6-6 6" />,
 
-  // Settings
   sun: (
     <>
       <circle cx="12" cy="12" r="4" />
@@ -130,7 +122,7 @@ const PATHS = {
 export type IconName = keyof typeof PATHS
 export const ICON_NAMES = Object.keys(PATHS) as IconName[]
 
-/** Decorative by design: give the surrounding element the accessible name. */
+/** Decorative: the surrounding element provides the accessible name. */
 export function Icon({ name, size = 20 }: { name: IconName; size?: number }) {
   return (
     <svg

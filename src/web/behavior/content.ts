@@ -1,4 +1,3 @@
-// What the Behavior screen SAYS and STARTS WITH. Interface labels live in i18n.ts.
 import { createSkill, type Skill } from '../../shared/behavior'
 import type { Language } from '../i18n'
 

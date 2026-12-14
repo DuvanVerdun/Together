@@ -1,4 +1,3 @@
-// Appearance and language: saved on each device, no server involved.
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 import { dictionaries, type Dictionary, type Language } from './i18n'
 
@@ -10,7 +9,7 @@ export type Color = (typeof COLORS)[number]
 const MODE_KEY = 'accpal.mode'
 const COLOR_KEY = 'accpal.color'
 const LANGUAGE_KEY = 'accpal.language'
-// Colors of the phone's status bar; match --bg in styles.css.
+/** Phone status bar colors. Match `--bg` in styles.css. */
 const BAR_COLORS: Record<Color, Record<Mode, string>> = {
   blue: { light: '#f7f7f5', dark: '#0e0e10' },
   pink: { light: '#fcf5f8', dark: '#140c10' },

@@ -72,7 +72,6 @@ describe('dayPatchSchema', () => {
   })
 
   it.each([
-    // Work time cannot be typed: it comes from ExecutionOS.
     { workMin: 30 },
     { meditationMin: -1 },
     { meditationMin: 1.5 },

@@ -34,7 +34,6 @@ describe('Behavior screen', () => {
     await user.click(await screen.findByRole('button', { name: 'Behavior' }))
     expect(await heading()).toBeInTheDocument()
     expect(firstTitle()).toHaveValue('Find a problem people pay for')
-    // Looking is not saving.
     expect(server.behaviorSaves).toEqual([])
   })
 
@@ -46,7 +45,6 @@ describe('Behavior screen', () => {
     await heading()
 
     expect(firstTitle()).toHaveValue('Get users')
-    // The sub-skill is closed; open it, then log a rep on it.
     await user.click(button('Show or hide: Get users: condition'))
     const adders = screen.getAllByRole('textbox', { name: /What I did/ })
     await user.type(adders[0]!, 'Sent 10 DMs')
@@ -54,7 +52,6 @@ describe('Behavior screen', () => {
 
     expect(screen.getByText('Sent 10 DMs')).toBeInTheDocument()
     expect(document.querySelector('.stat')).toHaveTextContent('Today 1 · Total 1')
-    // The save that follows the rep (opening the skill may have been saved a moment before).
     await waitFor(() =>
       expect(server.behaviorSaves.at(-1)?.data[0]?.kids[0]?.reps.map((rep) => rep.text)).toEqual([
         'Sent 10 DMs',
@@ -109,7 +106,6 @@ describe('Behavior screen', () => {
     expect(screen.queryByRole('button', { name: /^Delete/ })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Import backup' })).not.toBeInTheDocument()
 
-    // Opening one is only for your eyes.
     await user.click(button('Show or hide: Her condition'))
     expect(screen.getByText('Her behavior')).toBeInTheDocument()
     await new Promise((resolve) => setTimeout(resolve, 800))
@@ -128,7 +124,6 @@ describe('Behavior screen', () => {
     expect(await screen.findByText("Rulitos's reps · read only")).toBeInTheDocument()
     expect(screen.getByText('Find a problem people pay for')).toBeInTheDocument()
     expect(screen.queryByText('Nothing here yet.')).not.toBeInTheDocument()
-    // Only shown: nothing is saved for her.
     await new Promise((resolve) => setTimeout(resolve, 800))
     expect(server.behaviorSaves).toEqual([])
     expect(server.behavior.has(rulitos.id)).toBe(false)
@@ -178,7 +173,6 @@ describe('Behavior screen', () => {
     open()
     const { user } = renderUI(<App />)
     await heading()
-    // From now on the server refuses saves.
     const fetchOk = globalThis.fetch
     vi.stubGlobal('fetch', async (input: string, init?: RequestInit) =>
       init?.method === 'PUT' && input === '/api/behavior' ? new Response('{}', { status: 500 }) : fetchOk(input, init),

@@ -1,4 +1,3 @@
-// Keeps saved keys unreadable in the database. They are locked with a key made from SESSION_SECRET.
 const IV_BYTES = 12
 
 const bytes = (text: string) => new TextEncoder().encode(text)

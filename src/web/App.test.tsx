@@ -71,7 +71,6 @@ describe('logging', () => {
         { date: today, patch: { meditationMin: 15 } },
       ]),
     )
-    // Success is silent.
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 
@@ -112,7 +111,6 @@ describe('logging', () => {
     const plan = card('Plan')
 
     await user.type(plan.getByRole('textbox'), 'Study React')
-    // Tapping elsewhere saves it too.
     await user.tab()
     await user.click(plan.getByRole('button', { name: 'Did you do it?' }))
 
@@ -122,7 +120,6 @@ describe('logging', () => {
         { date: today, patch: { planDone: true } },
       ]),
     )
-    // The plan is not one of the five habits.
     expect(button(/Duvanos/)).toHaveTextContent('0/5')
   })
 
@@ -201,7 +198,6 @@ describe('ExecutionOS', () => {
     const { user } = renderUI(<App />)
     const work = await workCard()
     const input = await work.findByRole('textbox', { name: 'Paste your key' })
-    // Opening the app asks for fresh data.
     expect(server.syncs).toBe(1)
 
     await user.type(input, GOOD_KEY)
@@ -255,7 +251,6 @@ describe('playing together', () => {
     await workCard()
     const crown = { name: 'Most habits in the last 7 days' }
 
-    // Two each: what happened eight days ago no longer counts.
     await waitFor(() => expect(button(/Rulitos/)).toHaveTextContent('2/5'))
     expect(screen.queryByRole('img', crown)).not.toBeInTheDocument()
 
@@ -327,7 +322,6 @@ describe('accountability pal', () => {
     const { user } = renderUI(<App />)
     await workCard()
 
-    // Their progress is visible before even opening it.
     await waitFor(() => expect(button(/Rulitos/)).toHaveTextContent('2/5 · 2h 30m'))
 
     await user.click(button(/Rulitos/))
@@ -356,7 +350,6 @@ describe('preferences', () => {
     const html = document.documentElement.dataset
     expect(html).toMatchObject({ mode: 'light', color: 'blue' })
 
-    // Pink works in dark mode too: the two switches are independent.
     await user.click(button(/Color/))
     await user.click(button(/Modo/))
     expect(html).toMatchObject({ mode: 'dark', color: 'pink' })
@@ -385,7 +378,6 @@ describe('navigation', () => {
     const menu = within(screen.getByRole('navigation'))
     expect(menu.getByRole('button', { name: 'Today' })).toHaveAttribute('aria-current', 'page')
     expect(screen.queryByRole('region', { name: 'Plans done' })).not.toBeInTheDocument()
-    // Settings are always visible in the sidebar.
     expect(button(/Mode/)).toBeInTheDocument()
 
     await user.click(button('Summary'))

@@ -1,4 +1,3 @@
-// Work time fills itself in: paste your ExecutionOS key once.
 import { useState, type FormEvent } from 'react'
 import { formatDuration } from '../../shared/time'
 import type { WorkLink } from '../../shared/work'
@@ -16,12 +15,12 @@ interface Props {
   onUnlink: () => Promise<void>
 }
 
+/** Work time from ExecutionOS, linked once with a key. */
 export function WorkCard({ minutes, link, readOnly, onLink, onUnlink }: Props) {
   const { t } = usePrefs()
 
   function content() {
     if (link === undefined) return <p className="work-note">{t.loading}</p>
-    // Your own card asks for a key until you have one that works.
     if (!readOnly && (link === null || link.status === 'rejected')) {
       return <KeyForm expired={link !== null} onLink={onLink} />
     }

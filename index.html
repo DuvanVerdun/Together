@@ -9,7 +9,6 @@
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="icon" type="image/png" href="/icon-192.png" />
     <script>
-      // Apply the saved theme before the first paint to avoid a flash.
       for (const key of ['mode', 'color']) {
         const value = localStorage.getItem('accpal.' + key)
         if (value) document.documentElement.dataset[key] = value

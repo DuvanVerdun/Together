@@ -1,11 +1,10 @@
-// What you intend to do today, written whenever you like and checked off later.
 import { useEffect, useRef, useState } from 'react'
 import { PLAN_MAX_LENGTH } from '../../shared/day'
 import { usePrefs } from '../prefs'
 import { Card } from './Card'
 import { CheckButton } from './CheckButton'
 
-// The counter only appears when space is running out.
+/** The counter appears at this many characters left. */
 const SHOW_LEFT_FROM = 20
 
 interface Props {
@@ -18,6 +17,7 @@ interface Props {
   onToggle: (done: boolean) => void
 }
 
+/** Today's plan, written at any time and checked off later. */
 export function PlanCard({ plan, done, past, readOnly, onWrite, onToggle }: Props) {
   const { t } = usePrefs()
   const [draft, setDraft] = useState<string | null>(null)
@@ -31,7 +31,6 @@ export function PlanCard({ plan, done, past, readOnly, onWrite, onToggle }: Prop
     setDraft(null)
   }
 
-  // Leaving the app mid-sentence still saves what was written.
   useEffect(() => {
     const onHide = () => {
       if (document.visibilityState === 'hidden') field.current?.blur()
@@ -61,7 +60,6 @@ export function PlanCard({ plan, done, past, readOnly, onWrite, onToggle }: Prop
           placeholder={question}
           enterKeyHint="done"
           value={text}
-          // A plan is one short paragraph: Enter saves it.
           onChange={(e) => setDraft(e.target.value.replace(/\n+/g, ' '))}
           onBlur={commit}
           onKeyDown={(e) => {
@@ -72,7 +70,6 @@ export function PlanCard({ plan, done, past, readOnly, onWrite, onToggle }: Prop
           }}
         />
       )}
-      {/* There is something to check only once a plan is saved. */}
       {plan && (!readOnly || done) && (
         <CheckButton checked={done} question={t.plan.check} onChange={onToggle} />
       )}

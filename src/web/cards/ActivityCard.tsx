@@ -1,4 +1,3 @@
-// A single check, with an optional note about what you did.
 import { useState, type ReactNode } from 'react'
 import { NOTE_MAX_LENGTH } from '../../shared/day'
 import { usePrefs } from '../prefs'
@@ -14,6 +13,7 @@ interface Props {
   onNote: (note: string) => void
 }
 
+/** A check, with an optional note. */
 export function ActivityCard({ done, note, readOnly, action, onToggle, onNote }: Props) {
   const { t } = usePrefs()
   const [draft, setDraft] = useState<string | null>(null)
