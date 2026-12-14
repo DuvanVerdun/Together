@@ -4,3 +4,4 @@ dist/
 .dev.vars
 .claude/
 *.log
+hormozi-behavior-transcript.md
