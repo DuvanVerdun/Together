@@ -78,7 +78,7 @@ function Root() {
   return (
     <View style={{ flex: 1, backgroundColor: theme.bg }}>
       <StatusBar style={theme.bars} />
-      <Wash />
+      {!session && <Wash />}
       {screen}
     </View>
   )

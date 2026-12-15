@@ -1,5 +1,6 @@
-import { useState, type ReactNode } from 'react'
-import { KeyboardAvoidingView, ScrollView, View } from 'react-native'
+import { useRef, useState, type ReactNode } from 'react'
+import { KeyboardAvoidingView, ScrollView, View, type HostInstance } from 'react-native'
+import { BlurTargetView, BlurView } from 'expo-blur'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { api, type Session } from '../api'
 import { Celebration } from '../celebration/Celebration'
@@ -8,19 +9,23 @@ import { SCREENS, useKeyboardOpen, useScreen, useToday } from '../hooks'
 import { Icon } from '../Icon'
 import { usePrefs } from '../prefs'
 import { Summary } from '../summary/Summary'
-import { tint } from '../theme'
 import { Primary, Tap, Text } from '../ui'
+import { Wash } from '../Wash'
 import { useDays } from '../useDays'
 import { useWork } from '../useWork'
 import { DayView } from './DayView'
 import { People } from './People'
 import { SettingsMenu } from './Settings'
 
+const BAR_HEIGHT = 60
+
 /** The signed-in app: two screens, the two of you on top and the tabs below. */
 export function Shell({ session, onSignedOut }: { session: Session; onSignedOut: () => void }) {
   const { t, theme } = usePrefs()
   const insets = useSafeAreaInsets()
   const keyboardOpen = useKeyboardOpen()
+  const blurTarget = useRef<HostInstance>(null)
+  const barHeight = BAR_HEIGHT + insets.bottom
   const today = useToday()
   const [screen, setScreen] = useScreen()
   const [viewing, setViewing] = useState(session.me.id)
@@ -78,36 +83,37 @@ export function Shell({ session, onSignedOut }: { session: Session; onSignedOut:
 
   return (
     <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingTop: insets.top + 10, paddingHorizontal: 14, paddingBottom: 6 }}>
-        <People
-          people={[
-            { user: session.me, history: mine },
-            { user: session.partner, history: theirs },
-          ]}
-          selected={viewing}
-          date={screen === 'today' ? date : today}
-          today={today}
-          onSelect={setViewing}
-        />
-        <SettingsMenu onSignOut={signOut} />
-      </View>
-      <ScrollView
-        key={screen}
-        style={{ flex: 1 }}
-        keyboardShouldPersistTaps="handled"
-        contentContainerStyle={{ paddingHorizontal: 14, paddingTop: 10, paddingBottom: 24 }}
-      >
-        {content}
-      </ScrollView>
+      <BlurTargetView ref={blurTarget} style={{ flex: 1, backgroundColor: theme.bg }}>
+        <Wash />
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingTop: insets.top + 10, paddingHorizontal: 14, paddingBottom: 6 }}>
+          <People
+            people={[
+              { user: session.me, history: mine },
+              { user: session.partner, history: theirs },
+            ]}
+            selected={viewing}
+            date={screen === 'today' ? date : today}
+            today={today}
+            onSelect={setViewing}
+          />
+          <SettingsMenu onSignOut={signOut} />
+        </View>
+        <ScrollView
+          key={screen}
+          style={{ flex: 1 }}
+          keyboardShouldPersistTaps="handled"
+          contentContainerStyle={{ paddingHorizontal: 14, paddingTop: 10, paddingBottom: barHeight + 24 }}
+        >
+          {content}
+        </ScrollView>
+      </BlurTargetView>
       {!keyboardOpen && (
-        <View
-          style={{
-            flexDirection: 'row',
-            paddingBottom: insets.bottom,
-            borderTopWidth: 1,
-            borderTopColor: theme.line,
-            backgroundColor: tint(theme.bg, 0.82),
-          }}
+        <BlurView
+          blurTarget={blurTarget}
+          blurMethod="dimezisBlurView"
+          tint={theme.bars === 'light' ? 'dark' : 'light'}
+          intensity={70}
+          style={{ position: 'absolute', left: 0, right: 0, bottom: 0, flexDirection: 'row', paddingBottom: insets.bottom }}
         >
           {SCREENS.map((name) => {
             const current = screen === name
@@ -117,7 +123,7 @@ export function Shell({ session, onSignedOut }: { session: Session; onSignedOut:
                 accessibilityRole="tab"
                 accessibilityState={{ selected: current }}
                 onPress={() => setScreen(name)}
-                style={{ flex: 1, minHeight: 60, alignItems: 'center', justifyContent: 'center', gap: 2 }}
+                style={{ flex: 1, minHeight: BAR_HEIGHT, alignItems: 'center', justifyContent: 'center', gap: 2 }}
               >
                 <Icon name={name} color={current ? theme.accent : theme.muted} />
                 <Text size={11} weight={500} tone={current ? 'accent' : 'muted'}>
@@ -126,12 +132,12 @@ export function Shell({ session, onSignedOut }: { session: Session; onSignedOut:
               </Tap>
             )
           })}
-        </View>
+        </BlurView>
       )}
       {(mine.failed || theirs.failed) && (
         <View
           pointerEvents="none"
-          style={{ position: 'absolute', left: 0, right: 0, bottom: 80 + insets.bottom, alignItems: 'center' }}
+          style={{ position: 'absolute', left: 0, right: 0, bottom: barHeight + 20, alignItems: 'center' }}
         >
           <View accessibilityRole="alert" style={{ paddingHorizontal: 18, paddingVertical: 10, borderRadius: 999, backgroundColor: theme.error }}>
             <Text size={13} weight={600} style={{ color: theme.bg }}>
