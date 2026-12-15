@@ -333,24 +333,76 @@
 .mobile {
   max-width: 540px;
   margin: 0 auto;
-  padding: 10px 14px calc(88px + env(safe-area-inset-bottom));
+  padding: calc(82px + env(safe-area-inset-top)) 14px calc(88px + env(safe-area-inset-bottom));
 }
 .topbar {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 5;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-  margin-bottom: 16px;
+  gap: 14px;
+  height: calc(72px + env(safe-area-inset-top));
+  padding: calc(8px + env(safe-area-inset-top)) max(14px, calc((100vw - 540px) / 2 + 14px)) 0;
+  backdrop-filter: blur(20px);
 }
-.topbar .people {
-  flex: 1;
+.topbar .logo {
+  flex: none;
+  width: 30px;
+  height: 30px;
   min-width: 0;
+  color: var(--accent);
 }
-.topbar .people button {
-  flex: 1;
-  gap: 6px;
-  padding: 6px 5px;
-  font-size: 14px;
+.topbar .team {
+  flex-direction: row;
+  gap: 4px;
+  font-size: 15px;
+}
+.pair {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-left: auto;
+}
+.pair-avatars {
+  display: flex;
+}
+.pal {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  box-sizing: border-box;
+  width: 40px;
+  min-height: 40px;
+  height: 40px;
+  padding: 0;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: var(--bg);
+  color: var(--muted);
+  font-size: 15px;
+  font-weight: 600;
+}
+.pal + .pal {
+  margin-left: -14px;
+}
+.pal[aria-pressed='true'] {
+  z-index: 2;
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.pal .crown {
+  top: -14px;
+  right: auto;
+  left: 50%;
+  translate: -50% 0;
+  rotate: none;
+  z-index: 3;
+  pointer-events: none;
+}
+.topbar .menu-anchor {
+  margin-right: -8px;
 }
 .tabs {
   position: fixed;
@@ -359,9 +411,7 @@
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: 1fr;
-  background: color-mix(in srgb, var(--bg) 82%, transparent);
-  backdrop-filter: blur(18px);
-  border-top: 1px solid var(--line);
+  backdrop-filter: blur(20px);
   padding-bottom: env(safe-area-inset-bottom);
 }
 .tabs button {
@@ -379,12 +429,4 @@
 }
 .tabs button[aria-current='page'] {
   color: var(--accent);
-}
-@media (max-width: 359px) {
-  .topbar .ring {
-    display: none;
-  }
-  .topbar .crown {
-    position: static;
-  }
 }

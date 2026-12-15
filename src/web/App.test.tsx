@@ -55,6 +55,7 @@ describe('signing in', () => {
 
 describe('logging', () => {
   it('saves every tap in order', async () => {
+    useDesktopScreen()
     const server = installFakeApi({ signedInAs: duvanos })
     const { user } = renderUI(<App />)
     await workCard()
@@ -105,6 +106,7 @@ describe('logging', () => {
   })
 
   it('writes the plan, checks it and saves both', async () => {
+    useDesktopScreen()
     const server = installFakeApi({ signedInAs: duvanos })
     const { user } = renderUI(<App />)
     await workCard()
@@ -124,6 +126,7 @@ describe('logging', () => {
   })
 
   it('celebrates a perfect day', async () => {
+    useDesktopScreen()
     const perfect = {
       ...emptyDay(today),
       sleep: { start: '23:00', end: '07:00' },
@@ -144,6 +147,7 @@ describe('logging', () => {
   })
 
   it('celebrates the moment the fifth habit is done', async () => {
+    useDesktopScreen()
     const almost = {
       ...emptyDay(today),
       sleep: { start: '23:00', end: '07:00' },
@@ -169,6 +173,7 @@ describe('logging', () => {
   })
 
   it("does not celebrate your partner's perfect day", async () => {
+    useDesktopScreen()
     const perfect = {
       ...emptyDay(today),
       sleep: { start: '23:00', end: '07:00' },
@@ -191,6 +196,7 @@ describe('logging', () => {
 
 describe('ExecutionOS', () => {
   it("links with a key, then fills in today's work time", async () => {
+    useDesktopScreen()
     const server = installFakeApi({
       signedInAs: duvanos,
       account: linked('duvan', { [today]: 95 }),
@@ -240,6 +246,7 @@ describe('playing together', () => {
   const flame = () => screen.getByRole('img', { name: /Team flame/ })
 
   it('crowns whoever did more in the last 7 days, and nobody on a tie', async () => {
+    useDesktopScreen()
     installFakeApi({
       signedInAs: duvanos,
       days: {
@@ -312,8 +319,41 @@ describe('playing together', () => {
   })
 })
 
+describe('header on a phone', () => {
+  const crown = { name: 'Most habits in the last 7 days' }
+
+  it('shows the two of you overlapped, with the crown on whoever leads', async () => {
+    installFakeApi({
+      signedInAs: duvanos,
+      days: { [rulitos.id]: [{ ...emptyDay(today), activity: true, meditationMin: 5 }] },
+    })
+    renderUI(<App />)
+    await workCard()
+
+    expect(await within(button('Rulitos')).findByRole('img', crown)).toBeInTheDocument()
+    expect(within(button('Duvanos')).queryByRole('img', crown)).not.toBeInTheDocument()
+    expect(screen.getByRole('img', { name: /Team flame/ })).toBeInTheDocument()
+    expect(button('Settings')).toBeInTheDocument()
+  })
+
+  it('puts the person you are looking at on top', async () => {
+    installFakeApi({ signedInAs: duvanos })
+    const { user } = renderUI(<App />)
+    await workCard()
+    expect(button('Duvanos')).toHaveAttribute('aria-pressed', 'true')
+    expect(button('Rulitos')).toHaveAttribute('aria-pressed', 'false')
+
+    await user.click(button('Rulitos'))
+
+    expect(button('Rulitos')).toHaveAttribute('aria-pressed', 'true')
+    expect(button('Duvanos')).toHaveAttribute('aria-pressed', 'false')
+    expect(screen.getByText(/read only/)).toBeInTheDocument()
+  })
+})
+
 describe('accountability pal', () => {
   it("shows the partner's day without letting you edit it", async () => {
+    useDesktopScreen()
     installFakeApi({
       signedInAs: duvanos,
       days: { [rulitos.id]: [{ ...emptyDay(today), activity: true }] },

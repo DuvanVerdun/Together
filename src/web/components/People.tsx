@@ -41,7 +41,7 @@ function Ring({ initial, progress }: { initial: string; progress: number }) {
 }
 
 /** Days in a row you both did enough. It lights up once today counts. */
-function TeamFlame({ days, today }: { days: [DaysByDate, DaysByDate]; today: string }) {
+export function TeamFlame({ days, today }: { days: [DaysByDate, DaysByDate]; today: string }) {
   const { t } = usePrefs()
   const count = teamStreak(...days, today)
   return (

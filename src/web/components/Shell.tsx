@@ -10,6 +10,7 @@ import { Summary } from '../summary/Summary'
 import { useDays } from '../useDays'
 import { useWork } from '../useWork'
 import { DayView } from './DayView'
+import { Duo } from './Duo'
 import { People } from './People'
 import { Settings, SettingsMenu } from './Settings'
 import './layout.css'
@@ -133,7 +134,16 @@ export function Shell({ session, onSignedOut }: { session: Session; onSignedOut:
   return (
     <div className="mobile">
       <header className="topbar">
-        {people}
+        <Logo className="logo" />
+        <Duo
+          people={[
+            { user: session.me, history: mine },
+            { user: session.partner, history: theirs },
+          ]}
+          selected={viewing}
+          today={today}
+          onSelect={setViewing}
+        />
         <SettingsMenu onSignOut={signOut} />
       </header>
       <main className="screen" data-screen={screen}>
