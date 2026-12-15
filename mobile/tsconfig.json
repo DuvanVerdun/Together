@@ -1,0 +1,17 @@
+{
+  "extends": "expo/tsconfig.base",
+  "compilerOptions": {
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "verbatimModuleSyntax": true,
+    "types": ["jest"],
+    "paths": {
+      "@shared/*": ["../src/shared/*"],
+      "@web/*": ["../src/web/*"]
+    }
+  },
+  "include": ["**/*.ts", "**/*.tsx", "../src/shared/**/*.ts", "../src/web/i18n.ts", "../src/web/format.ts"],
+  "exclude": ["node_modules", "../src/**/*.test.ts", "../src/**/*.test.tsx"]
+}
