@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import type { PublicUser } from '../../shared/day'
 import { api, ApiError } from '../api'
+import { Logo } from '../Logo'
 import { usePrefs } from '../prefs'
 import { SettingsMenu } from './Settings'
 import './layout.css'
@@ -41,7 +42,10 @@ export function Login({ onSignedIn }: { onSignedIn: () => void }) {
         <SettingsMenu />
       </div>
       <form className="login-box" onSubmit={submit}>
-        <h1 className="brand">AccPal</h1>
+        <h1 className="brand">
+          <Logo className="logo" />
+          AccPal
+        </h1>
         <div className="who" role="group" aria-label={t.whoAreYou}>
           {users.map((user) => (
             <button

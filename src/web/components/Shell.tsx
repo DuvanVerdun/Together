@@ -4,6 +4,7 @@ import { Celebration } from '../celebration/Celebration'
 import { useCelebration } from '../celebration/useCelebration'
 import { SCREENS, useMediaQuery, useScreen, useToday } from '../hooks'
 import { Icon } from '../Icon'
+import { Logo } from '../Logo'
 import { usePrefs } from '../prefs'
 import { Summary } from '../summary/Summary'
 import { useDays } from '../useDays'
@@ -113,7 +114,10 @@ export function Shell({ session, onSignedOut }: { session: Session; onSignedOut:
     return (
       <div className="desktop">
         <aside className="sidebar">
-          <p className="brand">AccPal</p>
+          <p className="brand">
+            <Logo className="logo" />
+            AccPal
+          </p>
           <nav className="side-nav">{navigation}</nav>
           {people}
           <Settings onSignOut={signOut} />

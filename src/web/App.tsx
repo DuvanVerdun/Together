@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { api, ApiError, setSignedOutHandler, type Session } from './api'
 import { Login } from './components/Login'
 import { Shell } from './components/Shell'
+import { Logo } from './Logo'
 import { usePrefs } from './prefs'
 
 /** `undefined` while checking, `null` when signed out. */
@@ -35,7 +36,10 @@ export function App() {
   if (session === null) return <Login onSignedIn={check} />
   return (
     <div className="splash">
-      <h1 className="brand">AccPal</h1>
+      <h1 className="brand">
+        <Logo className="logo" />
+        AccPal
+      </h1>
       {offline ? (
         <>
           <p>{t.noConnection}</p>

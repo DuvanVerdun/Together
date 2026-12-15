@@ -263,11 +263,20 @@ fieldset:disabled button[aria-pressed='true'] {
   color: var(--error);
 }
 .brand {
+  display: flex;
+  align-items: center;
+  gap: 0.3em;
   font-family: var(--display);
   font-size: 26px;
   font-weight: 500;
   letter-spacing: -0.01em;
   line-height: 1;
+}
+.brand .logo {
+  width: 0.85em;
+  height: 0.85em;
+  flex: none;
+  color: var(--accent);
 }
 .desktop .slim-scroll::-webkit-scrollbar {
   width: 6px;
@@ -328,6 +337,7 @@ fieldset:disabled button[aria-pressed='true'] {
 }
 .login-box .brand {
   margin-bottom: 20px;
+  justify-content: center;
   font-size: 52px;
 }
 .who {
@@ -368,6 +378,9 @@ fieldset:disabled button[aria-pressed='true'] {
 .login-box .field {
   background: var(--surface);
   text-align: center;
+}
+.splash .brand {
+  justify-content: center;
 }
 .splash {
   min-height: 100dvh;
