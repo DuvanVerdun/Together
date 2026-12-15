@@ -14,8 +14,7 @@ import { Wash } from '../Wash'
 import { useDays } from '../useDays'
 import { useWork } from '../useWork'
 import { DayView } from './DayView'
-import { People } from './People'
-import { SettingsMenu } from './Settings'
+import { Header, HEADER_HEIGHT } from './Header'
 
 const BAR_HEIGHT = 60
 
@@ -85,34 +84,34 @@ export function Shell({ session, onSignedOut }: { session: Session; onSignedOut:
     <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
       <BlurTargetView ref={blurTarget} style={{ flex: 1, backgroundColor: theme.bg }}>
         <Wash />
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingTop: insets.top + 10, paddingHorizontal: 14, paddingBottom: 6 }}>
-          <People
-            people={[
-              { user: session.me, history: mine },
-              { user: session.partner, history: theirs },
-            ]}
-            selected={viewing}
-            date={screen === 'today' ? date : today}
-            today={today}
-            onSelect={setViewing}
-          />
-          <SettingsMenu onSignOut={signOut} />
-        </View>
         <ScrollView
           key={screen}
           style={{ flex: 1 }}
           keyboardShouldPersistTaps="handled"
-          contentContainerStyle={{ paddingHorizontal: 14, paddingTop: 10, paddingBottom: barHeight + 24 }}
+          contentContainerStyle={{ paddingHorizontal: 14, paddingTop: insets.top + HEADER_HEIGHT + 10, paddingBottom: barHeight + 24 }}
         >
           {content}
         </ScrollView>
       </BlurTargetView>
+      <Header
+        blurTarget={blurTarget}
+        top={insets.top}
+        people={[
+          { user: session.me, history: mine },
+          { user: session.partner, history: theirs },
+        ]}
+        selected={viewing}
+        today={today}
+        onSelect={setViewing}
+        onSignOut={signOut}
+      />
       {!keyboardOpen && (
         <BlurView
           blurTarget={blurTarget}
           blurMethod="dimezisBlurView"
-          tint={theme.bars === 'light' ? 'dark' : 'light'}
-          intensity={70}
+          tint={theme.mode === 'dark' ? 'dark' : 'default'}
+          intensity={10}
+          blurReductionFactor={0.5}
           style={{ position: 'absolute', left: 0, right: 0, bottom: 0, flexDirection: 'row', paddingBottom: insets.bottom }}
         >
           {SCREENS.map((name) => {
