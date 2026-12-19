@@ -174,8 +174,17 @@ function levelColor(accent: string, line: string, level: number) {
 const SQUARE_GAP = 3
 const WEEKDAY_WIDTH = 30
 
-/** One square per day in week columns, darker with more habits. */
-export function Calendar({ days, weeks }: { days: { date: string; count: number }[]; weeks: number }) {
+/** One square per day in week columns, darker with more habits (or entries). */
+export function Calendar({
+  days,
+  weeks,
+  describe,
+}: {
+  days: { date: string; count: number }[]
+  weeks: number
+  /** Said after the date. Habits by default. */
+  describe?: (count: number) => string
+}) {
   const { theme, language, t } = usePrefs()
   const [width, setWidth] = useState(0)
   const size = Math.max(Math.floor((width - WEEKDAY_WIDTH - SQUARE_GAP * (weeks - 1)) / weeks), 0)
@@ -220,7 +229,7 @@ export function Calendar({ days, weeks }: { days: { date: string; count: number 
               {column.map((day) => (
                 <View
                   key={day.date}
-                  accessibilityLabel={`${formatDate(day.date, language, { month: 'short', day: 'numeric' })} · ${t.insights.habitCount(day.count)}`}
+                  accessibilityLabel={`${formatDate(day.date, language, { month: 'short', day: 'numeric' })} · ${(describe ?? t.insights.habitCount)(day.count)}`}
                   style={{ width: size, height: size, borderRadius: 4, backgroundColor: levelColor(theme.accent, theme.line, day.count) }}
                 />
               ))}

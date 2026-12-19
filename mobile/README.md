@@ -4,6 +4,12 @@ Android app for AccPal, built with Expo. It talks to the same server and the sam
 
 It reuses the web app's shared code from `../src/shared`, plus `../src/web/i18n.ts` and `../src/web/format.ts`.
 
+## Screens
+
+Today, Journal and Summary (same as the web app). The journal and the plan can only be written
+for today; past days are read only. Deploy the server first: a build that is newer than the server
+cannot save a journal.
+
 ## Before the first build
 
 1. Open `eas.json` and put the real AccPal address in `EXPO_PUBLIC_API_URL`, with no trailing slash.

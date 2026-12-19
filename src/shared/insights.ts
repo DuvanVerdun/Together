@@ -1,5 +1,6 @@
 import { addDays, daysSinceMonday, lastDays, toISODate } from './dates'
 import { doneCount, HABITS, isDone, MEALS, type Day, type Habit, type Meal } from './day'
+import { hasEntries, tallyJournal } from './journal'
 import { dayOn, daysSinceFirst, isPerfect, isTeamDay, TEAM_GOAL, type DaysByDate } from './stats'
 import { averageClock, clockToMinutes, MINUTES_PER_DAY, sleepMinutes } from './time'
 import type { WorkSession } from './work'
@@ -177,7 +178,9 @@ export function topActivities(days: Day[], limit: number): { name: string; times
 /** Every day from the first one with anything on it until today. */
 export function history(all: DaysByDate, today: string): Day[] {
   const first = [...all.values()]
-    .filter((day) => doneCount(day) > 0 || day.plan || MEALS.some((meal) => day.meals[meal]))
+    .filter(
+      (day) => doneCount(day) > 0 || day.plan || hasEntries(day) || MEALS.some((meal) => day.meals[meal]),
+    )
     .reduce((min, day) => (day.date < min ? day.date : min), today)
   const days: Day[] = []
   for (let date = first; date <= today; date = addDays(date, 1)) days.push(dayOn(all, date))
@@ -192,6 +195,8 @@ export interface Totals {
   healthyMeals: number
   plansKept: number
   cheers: number
+  gratitude: number
+  wins: number
 }
 
 export function totals(days: Day[]): Totals {
@@ -203,6 +208,8 @@ export function totals(days: Day[]): Totals {
     healthyMeals: sum(days.map((day) => MEALS.filter((m) => day.meals[m] === 'good').length)),
     plansKept: days.filter((day) => day.plan && day.planDone).length,
     cheers: days.filter((day) => day.cheered).length,
+    gratitude: tallyJournal(days, 'gratitude').entries,
+    wins: tallyJournal(days, 'wins').entries,
   }
 }
 
@@ -234,6 +241,9 @@ export interface Records {
   meditation: Best | null
   goodDays: number
   habits: Record<Habit, number>
+  /** The most entries written in one day. */
+  gratitudeDay: Best | null
+  winsDay: Best | null
 }
 
 function best(entries: Iterable<[string, number]>): Best | null {
@@ -257,6 +267,8 @@ export function records(days: Day[]): Records {
     workWeek: best(weeks),
     meditation: best(days.map((day) => [day.date, day.meditationMin])),
     goodDays: longest(isGoodDay),
+    gratitudeDay: best(days.map((day) => [day.date, day.gratitude.length])),
+    winsDay: best(days.map((day) => [day.date, day.wins.length])),
     habits: Object.fromEntries(
       HABITS.map((habit) => [habit, longest((day) => isDone(day, habit))]),
     ) as Record<Habit, number>,

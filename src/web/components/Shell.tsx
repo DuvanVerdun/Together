@@ -10,6 +10,7 @@ import { Summary } from '../summary/Summary'
 import { useDays } from '../useDays'
 import { useWork } from '../useWork'
 import { DayView } from './DayView'
+import { JournalView } from './JournalView'
 import { Duo } from './Duo'
 import { People } from './People'
 import { Settings, SettingsMenu } from './Settings'
@@ -82,6 +83,17 @@ export function Shell({ session, onSignedOut }: { session: Session; onSignedOut:
         partner={session.partner}
         history={history}
         work={work}
+        readOnly={readOnly}
+        date={date}
+        today={today}
+        onDateChange={(next) => setPicked(next === today ? null : next)}
+      />
+    )
+  } else if (screen === 'journal') {
+    content = (
+      <JournalView
+        owner={owner}
+        history={history}
         readOnly={readOnly}
         date={date}
         today={today}

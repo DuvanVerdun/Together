@@ -11,6 +11,12 @@ export const MEAL_RATINGS = ['good', 'bad', 'skipped'] as const
 export type MealRating = (typeof MEAL_RATINGS)[number]
 export type Meals = Record<Meal, MealRating | null>
 
+/** The two lists you can write each day. */
+export const JOURNALS = ['gratitude', 'wins'] as const
+export type Journal = (typeof JOURNALS)[number]
+export const JOURNAL_ITEM_MAX_LENGTH = 200
+export const JOURNAL_MAX_ITEMS = 30
+
 export const PROOF_KINDS = ['sleep', 'activity'] as const
 export type ProofKind = (typeof PROOF_KINDS)[number]
 
@@ -23,6 +29,7 @@ export const PROOF_TYPES = ['image/webp', 'image/jpeg', 'image/png'] as const
 const minutes = z.number().int().min(0).max(MINUTES_PER_DAY)
 const clock = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/)
 const rating = z.enum(MEAL_RATINGS).nullable()
+const entries = z.array(z.string().max(JOURNAL_ITEM_MAX_LENGTH)).max(JOURNAL_MAX_ITEMS)
 const sleep = z
   .strictObject({ start: clock, end: clock })
   .refine((value) => value.start !== value.end, 'Sleep cannot start and end at the same time')
@@ -38,6 +45,9 @@ export const dayPatchSchema = z
     /** Not one of the habits. */
     plan: z.string().max(PLAN_MAX_LENGTH),
     planDone: z.boolean(),
+    /** Not habits either: lists you write on the day itself. */
+    gratitude: entries,
+    wins: entries,
   })
   .partial()
 
@@ -67,6 +77,8 @@ export function emptyDay(date: string): Day {
     meditationMin: 0,
     plan: '',
     planDone: false,
+    gratitude: [],
+    wins: [],
     proofs: [],
     cheered: false,
   }

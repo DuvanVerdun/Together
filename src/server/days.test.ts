@@ -20,12 +20,16 @@ beforeEach(async () => {
 const save = (cookie: string, date: string, patch: unknown) =>
   server.request(`/api/days/${date}`, server.json('PATCH', patch, cookie))
 
-const list = async (cookie: string, user: string) => {
-  const response = await server.request(`/api/days?user=${user}&from=2026-01-01&to=2026-01-31`, {
+const list = async (cookie: string, user: string, from = '2026-01-01', to = '2026-01-31') => {
+  const response = await server.request(`/api/days?user=${user}&from=${from}&to=${to}`, {
     headers: { Cookie: cookie },
   })
   return ((await response.json()) as { days: Day[] }).days
 }
+
+/** The plan and the journal only take today, so their tests write to it. */
+const today = () => new Date().toISOString().slice(0, 10)
+const listToday = (cookie: string, user: string) => list(cookie, user, today(), today())
 
 const cheer = (cookie: string, date: string, method = 'PUT') =>
   server.request(`/api/days/${date}/cheer`, { method, headers: { Cookie: cookie } })
@@ -73,30 +77,114 @@ describe('daily log', () => {
   })
 
   it('saves a plan and its check, visible to the partner', async () => {
-    await save(duvanos, '2026-01-10', { plan: '  Finish the report ' })
-    expect(await list(rulitos, 'pal1')).toMatchObject([
+    await save(duvanos, today(), { plan: '  Finish the report ' })
+    expect(await listToday(rulitos, 'pal1')).toMatchObject([
       { plan: 'Finish the report', planDone: false },
     ])
 
-    await save(duvanos, '2026-01-10', { planDone: true })
-    expect(await list(rulitos, 'pal1')).toMatchObject([{ planDone: true }])
+    await save(duvanos, today(), { planDone: true })
+    expect(await listToday(rulitos, 'pal1')).toMatchObject([{ planDone: true }])
 
-    await save(duvanos, '2026-01-10', { planDone: false })
-    expect(await list(rulitos, 'pal1')).toMatchObject([{ planDone: false }])
+    await save(duvanos, today(), { planDone: false })
+    expect(await listToday(rulitos, 'pal1')).toMatchObject([{ planDone: false }])
   })
 
   it('forgets the check when the plan is erased', async () => {
-    await save(duvanos, '2026-01-10', { plan: 'Study' })
-    await save(duvanos, '2026-01-10', { planDone: true })
-    await save(duvanos, '2026-01-10', { plan: '   ' })
-    await save(duvanos, '2026-01-10', { plan: 'Cook' })
+    await save(duvanos, today(), { plan: 'Study' })
+    await save(duvanos, today(), { planDone: true })
+    await save(duvanos, today(), { plan: '   ' })
+    await save(duvanos, today(), { plan: 'Cook' })
 
-    expect(await list(duvanos, 'pal1')).toMatchObject([{ plan: 'Cook', planDone: false }])
+    expect(await listToday(duvanos, 'pal1')).toMatchObject([{ plan: 'Cook', planDone: false }])
   })
 
   it('never checks an empty plan', async () => {
-    await save(duvanos, '2026-01-10', { planDone: true })
-    expect(await list(duvanos, 'pal1')).toMatchObject([{ plan: '', planDone: false }])
+    await save(duvanos, today(), { planDone: true })
+    expect(await listToday(duvanos, 'pal1')).toMatchObject([{ plan: '', planDone: false }])
+  })
+
+  it('keeps past plans read only, but still allows the habits', async () => {
+    const old = addDays(today(), -5)
+    expect((await save(duvanos, old, { plan: 'Too late' })).status).toBe(403)
+    expect((await save(duvanos, old, { planDone: true })).status).toBe(403)
+    expect((await save(duvanos, old, { gratitude: ['Too late'] })).status).toBe(403)
+    expect((await save(duvanos, old, { plan: 'x', meditationMin: 5 })).status).toBe(403)
+    expect(await list(duvanos, 'pal1', old, old)).toEqual([])
+
+    expect((await save(duvanos, old, { meditationMin: 5 })).status).toBe(200)
+    expect(await list(duvanos, 'pal1', old, old)).toMatchObject([{ meditationMin: 5, plan: '' }])
+  })
+
+  it('allows every day that could be today in some time zone', async () => {
+    for (const offset of [-1, 0, 1]) {
+      const date = addDays(today(), offset)
+      expect((await save(duvanos, date, { plan: 'Fine' })).status).toBe(200)
+    }
+    expect((await save(duvanos, addDays(today(), -2), { plan: 'Late' })).status).toBe(403)
+  })
+
+  it('does not touch a plan that was written on a day that is now past', async () => {
+    const old = addDays(today(), -9)
+    await server.env.DB.prepare(
+      "INSERT INTO days (user_id, date, plan, plan_done) VALUES ('pal1', ?, 'Written back then', 1)",
+    )
+      .bind(old)
+      .run()
+    await save(duvanos, old, { meditationMin: 3 })
+
+    expect(await list(duvanos, 'pal1', old, old)).toMatchObject([
+      { plan: 'Written back then', planDone: true, meditationMin: 3 },
+    ])
+  })
+
+  it('saves the journal lists cleaned, and keeps them apart from the habits', async () => {
+    const day = today()
+    await save(duvanos, day, { meditationMin: 4 })
+    const response = await save(duvanos, day, {
+      gratitude: ['  Coffee  ', '', 'Sunshine', '   '],
+      wins: ['Shipped it'],
+    })
+    expect(response.status).toBe(200)
+    expect(((await response.json()) as { day: Day }).day).toMatchObject({
+      gratitude: ['Coffee', 'Sunshine'],
+      wins: ['Shipped it'],
+      meditationMin: 4,
+    })
+
+    await save(duvanos, day, { wins: [] })
+    expect(await listToday(rulitos, 'pal1')).toMatchObject([
+      { gratitude: ['Coffee', 'Sunshine'], wins: [], meditationMin: 4 },
+    ])
+  })
+
+  it('starts every day with empty lists, also for days saved before the journal existed', async () => {
+    await server.env.DB.prepare("INSERT INTO days (user_id, date, activity) VALUES ('pal1', '2026-01-04', 1)").run()
+    expect(await list(duvanos, 'pal1')).toMatchObject([{ activity: true, gratitude: [], wins: [] }])
+  })
+
+  it('reads a damaged list as empty instead of failing', async () => {
+    await server.env.DB.prepare(
+      "INSERT INTO days (user_id, date, gratitude, wins) VALUES ('pal1', '2026-01-05', 'not json', '{\"a\":1}')",
+    ).run()
+    expect(await list(duvanos, 'pal1')).toMatchObject([{ gratitude: [], wins: [] }])
+  })
+
+  it('rejects journal lists that are too long, too big or not text', async () => {
+    const day = today()
+    expect((await save(duvanos, day, { gratitude: ['x'.repeat(201)] })).status).toBe(400)
+    expect((await save(duvanos, day, { wins: Array(31).fill('a') })).status).toBe(400)
+    expect((await save(duvanos, day, { wins: [1] })).status).toBe(400)
+    expect((await save(duvanos, day, { gratitude: 'text' })).status).toBe(400)
+    expect(await listToday(duvanos, 'pal1')).toEqual([])
+  })
+
+  it('never writes the journal of another person', async () => {
+    await server.request(
+      `/api/days/${today()}?user=pal1`,
+      server.json('PATCH', { gratitude: ['Not yours'] }, rulitos),
+    )
+    expect(await listToday(duvanos, 'pal1')).toEqual([])
+    expect(await listToday(rulitos, 'pal2')).toMatchObject([{ gratitude: ['Not yours'] }])
   })
 
   it("keeps a cheer on your partner's day until taken back", async () => {

@@ -18,6 +18,7 @@ import { RADIUS } from '../theme'
 import { Rule, Tap, Text } from '../ui'
 import { Badge } from '../cards/Card'
 import { Consistency } from './Consistency'
+import { JournalOverview } from './Journal'
 import { periodOf, type Range } from './period'
 import { PlansCard } from './PlansCard'
 import { Rhythm } from './Rhythm'
@@ -121,6 +122,7 @@ export function Summary({ name, days, partner, sessions, today }: Props) {
         <View style={{ gap: 12 }}>
           <PlansCard days={period.days} tally={period.stats.plans} today={today} byMonth={period.allTime} />
           <HabitList stats={period.stats} days={days} today={today} allTime={period.allTime} />
+          <JournalOverview {...shared} />
         </View>
       )}
       {view === 'consistency' && <Consistency {...shared} />}

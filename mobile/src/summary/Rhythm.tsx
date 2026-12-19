@@ -19,6 +19,7 @@ import { formatClock, formatDate } from '@web/format'
 import { usePrefs } from '../prefs'
 import { Text } from '../ui'
 import { Columns, HourMap, Hero, kindColor, Legend, Panel, Sub, Timeline, type Column } from './charts'
+import { JournalRhythm } from './Journal'
 import type { ViewProps } from './period'
 
 const sum = (values: number[]) => values.reduce((a, b) => a + b, 0)
@@ -198,6 +199,8 @@ export function Rhythm({ days, today, period, sessions }: ViewProps & { sessions
           columns={columns(buckets(period.days, (day) => day.meditationMin, allTime))}
         />
       </Panel>
+
+      <JournalRhythm days={days} today={today} period={period} columns={columns} />
     </View>
   )
 }

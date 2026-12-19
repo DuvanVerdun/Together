@@ -35,16 +35,24 @@ data has no work time: that only comes from ExecutionOS.
 - **Plan**: write what you will get done (up to 120 characters), any time of day, then check it
   off. Unchecked, it shows as "Not checked yet", and "Written, not checked" once the day is over.
   It is not one of the five habits, so it doesn't change progress or streaks.
+- **Journal**: two lists for the day, **I'm grateful for...** and **Daily Wins**. Each starts with
+  one line; press Enter (or **Add another**) for more, up to 30 lines of 200 characters. Empty
+  lines are dropped. Like the plan, it is not a habit: no progress, no streaks.
+- **Past days are read only**: you can write the plan and the journal for today only. Earlier days
+  stay as they were (the habits of a past day can still be fixed). Your partner sees your plan and
+  journal read only.
 - **Summary**: how it went, over 7 days, 30 days or all time, in four tabs:
   - **Overview**: the plans you wrote and how many you did, then one row per habit (key number, a
     dot per day, streak). All time groups plans by month and shows the latest 30 weeks, one column
-    each with Monday on top; each habit counts from the first day you did it.
+    each with Monday on top; each habit counts from the first day you did it. Below, the Journal:
+    for each list, the total, a shaded dot per day and the last thing you wrote.
   - **Consistency**: a habit score against the period before, your run of good days (3 habits or
     more), your strongest weekday (last 12 weeks), each habit's strength and a 26 week calendar.
+    Then how often you wrote (each list, and both) and a calendar of the days you wrote.
   - **Rhythm**: your last 7 days hour by hour (sleep and work), time worked, the hours you work
-    most, sleep, meals, activity and meditation.
-  - **Wins**: everything since the start: totals, the next milestone of each kind and your personal
-    bests.
+    most, sleep, meals, activity and meditation. Then how much you wrote each day, per list.
+  - **Wins**: everything since the start: totals (journal too), the next milestone of each kind
+    (including 10, 50, 100... entries) and your personal bests (most gratitude and wins in a day).
 - **You two**: tap a name to see that person's screens (read only). The ring and numbers show their
   progress without leaving yours.
 - **Settings**: light or dark, blue or pink, English or Spanish. Saved on each device. Rulitos
@@ -136,7 +144,7 @@ It opens full screen like any app and updates itself after each deploy.
 src/shared        The data model and all the math (used by both sides)
 src/server        The API: login, daily logs, screenshots, work time
 src/web           The React app
-  cards/          The plan and the five habits
+  cards/          The plan, the journal lists and the five habits
   summary/        The summary screen
   celebration/    The perfect day animation
   components/     Layout, navigation, login, settings
@@ -146,3 +154,14 @@ migrations        Database tables
 ```
 
 Tests sit next to the code they check (`*.test.ts`).
+
+## Updating an app that is already in use
+
+Migrations only ever add: the Journal adds two columns to `days` with an empty default, so nothing
+that is saved changes. `npm run deploy` applies them before it ships the new code.
+
+- **Order matters**: deploy the web app and server first, then build the Android app. A new Android
+  build talking to an old server would be refused when it saves a journal.
+- **Old Android builds keep working** with the new server for everything they know. The only
+  difference: they still let you edit a past day's plan, but the server now refuses it and the app
+  shows its save error. Update the phone app to get the new screens.

@@ -125,6 +125,67 @@ describe('logging', () => {
     expect(button(/Duvanos/)).toHaveTextContent('0/5')
   })
 
+  it('keeps a past plan read only', async () => {
+    useDesktopScreen()
+    const yesterday = addDays(today, -1)
+    installFakeApi({
+      signedInAs: duvanos,
+      days: { [duvanos.id]: [{ ...emptyDay(yesterday), plan: 'Study React' }] },
+    })
+    const { user } = renderUI(<App />)
+    await workCard()
+
+    await user.click(button('Previous day'))
+    await heading('Yesterday')
+
+    const plan = card('Plan')
+    expect(await plan.findByText('Study React')).toBeInTheDocument()
+    expect(plan.queryByRole('textbox')).not.toBeInTheDocument()
+  })
+
+  it('writes the journal for today and saves each list on its own', async () => {
+    useDesktopScreen()
+    const server = installFakeApi({ signedInAs: duvanos })
+    const { user } = renderUI(<App />)
+    await workCard()
+
+    await user.click(button('Journal'))
+    expect(await heading('Journal')).toBeInTheDocument()
+    expect(window.location.hash).toBe('#journal')
+
+    await user.type(card("I'm grateful for...").getByRole('textbox'), 'My family{Enter}Coffee')
+    await user.type(card('Daily Wins').getByRole('textbox'), 'Shipped it')
+    await user.tab()
+
+    await waitFor(() =>
+      expect(server.saved).toEqual([
+        { date: today, patch: { gratitude: ['My family'] } },
+        { date: today, patch: { gratitude: ['My family', 'Coffee'] } },
+        { date: today, patch: { wins: ['Shipped it'] } },
+      ]),
+    )
+  })
+
+  it('shows past journal days read only', async () => {
+    useDesktopScreen()
+    const yesterday = addDays(today, -1)
+    installFakeApi({
+      signedInAs: duvanos,
+      days: { [duvanos.id]: [{ ...emptyDay(yesterday), gratitude: ['Sunny day'], wins: [] }] },
+    })
+    const { user } = renderUI(<App />)
+    await workCard()
+    await user.click(button('Journal'))
+    await heading('Journal')
+
+    await user.click(button('Previous day'))
+
+    expect(await screen.findByText('Sunny day')).toBeInTheDocument()
+    expect(screen.getByText(/read only/)).toBeInTheDocument()
+    expect(screen.queryByRole('textbox')).not.toBeInTheDocument()
+    expect(card('Daily Wins').getByText('Nothing was written')).toBeInTheDocument()
+  })
+
   it('celebrates a perfect day', async () => {
     useDesktopScreen()
     const perfect = {
@@ -374,6 +435,25 @@ describe('accountability pal', () => {
     await screen.findByRole('region', { name: 'Plans done' })
     expect(screen.getByRole('listitem', { name: 'Work' })).toHaveTextContent('1 of 7 days')
   })
+
+  it("shows the partner's journal without letting you write in it", async () => {
+    useDesktopScreen()
+    installFakeApi({
+      signedInAs: duvanos,
+      days: { [rulitos.id]: [{ ...emptyDay(today), gratitude: ['Her sister'], wins: ['Got promoted'] }] },
+    })
+    const { user } = renderUI(<App />)
+    await workCard()
+    await user.click(button('Journal'))
+    await heading('Journal')
+
+    await user.click(button(/Rulitos/))
+
+    expect(await screen.findByText('Her sister')).toBeInTheDocument()
+    expect(screen.getByText('Got promoted')).toBeInTheDocument()
+    expect(screen.queryByRole('textbox')).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Add another' })).not.toBeInTheDocument()
+  })
 })
 
 describe('preferences', () => {
@@ -416,6 +496,11 @@ describe('navigation', () => {
     await workCard()
 
     const menu = within(screen.getByRole('navigation'))
+    expect(menu.getAllByRole('button').map((item) => item.textContent)).toEqual([
+      'Today',
+      'Journal',
+      'Summary',
+    ])
     expect(menu.getByRole('button', { name: 'Today' })).toHaveAttribute('aria-current', 'page')
     expect(screen.queryByRole('region', { name: 'Plans done' })).not.toBeInTheDocument()
     expect(button(/Mode/)).toBeInTheDocument()

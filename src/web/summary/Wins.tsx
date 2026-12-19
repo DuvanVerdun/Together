@@ -6,6 +6,7 @@ import { formatDate } from '../format'
 import { Icon, type IconName } from '../Icon'
 import { usePrefs } from '../prefs'
 import { Meter, Panel } from './charts'
+import { JournalTiles, journalIcon } from './Journal'
 import type { ViewProps } from './period'
 
 const HOURS = [10, 25, 50, 100, 250, 500, 1000, 2000].map((hours) => hours * 60)
@@ -15,6 +16,7 @@ const MEAL_STEPS = [10, 25, 50, 100, 250, 500]
 const CALM_STEPS = [30, 60, 180, 600, 1500, 3000]
 const PLAN_STEPS = [1, 5, 10, 25, 50, 100]
 const TEAM_STEPS = [1, 7, 30, 100, 365]
+const ENTRY_STEPS = [10, 50, 100, 250, 500, 1000]
 
 interface Props extends ViewProps {
   partner: DaysByDate
@@ -56,6 +58,8 @@ export function Wins({ days, today, period, partner }: Props) {
     { name: t.insights.plansKept, icon: 'plan', value: all.plansKept, steps: PLAN_STEPS },
     { name: t.insights.teamDays, icon: 'flame', value: team.days, steps: TEAM_STEPS },
     { name: t.insights.perfectDays, icon: 'star', value: all.perfectDays, steps: PERFECT_STEPS },
+    { name: t.insights.gratitudeEntries, icon: journalIcon('gratitude'), value: all.gratitude, steps: ENTRY_STEPS },
+    { name: t.insights.winsLogged, icon: journalIcon('wins'), value: all.wins, steps: ENTRY_STEPS },
   ]
   const progress = tracks.map((track) => ({ ...track, ...milestone(track.value, track.steps) }))
   const earned = progress.reduce((total, track) => total + track.earned, 0)
@@ -78,11 +82,18 @@ export function Wins({ days, today, period, partner }: Props) {
     best ? formatDuration(best.value) : '—',
     best && detail(best.date),
   ]
+  const countRecord = (name: string, best: Best | null): Row => [
+    name,
+    best ? String(best.value) : '—',
+    best && date(best.date),
+  ]
   const list: Row[] = [
     record(t.insights.bestDay, bests.workDay),
     record(t.insights.bestWeek, bests.workWeek, (monday) => t.insights.weekOf(date(monday))),
     record(t.insights.bestCalm, bests.meditation),
     [t.insights.bestGood, t.insights.dayCount(bests.goodDays), null],
+    countRecord(t.insights.mostGratitude, bests.gratitudeDay),
+    countRecord(t.insights.mostWins, bests.winsDay),
   ]
 
   return (
@@ -93,6 +104,8 @@ export function Wins({ days, today, period, partner }: Props) {
           <p className="muted small">{detail}</p>
         </Panel>
       ))}
+
+      <JournalTiles period={period} />
 
       <Panel title={t.insights.nextMilestones} className="two-thirds">
         <ul className="milestones">

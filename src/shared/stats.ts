@@ -9,14 +9,18 @@ import {
   type Habit,
   type LoggedDay,
 } from './day'
+import { hasEntries } from './journal'
 import { averageClock, sleepMinutes } from './time'
 
 export type DaysByDate = ReadonlyMap<string, Day>
 
 const sum = (values: number[]) => values.reduce((a, b) => a + b, 0)
 
+/** A server that predates the journal sends days without the two lists. */
 export function indexDays<T extends LoggedDay>(days: T[]): Map<string, T> {
-  return new Map(days.map((day) => [day.date, day]))
+  return new Map(
+    days.map((day) => [day.date, { ...day, gratitude: day.gratitude ?? [], wins: day.wins ?? [] }]),
+  )
 }
 
 export function dayOn(days: DaysByDate, date: string): Day {
@@ -63,7 +67,7 @@ export function teamStreak(mine: DaysByDate, theirs: DaysByDate, today: string):
 /** How many days there are from the first one with something recorded until today. */
 export function daysRecorded(all: DaysByDate, today: string): number {
   const recorded = [...all.values()].filter(
-    (day) => doneCount(day) > 0 || day.plan || MEALS.some((meal) => day.meals[meal]),
+    (day) => doneCount(day) > 0 || day.plan || hasEntries(day) || MEALS.some((meal) => day.meals[meal]),
   )
   const first = recorded.reduce((min, day) => (day.date < min ? day.date : min), today)
   return countDays(first, today)

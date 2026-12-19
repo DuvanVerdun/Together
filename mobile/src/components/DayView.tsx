@@ -107,7 +107,7 @@ export function DayView(props: Props) {
           plan={day.plan}
           done={day.planDone}
           past={date < today}
-          readOnly={readOnly}
+          readOnly={readOnly || date < today}
           onWrite={(plan) => history.save(date, plan ? { plan } : { plan, planDone: false })}
           onToggle={(planDone) => history.save(date, { planDone })}
         />

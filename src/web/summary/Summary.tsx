@@ -14,6 +14,7 @@ import { Icon } from '../Icon'
 import type { Dictionary, Language } from '../i18n'
 import { usePrefs } from '../prefs'
 import { Consistency } from './Consistency'
+import { JournalOverview } from './Journal'
 import { periodOf, type Range } from './period'
 import { PlansCard } from './PlansCard'
 import { Rhythm } from './Rhythm'
@@ -76,15 +77,18 @@ export function Summary({ name, days, partner, sessions, today }: Props) {
         ))}
       </nav>
       {view === 'overview' && (
-        <div className="summary-grid">
-          <PlansCard
-            days={period.days}
-            tally={period.stats.plans}
-            today={today}
-            byMonth={period.allTime}
-          />
-          <HabitList stats={period.stats} days={days} today={today} allTime={period.allTime} />
-        </div>
+        <>
+          <div className="summary-grid">
+            <PlansCard
+              days={period.days}
+              tally={period.stats.plans}
+              today={today}
+              byMonth={period.allTime}
+            />
+            <HabitList stats={period.stats} days={days} today={today} allTime={period.allTime} />
+          </div>
+          <JournalOverview {...shared} />
+        </>
       )}
       {view === 'consistency' && <Consistency {...shared} />}
       {view === 'rhythm' && <Rhythm {...shared} sessions={sessions} />}

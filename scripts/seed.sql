@@ -30,3 +30,22 @@ INSERT INTO days (user_id, date, sleep_start, sleep_end, breakfast, activity,
                   activity_note, meditation_min, plan)
 VALUES ('pal2', '{today}', '23:10', '06:45', 'good', 1, 'Run', 0,
         'Finish the design review and walk for 30 minutes');
+
+-- Journal: a mix of empty, short and long days, so the Summary has something to show.
+UPDATE days SET
+  gratitude = CASE CAST(strftime('%j', date) AS INTEGER) % 6
+    WHEN 0 THEN '[]'
+    WHEN 1 THEN json_array('Morning coffee on the balcony')
+    WHEN 2 THEN json_array('A long call with my sister', 'Sunshine after a week of rain')
+    WHEN 3 THEN json_array('The team stayed late to help me', 'Home-cooked dinner', 'A quiet evening')
+    WHEN 4 THEN json_array('Finishing the book I started in March', 'My body feeling strong')
+    ELSE json_array('Fresh bread from the corner bakery', 'A message from an old friend', 'Clean sheets', 'Good music on the commute')
+  END,
+  wins = CASE (CAST(strftime('%j', date) AS INTEGER) + CASE user_id WHEN 'pal1' THEN 0 ELSE 2 END) % 5
+    WHEN 0 THEN '[]'
+    WHEN 1 THEN json_array('Finished the report before noon')
+    WHEN 2 THEN json_array('Held a boundary in a hard meeting', 'Went for a run in the rain')
+    WHEN 3 THEN json_array('Cleared my inbox', 'Cooked instead of ordering')
+    ELSE json_array('Learned a new React pattern', 'Called mom', 'Slept before midnight')
+  END
+WHERE date < '{today}';

@@ -95,8 +95,17 @@ export function Columns({
   )
 }
 
-/** One square per day in week columns, darker with more habits. */
-export function Calendar({ days, weeks }: { days: { date: string; count: number }[]; weeks: number }) {
+/** One square per day in week columns, darker with more habits (or entries). */
+export function Calendar({
+  days,
+  weeks,
+  describe,
+}: {
+  days: { date: string; count: number }[]
+  weeks: number
+  /** Said on hover, after the date. Habits by default. */
+  describe?: (count: number) => string
+}) {
   const { t, language } = usePrefs()
   const columns = Array.from({ length: weeks }, (_, week) => days.slice(week * 7, week * 7 + 7))
   const month = (date: string) => formatDate(date, language, { month: 'short' })
@@ -125,7 +134,7 @@ export function Calendar({ days, weeks }: { days: { date: string; count: number 
               key={day.date}
               data-level={day.count}
               style={{ gridColumn: week + 2, gridRow: weekday + 2 }}
-              title={`${formatDate(day.date, language, { month: 'short', day: 'numeric' })} · ${t.insights.habitCount(day.count)}`}
+              title={`${formatDate(day.date, language, { month: 'short', day: 'numeric' })} · ${(describe ?? t.insights.habitCount)(day.count)}`}
             />
           )),
         )}

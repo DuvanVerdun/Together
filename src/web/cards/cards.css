@@ -253,3 +253,98 @@ p.plan-text {
   display: flex;
   gap: 8px;
 }
+
+/* Journal: two lists of short entries */
+.journal .tally {
+  display: grid;
+  place-items: center;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: var(--sunken);
+  font-size: 14px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.journal[data-done='true'] .tally {
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  color: var(--accent);
+}
+.entries {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.entries li {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding-left: 18px;
+  border-top: 1px solid var(--line);
+}
+.entries li::before {
+  content: '';
+  position: absolute;
+  left: 2px;
+  top: 19px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.entries li[data-blank='true']::before {
+  background: var(--line);
+}
+.entries textarea {
+  flex: 1;
+  min-width: 0;
+  min-height: 46px;
+  padding: 11px 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  resize: none;
+  field-sizing: content;
+  font-size: 17px;
+  line-height: 24px;
+  overflow-wrap: anywhere;
+}
+.entries textarea::placeholder {
+  color: var(--muted);
+}
+.entries textarea:focus-visible {
+  outline: none;
+}
+.entries li:has(textarea:focus-visible) {
+  box-shadow: inset 0 -2px 0 -1px var(--accent);
+}
+.entries li > p {
+  flex: 1;
+  min-width: 0;
+  padding: 11px 0;
+  font-size: 17px;
+  line-height: 24px;
+  overflow-wrap: anywhere;
+}
+.entries .ghost-icon {
+  margin: 3px -8px 0 0;
+}
+.entries-none {
+  padding: 4px 4px 8px;
+}
+.add-entry {
+  display: flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 8px;
+  margin-top: 4px;
+  padding: 0 12px 0 8px;
+  background: transparent;
+  color: var(--accent);
+  font-weight: 600;
+}
+.add-entry .icon {
+  color: inherit;
+}

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { View } from 'react-native'
-import type { Habit } from '@shared/day'
+import type { Habit, Journal } from '@shared/day'
 import { Icon, type IconName } from '../Icon'
 import { usePrefs } from '../prefs'
 import { RADIUS, tint } from '../theme'
@@ -29,7 +29,7 @@ export function Badge({ icon, done, earned }: { icon: IconName; done: boolean; e
 }
 
 interface Props {
-  habit: Habit | 'plan'
+  habit: Habit | 'plan' | Journal
   done: boolean
   note?: string
   /** Shown at the right of the title. */
@@ -44,7 +44,9 @@ interface Props {
 /** One habit as a card: badge, title and its controls. */
 export function Card({ habit, done, note, value, action, hint, children }: Props) {
   const { t, theme } = usePrefs()
-  const title = habit === 'plan' ? t.plan.title : t.habits[habit]
+  const journal = habit === 'gratitude' || habit === 'wins'
+  const title = habit === 'plan' ? t.plan.title : journal ? t.entries.title[habit] : t.habits[habit]
+  const icon: IconName = habit === 'gratitude' ? 'heart' : habit
   return (
     <View
       accessibilityLabel={title}
@@ -57,7 +59,7 @@ export function Card({ habit, done, note, value, action, hint, children }: Props
       }}
     >
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 40, marginBottom: 10 }}>
-        <Badge icon={habit} done={done} />
+        <Badge icon={icon} done={done} />
         <Text weight={600} style={{ flex: 1 }} numberOfLines={1}>
           {title}
           {note ? (

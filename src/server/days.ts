@@ -1,6 +1,7 @@
 import type { D1Database } from '@cloudflare/workers-types'
 import { Hono } from 'hono'
 import { addDays, isISODate } from '../shared/dates'
+import { cleanEntries, isWritableDate } from '../shared/journal'
 import {
   dayPatchSchema,
   emptyDay,
@@ -26,6 +27,18 @@ interface DayRow {
   plan: string
   plan_done: number
   cheered: number
+  gratitude: string
+  wins: string
+}
+
+/** Never throws: a damaged list reads as empty rather than hiding the whole day. */
+function readEntries(json: string | null | undefined): string[] {
+  try {
+    const list: unknown = JSON.parse(json ?? '[]')
+    return Array.isArray(list) ? list.filter((item): item is string => typeof item === 'string') : []
+  } catch {
+    return []
+  }
 }
 
 function toDay(row: DayRow, proofs: ProofKind[]): LoggedDay {
@@ -38,6 +51,8 @@ function toDay(row: DayRow, proofs: ProofKind[]): LoggedDay {
     meditationMin: row.meditation_min,
     plan: row.plan,
     planDone: row.plan_done === 1 && row.plan !== '',
+    gratitude: readEntries(row.gratitude),
+    wins: readEntries(row.wins),
     proofs,
     cheered: row.cheered === 1,
   }
@@ -62,7 +77,7 @@ async function listDays(db: D1Database, userId: string, from: string, to: string
 
 /**
  * Writes only the columns in the patch, never names taken from user input.
- * Erasing the plan also erases its check.
+ * Erasing the plan also erases its check. The journal lists are saved cleaned.
  */
 async function saveDay(db: D1Database, userId: string, date: string, patch: DayPatch) {
   const columns: Record<string, string | number | null> = {}
@@ -79,6 +94,8 @@ async function saveDay(db: D1Database, userId: string, date: string, patch: DayP
     columns.plan = patch.plan.trim()
     if (!columns.plan) columns.plan_done = 0
   }
+  if (patch.gratitude !== undefined) columns.gratitude = JSON.stringify(cleanEntries(patch.gratitude))
+  if (patch.wins !== undefined) columns.wins = JSON.stringify(cleanEntries(patch.wins))
 
   const names = Object.keys(columns)
   if (names.length === 0) return
@@ -109,6 +126,18 @@ export function isLoggableDate(date: string): boolean {
   return isISODate(date) && date <= addDays(new Date().toISOString().slice(0, 10), 1)
 }
 
+/** The plan and the journal can only be written on the day itself. */
+const DAY_ONLY_FIELDS = ['plan', 'planDone', 'gratitude', 'wins'] as const
+
+/**
+ * The server has no time zone for you, so it allows the days that could be today somewhere:
+ * yesterday to tomorrow in UTC. The app itself is stricter and only offers today.
+ */
+function touchesPastDay(date: string, patch: DayPatch): boolean {
+  const utcToday = new Date().toISOString().slice(0, 10)
+  return DAY_ONLY_FIELDS.some((field) => patch[field] !== undefined) && !isWritableDate(date, utcToday)
+}
+
 export const days = new Hono<AppContext>()
   .use(requireUser)
   .get('/', async (c) => {
@@ -129,6 +158,7 @@ export const days = new Hono<AppContext>()
     const date = c.req.param('date')
     const patch = dayPatchSchema.safeParse(await c.req.json().catch(() => null))
     if (!isLoggableDate(date) || !patch.success) return c.json({ error: 'Invalid request' }, 400)
+    if (touchesPastDay(date, patch.data)) return c.json({ error: 'Past days are read only' }, 403)
 
     await saveDay(c.env.DB, c.var.userId, date, patch.data)
     const [day] = await listDays(c.env.DB, c.var.userId, date, date)

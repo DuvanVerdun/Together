@@ -1,4 +1,4 @@
-import type { Habit, Meal, MealRating } from '../shared/day'
+import type { Habit, Journal, Meal, MealRating } from '../shared/day'
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
 
@@ -29,6 +29,7 @@ const en = {
   teamRule: (goal: number) => `Days in a row you both did at least ${goal} habits`,
   today: 'Today',
   yesterday: 'Yesterday',
+  journal: 'Journal',
   summary: 'Summary',
   previousDay: 'Previous day',
   nextDay: 'Next day',
@@ -54,6 +55,26 @@ const en = {
     none: 'No plan yet',
     nonePast: 'No plan written',
     left: (n: number) => plural(n, 'character left', 'characters left'),
+  },
+  entries: {
+    title: {
+      gratitude: "I'm grateful for...",
+      wins: 'Daily Wins',
+    } as Record<Journal, string>,
+    names: { gratitude: 'Gratitude', wins: 'Daily Wins' } as Record<Journal, string>,
+    hints: {
+      gratitude: 'Something that made you smile...',
+      wins: 'Something you did well...',
+    } as Record<Journal, string>,
+    count: {
+      gratitude: (n: number) => plural(n, 'thing', 'things'),
+      wins: (n: number) => plural(n, 'win', 'wins'),
+    } as Record<Journal, (n: number) => string>,
+    add: 'Add another',
+    remove: (text: string) => `Remove: ${text}`,
+    none: 'Nothing written yet',
+    nonePast: 'Nothing was written',
+    wrote: (n: number) => plural(n, 'entry', 'entries'),
   },
   work: {
     invite: 'Link ExecutionOS to fill in your work time automatically.',
@@ -127,6 +148,20 @@ const en = {
     habitCount: (n: number) => plural(n, 'habit', 'habits'),
     dayCount: (n: number) => plural(n, 'day', 'days'),
 
+    journal: 'Journal',
+    writtenDays: (done: number, total: number) => `${done} of ${total} days written`,
+    latest: 'Latest',
+    daysYouWrote: 'Days you wrote',
+    bothLists: 'Both lists',
+    everyDayWrote: 'Every day you wrote',
+    entriesMore: (n: number) => `↑ ${n} more than the period before`,
+    entriesFewer: (n: number) => `↓ ${n} fewer than the period before`,
+    bestDayCount: (n: number) => `Best day: ${n}`,
+    gratitudeEntries: 'Gratitude entries',
+    winsLogged: 'Wins logged',
+    mostGratitude: 'Most gratitude in a day',
+    mostWins: 'Most wins in a day',
+
     week: 'Your week, hour by hour',
     worked: 'Time worked',
     perDay: (time: string) => `${time} a day on average`,
@@ -199,6 +234,7 @@ const es: Dictionary = {
   teamRule: (goal) => `Días seguidos en que ambos hicieron al menos ${goal} hábitos`,
   today: 'Hoy',
   yesterday: 'Ayer',
+  journal: 'Diario',
   summary: 'Resumen',
   previousDay: 'Día anterior',
   nextDay: 'Día siguiente',
@@ -224,6 +260,26 @@ const es: Dictionary = {
     none: 'Aún no hay plan',
     nonePast: 'No se escribió un plan',
     left: (n) => plural(n, 'carácter disponible', 'caracteres disponibles'),
+  },
+  entries: {
+    title: {
+      gratitude: 'Agradezco...',
+      wins: 'Victorias del día',
+    },
+    names: { gratitude: 'Gratitud', wins: 'Victorias del día' },
+    hints: {
+      gratitude: 'Algo que te hizo sonreír...',
+      wins: 'Algo que hiciste bien...',
+    },
+    count: {
+      gratitude: (n) => plural(n, 'cosa', 'cosas'),
+      wins: (n) => plural(n, 'victoria', 'victorias'),
+    },
+    add: 'Agregar otro',
+    remove: (text) => `Quitar: ${text}`,
+    none: 'Aún no hay nada escrito',
+    nonePast: 'No se escribió nada',
+    wrote: (n) => plural(n, 'entrada', 'entradas'),
   },
   work: {
     invite: 'Vincula ExecutionOS para llenar tu tiempo de trabajo automáticamente.',
@@ -296,6 +352,20 @@ const es: Dictionary = {
     more: 'Más',
     habitCount: (n) => plural(n, 'hábito', 'hábitos'),
     dayCount: (n) => plural(n, 'día', 'días'),
+
+    journal: 'Diario',
+    writtenDays: (done, total) => `${done} de ${total} días escritos`,
+    latest: 'Lo último',
+    daysYouWrote: 'Días que escribiste',
+    bothLists: 'Ambas listas',
+    everyDayWrote: 'Cada día que escribiste',
+    entriesMore: (n) => `↑ ${n} más que el periodo anterior`,
+    entriesFewer: (n) => `↓ ${n} menos que el periodo anterior`,
+    bestDayCount: (n) => `Mejor día: ${n}`,
+    gratitudeEntries: 'Entradas de gratitud',
+    winsLogged: 'Victorias anotadas',
+    mostGratitude: 'Más gratitud en un día',
+    mostWins: 'Más victorias en un día',
 
     week: 'Tu semana, hora por hora',
     worked: 'Tiempo trabajado',

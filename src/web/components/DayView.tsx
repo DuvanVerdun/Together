@@ -27,7 +27,7 @@ interface Props {
   onDateChange: (date: string) => void
 }
 
-/** One day: the plan and the five habits. */
+/** One day: the plan and the five habits. Only today's plan can be written. */
 export function DayView(props: Props) {
   const { owner, partner, history, work, readOnly, date, today, onDateChange } = props
   const { t, language } = usePrefs()
@@ -105,7 +105,7 @@ export function DayView(props: Props) {
           plan={day.plan}
           done={day.planDone}
           past={date < today}
-          readOnly={readOnly}
+          readOnly={readOnly || date < today}
           onWrite={(plan) => history.save(date, plan ? { plan } : { plan, planDone: false })}
           onToggle={(planDone) => history.save(date, { planDone })}
         />

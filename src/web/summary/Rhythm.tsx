@@ -17,6 +17,7 @@ import type { WorkSession } from '../../shared/work'
 import { formatClock, formatDate } from '../format'
 import { usePrefs } from '../prefs'
 import { Columns, HourMap, Legend, Panel, Timeline, type Column } from './charts'
+import { JournalRhythm } from './Journal'
 import type { ViewProps } from './period'
 
 const sum = (values: number[]) => values.reduce((a, b) => a + b, 0)
@@ -178,6 +179,8 @@ export function Rhythm({ days, today, period, sessions }: ViewProps & { sessions
           )}
         />
       </Panel>
+
+      <JournalRhythm days={days} today={today} period={period} columns={columns} />
     </div>
   )
 }

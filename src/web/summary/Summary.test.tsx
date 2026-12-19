@@ -1,11 +1,11 @@
 import { screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
-import { emptyDay } from '../../shared/day'
+import { emptyDay, type Day } from '../../shared/day'
 import { indexDays } from '../../shared/stats'
 import { renderUI } from '../test/render'
 import { Summary } from './Summary'
 
-const days = indexDays([
+const days = indexDays<Day>([
   { ...emptyDay('2026-03-01'), workMin: 300, plan: 'Clean the desk', planDone: true },
   {
     ...emptyDay('2026-03-09'),
@@ -42,6 +42,7 @@ async function open(view: string, history = days, partner: typeof days = new Map
 const panel = (name: string) => within(screen.getByRole('region', { name }))
 
 const plans = () => within(screen.getByRole('region', { name: 'Plans done' }))
+const journal = () => within(screen.getByRole('region', { name: 'Journal' }))
 const planRows = () => plans().getAllByRole('listitem')
 const habit = (name: string) => within(screen.getByRole('listitem', { name }))
 
@@ -120,7 +121,8 @@ describe('Summary', () => {
 
   it('works with no data', () => {
     render(new Map())
-    expect(screen.getAllByText('No data yet')).toHaveLength(2)
+    expect(screen.getAllByText('No data yet')).toHaveLength(4)
+    expect(journal().getAllByText('No data yet')).toHaveLength(2)
     expect(plans().getByText('No plan written')).toBeInTheDocument()
     expect(plans().getByText('—')).toBeInTheDocument()
   })
@@ -129,7 +131,7 @@ describe('Summary', () => {
     const { user } = render(new Map())
     await user.click(screen.getByRole('button', { name: 'All time' }))
 
-    expect(screen.getAllByText('No data yet')).toHaveLength(5)
+    expect(screen.getAllByText('No data yet')).toHaveLength(7)
     expect(plans().getByText('No plan written')).toBeInTheDocument()
   })
 })
@@ -219,5 +221,66 @@ describe('Wins', () => {
     await open('Wins', days, days)
 
     expect(panel('Days together').getByText('1', { selector: '.hero-number' })).toBeInTheDocument()
+  })
+})
+
+describe('Journal in the summary', () => {
+  const written = indexDays<Day>([
+    ...[...days.values()].map((day) =>
+      day.date === '2026-03-10'
+        ? { ...day, gratitude: ['Coffee', 'Sunshine', 'My family'], wins: ['Shipped the fix'] }
+        : day.date === '2026-03-08'
+          ? { ...day, gratitude: ['A long walk'] }
+          : day,
+    ),
+    { ...emptyDay('2026-03-05'), wins: ['Ran 5k', 'Called the bank'] },
+  ])
+
+  it('shows each list on the overview, with the last thing written', () => {
+    render(written)
+
+    const gratitude = within(journal().getByRole('listitem', { name: 'Gratitude' }))
+    expect(gratitude.getByText('4 things')).toBeInTheDocument()
+    expect(gratitude.getByText('2 of 7 days')).toBeInTheDocument()
+    expect(gratitude.getByText('My family')).toBeInTheDocument()
+
+    const wins = within(journal().getByRole('listitem', { name: 'Daily Wins' }))
+    expect(wins.getByText('3 wins')).toBeInTheDocument()
+    expect(wins.getByRole('img', { name: '2 of 7 days written' })).toBeInTheDocument()
+    expect(wins.getByText('Shipped the fix')).toBeInTheDocument()
+  })
+
+  it('does not count writing as a habit or a perfect day', () => {
+    render(written)
+    expect(habit('Work').getByText('2 of 7 days')).toBeInTheDocument()
+    expect(screen.getByText('0 perfect days')).toBeInTheDocument()
+  })
+
+  it('counts the days written in each list on the consistency tab', async () => {
+    await open('Consistency', written)
+
+    const ranked = panel('Days you wrote').getAllByRole('listitem')
+    expect(ranked.map((row) => row.getAttribute('aria-label'))).toEqual(
+      expect.arrayContaining(['Gratitude', 'Daily Wins']),
+    )
+    expect(panel('Days you wrote').getAllByText('2 of 7 days')).toHaveLength(2)
+  })
+
+  it('shows how much was written on the rhythm tab', async () => {
+    await open('Rhythm', written)
+    expect(panel('Gratitude').getByText('4')).toBeInTheDocument()
+    expect(panel('Daily Wins').getByText('3')).toBeInTheDocument()
+  })
+
+  it('totals everything since the start on the wins tab', async () => {
+    await open('Wins', written)
+    expect(panel('Gratitude').getByText('4')).toBeInTheDocument()
+    expect(panel('Daily Wins').getByText(/Best day: 2/)).toBeInTheDocument()
+  })
+
+  it('works with nothing written', async () => {
+    render(days)
+    expect(journal().getAllByText('No data yet')).toHaveLength(2)
+    expect(journal().queryByRole('blockquote')).not.toBeInTheDocument()
   })
 })

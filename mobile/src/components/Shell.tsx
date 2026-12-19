@@ -14,11 +14,12 @@ import { Wash } from '../Wash'
 import { useDays } from '../useDays'
 import { useWork } from '../useWork'
 import { DayView } from './DayView'
+import { JournalView } from './JournalView'
 import { Header, HEADER_HEIGHT } from './Header'
 
 const BAR_HEIGHT = 60
 
-/** The signed-in app: two screens, the two of you on top and the tabs below. */
+/** The signed-in app: three screens, the two of you on top and the tabs below. */
 export function Shell({ session, onSignedOut }: { session: Session; onSignedOut: () => void }) {
   const { t, theme } = usePrefs()
   const insets = useSafeAreaInsets()
@@ -62,6 +63,17 @@ export function Shell({ session, onSignedOut }: { session: Session; onSignedOut:
         partner={session.partner}
         history={history}
         work={work}
+        readOnly={readOnly}
+        date={date}
+        today={today}
+        onDateChange={(next) => setPicked(next === today ? null : next)}
+      />
+    )
+  } else if (screen === 'journal') {
+    content = (
+      <JournalView
+        owner={owner}
+        history={history}
         readOnly={readOnly}
         date={date}
         today={today}

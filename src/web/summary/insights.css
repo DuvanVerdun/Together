@@ -612,7 +612,7 @@
   .bento {
     --span-third: 6;
   }
-  .desktop .screen[data-screen='summary']:not(:has([data-view='overview'])) {
+  .desktop .screen[data-screen='summary'] {
     scrollbar-width: thin;
     scrollbar-color: var(--line) transparent;
   }

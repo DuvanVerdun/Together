@@ -15,6 +15,7 @@ import { Icon } from '../Icon'
 import { usePrefs } from '../prefs'
 import { Meter, Text } from '../ui'
 import { Calendar, Columns, Gauge, Hero, Panel, Sub } from './charts'
+import { JournalConsistency } from './Journal'
 import type { ViewProps } from './period'
 
 const WEEKS = 26
@@ -151,6 +152,8 @@ export function Consistency({ days, today, period }: ViewProps) {
       <Panel title={t.insights.everyDay} note={<Text size={12} tone="muted">{t.insights.lastWeeks(WEEKS)}</Text>}>
         <Calendar days={calendar} weeks={Math.ceil(calendar.length / 7)} />
       </Panel>
+
+      <JournalConsistency days={days} today={today} period={period} />
     </View>
   )
 }
