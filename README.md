@@ -165,3 +165,8 @@ that is saved changes. `npm run deploy` applies them before it ships the new cod
 - **Old Android builds keep working** with the new server for everything they know. The only
   difference: they still let you edit a past day's plan, but the server now refuses it and the app
   shows its save error. Update the phone app to get the new screens.
+
+## Branches
+
+Give branches a short, descriptive name of the work or its purpose, for example `journal` or
+`fix-sleep-times`. Never use a `claude/` prefix or any similar tool or author prefix.
