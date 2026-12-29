@@ -3,15 +3,12 @@ import { act, fireEvent, screen } from '@testing-library/react-native'
 import { DateTimePickerAndroid } from '@react-native-community/datetimepicker'
 import type { Day, Meals } from '@shared/day'
 import { renderUI } from '../../test/render'
-import { pickImage } from '../image'
 import { ActivityCard } from './ActivityCard'
 import { EatCard } from './EatCard'
 import { MeditationCard } from './MeditationCard'
-import { ProofButton } from './ProofButton'
 import { SleepCard } from './SleepCard'
 
 jest.mock('@react-native-community/datetimepicker', () => ({ DateTimePickerAndroid: { open: jest.fn() } }))
-jest.mock('../image', () => ({ pickImage: jest.fn() }))
 
 function Stateful<T>(props: {
   initial: T
@@ -192,47 +189,5 @@ describe('ActivityCard', () => {
     await renderUI(<ActivityCard done readOnly note="Run" onToggle={jest.fn()} onNote={jest.fn()} />)
     expect(screen.getByRole('button', { name: 'Done' }).props.accessibilityState.disabled).toBe(true)
     expect(screen.getByLabelText('What? (Gym, Run…)').props.editable).toBe(false)
-  })
-})
-
-describe('ProofButton', () => {
-  it('picks a screenshot', async () => {
-    const onAdd = jest.fn()
-    const picked = { uri: 'file:///sleep.png', width: 100, height: 200 }
-    jest.mocked(pickImage).mockResolvedValue(picked)
-    const { user } = await renderUI(<ProofButton src={null} readOnly={false} onAdd={onAdd} onRemove={jest.fn()} />)
-
-    await user.press(screen.getByRole('button', { name: 'Add screenshot' }))
-
-    expect(onAdd).toHaveBeenCalledWith(picked)
-  })
-
-  it('does nothing when the gallery is closed without a choice', async () => {
-    const onAdd = jest.fn()
-    jest.mocked(pickImage).mockResolvedValue(null)
-    const { user } = await renderUI(<ProofButton src={null} readOnly={false} onAdd={onAdd} onRemove={jest.fn()} />)
-
-    await user.press(screen.getByRole('button', { name: 'Add screenshot' }))
-
-    expect(onAdd).not.toHaveBeenCalled()
-  })
-
-  it('lets the partner view but not remove', async () => {
-    const { user } = await renderUI(
-      <ProofButton src="https://x.test/proof.webp" readOnly onAdd={jest.fn()} onRemove={jest.fn()} />,
-    )
-    await user.press(screen.getByRole('button', { name: 'View screenshot' }))
-    expect(screen.getAllByLabelText('View screenshot').find((node) => node.type === 'Image')!.props.source).toEqual({ uri: 'https://x.test/proof.webp' })
-    expect(screen.queryByRole('button', { name: 'Remove' })).toBeNull()
-  })
-
-  it('lets you remove your own', async () => {
-    const onRemove = jest.fn()
-    const { user } = await renderUI(
-      <ProofButton src="https://x.test/proof.webp" readOnly={false} onAdd={jest.fn()} onRemove={onRemove} />,
-    )
-    await user.press(screen.getByRole('button', { name: 'View screenshot' }))
-    await user.press(screen.getByRole('button', { name: 'Remove' }))
-    expect(onRemove).toHaveBeenCalledTimes(1)
   })
 })

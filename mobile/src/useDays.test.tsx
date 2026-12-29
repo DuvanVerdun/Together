@@ -3,10 +3,9 @@ import { api } from './api'
 import { useDays } from './useDays'
 
 jest.mock('./api', () => ({
-  api: { days: jest.fn(), saveDay: jest.fn(), uploadProof: jest.fn(), removeProof: jest.fn(), cheer: jest.fn() },
+  api: { days: jest.fn(), saveDay: jest.fn(), cheer: jest.fn() },
 }))
 jest.mock('./hooks', () => ({ useRefresh: jest.fn() }))
-jest.mock('./image', () => ({ compressImage: jest.fn(), PROOF_MIME: 'image/webp' }))
 
 const server = jest.mocked(api)
 const TODAY = '2026-12-15'

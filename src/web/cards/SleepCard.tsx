@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react'
+import { useState } from 'react'
 import type { Day } from '../../shared/day'
 import { formatDuration, sleepMinutes } from '../../shared/time'
 import { Icon } from '../Icon'
@@ -10,12 +10,11 @@ type Sleep = NonNullable<Day['sleep']>
 interface Props {
   sleep: Day['sleep']
   readOnly: boolean
-  action?: ReactNode
   onChange: (sleep: Day['sleep']) => void
 }
 
 /** Saves once both bedtime and wake-up are filled. */
-export function SleepCard({ sleep, readOnly, action, onChange }: Props) {
+export function SleepCard({ sleep, readOnly, onChange }: Props) {
   const { t } = usePrefs()
   const [draft, setDraft] = useState<Sleep | null>(null)
   const { start, end } = draft ?? sleep ?? { start: '', end: '' }
@@ -54,7 +53,6 @@ export function SleepCard({ sleep, readOnly, action, onChange }: Props) {
       done={sleep !== null}
       readOnly={readOnly}
       note={t.lastNight}
-      action={action}
     >
       <div className="sleep-row">
         <label>

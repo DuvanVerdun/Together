@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react'
+import { useState } from 'react'
 import { NOTE_MAX_LENGTH } from '../../shared/day'
 import { usePrefs } from '../prefs'
 import { Card } from './Card'
@@ -8,13 +8,12 @@ interface Props {
   done: boolean
   note: string
   readOnly: boolean
-  action?: ReactNode
   onToggle: (done: boolean) => void
   onNote: (note: string) => void
 }
 
 /** A check, with an optional note. */
-export function ActivityCard({ done, note, readOnly, action, onToggle, onNote }: Props) {
+export function ActivityCard({ done, note, readOnly, onToggle, onNote }: Props) {
   const { t } = usePrefs()
   const [draft, setDraft] = useState<string | null>(null)
 
@@ -24,7 +23,7 @@ export function ActivityCard({ done, note, readOnly, action, onToggle, onNote }:
   }
 
   return (
-    <Card habit="activity" done={done} readOnly={readOnly} action={action}>
+    <Card habit="activity" done={done} readOnly={readOnly}>
       <div className="activity">
         <CheckButton checked={done} question={t.markDone} onChange={onToggle} />
         {done && (!readOnly || note) && (

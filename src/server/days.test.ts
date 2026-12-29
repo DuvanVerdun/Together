@@ -46,7 +46,7 @@ describe('daily log', () => {
     const response = await save(duvanos, '2026-01-10', changes)
     expect(response.status).toBe(200)
     const { workMin, ...logged } = emptyDay('2026-01-10')
-    expect(await list(duvanos, 'pal1')).toEqual([{ ...logged, ...changes }])
+    expect(await list(duvanos, 'pal1')).toEqual([{ ...logged, ...changes, proofs: [] }])
   })
 
   it('only changes what was sent', async () => {

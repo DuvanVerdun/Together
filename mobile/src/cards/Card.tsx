@@ -34,15 +34,13 @@ interface Props {
   note?: string
   /** Shown at the right of the title. */
   value?: ReactNode
-  /** Extra button in the header. */
-  action?: ReactNode
   /** Quiet line at the very bottom edge. */
   hint?: string
   children: ReactNode
 }
 
 /** One habit as a card: badge, title and its controls. */
-export function Card({ habit, done, note, value, action, hint, children }: Props) {
+export function Card({ habit, done, note, value, hint, children }: Props) {
   const { t, theme } = usePrefs()
   const journal = habit === 'gratitude' || habit === 'wins'
   const title = habit === 'plan' ? t.plan.title : journal ? t.entries.title[habit] : t.habits[habit]
@@ -70,7 +68,6 @@ export function Card({ habit, done, note, value, action, hint, children }: Props
           ) : null}
         </Text>
         {value}
-        {action}
       </View>
       <View style={{ gap: 8 }}>{children}</View>
       {hint ? (

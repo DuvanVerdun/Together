@@ -1,14 +1,12 @@
 import { View } from 'react-native'
 import { addDays } from '@shared/dates'
-import type { ProofKind, PublicUser } from '@shared/day'
+import type { PublicUser } from '@shared/day'
 import { dayOn, isPerfect } from '@shared/stats'
 import { formatDate } from '@web/format'
-import { api } from '../api'
 import { ActivityCard } from '../cards/ActivityCard'
 import { EatCard } from '../cards/EatCard'
 import { MeditationCard } from '../cards/MeditationCard'
 import { PlanCard } from '../cards/PlanCard'
-import { ProofButton } from '../cards/ProofButton'
 import { SleepCard } from '../cards/SleepCard'
 import { WorkCard } from '../cards/WorkCard'
 import { Icon } from '../Icon'
@@ -42,17 +40,6 @@ export function DayView(props: Props) {
   const title = relative ?? upper(formatDate(date, language, { weekday: 'long' }))
   const subtitle = upper(
     formatDate(date, language, { weekday: relative ? 'long' : undefined, month: 'long', day: 'numeric' }),
-  )
-
-  const proof = (kind: ProofKind) => (
-    <ProofButton
-      src={
-        day.proofs.includes(kind) ? api.proofUrl(owner.id, date, kind, history.proofVersion) : null
-      }
-      readOnly={readOnly}
-      onAdd={(image) => history.addProof(date, kind, image)}
-      onRemove={() => history.removeProof(date, kind)}
-    />
   )
 
   return (
@@ -123,7 +110,6 @@ export function DayView(props: Props) {
         <SleepCard
           sleep={day.sleep}
           readOnly={readOnly}
-          proof={proof('sleep')}
           onChange={(sleep) => history.save(date, { sleep })}
         />
         <EatCard
@@ -137,7 +123,6 @@ export function DayView(props: Props) {
           done={day.activity}
           note={day.activityNote}
           readOnly={readOnly}
-          proof={proof('activity')}
           onToggle={(activity) => history.save(date, { activity })}
           onNote={(activityNote) => history.save(date, { activityNote })}
         />

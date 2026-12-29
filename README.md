@@ -77,8 +77,6 @@ data has no work time: that only comes from ExecutionOS.
 | Activity   | One check, optional note                    | Checked                        |
 | Meditation | Tap `+1m` `+5m` `+10m`, or type `8`         | Any time logged                |
 
-Sleep and activity accept an optional screenshot (paperclip) as proof.
-
 ## Work time (ExecutionOS)
 
 Each person pastes their key in the Work card and taps **Link**. From then on:
@@ -142,7 +140,7 @@ It opens full screen like any app and updates itself after each deploy.
 
 ```
 src/shared        The data model and all the math (used by both sides)
-src/server        The API: login, daily logs, screenshots, work time
+src/server        The API: login, daily logs, work time
 src/web           The React app
   cards/          The plan, the journal lists and the five habits
   summary/        The summary screen

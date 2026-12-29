@@ -113,9 +113,6 @@ const en = {
   done: 'Done',
   activityPlaceholder: 'What? (Gym, Run…)',
 
-  addProof: 'Add screenshot',
-  viewProof: 'View screenshot',
-  removeProof: 'Remove',
   close: 'Close',
   saveError: "Couldn't save. Try again.",
 
@@ -329,9 +326,6 @@ const es: Dictionary = {
   done: 'Hecho',
   activityPlaceholder: '¿Qué? (Gym, Correr…)',
 
-  addProof: 'Adjuntar captura',
-  viewProof: 'Ver captura',
-  removeProof: 'Quitar',
   close: 'Cerrar',
   saveError: 'No se pudo guardar. Inténtalo otra vez.',
 

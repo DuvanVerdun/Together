@@ -1,5 +1,5 @@
 import type { D1Database } from '@cloudflare/workers-types'
-import type { LoggedDay, MealRating, ProofKind } from '../shared/day'
+import type { LoggedDay, MealRating } from '../shared/day'
 
 interface DayRow {
   date: string
@@ -30,7 +30,8 @@ function readEntries(json: string | null | undefined): string[] {
   }
 }
 
-function toDay(row: DayRow, proofs: ProofKind[]): LoggedDay {
+/** Installed apps from before pictures were removed still expect an empty `proofs`. */
+function toDay(row: DayRow): LoggedDay & { proofs: [] } {
   return {
     date: row.date,
     sleep: row.sleep_start && row.sleep_end ? { start: row.sleep_start, end: row.sleep_end } : null,
@@ -43,24 +44,15 @@ function toDay(row: DayRow, proofs: ProofKind[]): LoggedDay {
     planDone: row.plan_done === 1 && row.plan !== '',
     gratitude: readEntries(row.gratitude),
     wins: readEntries(row.wins),
-    proofs,
+    proofs: [],
     cheered: row.cheered === 1,
   }
 }
 
 export async function listDays(db: D1Database, userId: string, from: string, to: string) {
-  const range = 'user_id = ? AND date BETWEEN ? AND ?'
-  const [days, proofs] = await Promise.all([
-    db.prepare(`SELECT * FROM days WHERE ${range} ORDER BY date`).bind(userId, from, to).all<DayRow>(),
-    db
-      .prepare(`SELECT date, kind FROM proofs WHERE ${range}`)
-      .bind(userId, from, to)
-      .all<{ date: string; kind: ProofKind }>(),
-  ])
-  return days.results.map((row) =>
-    toDay(
-      row,
-      proofs.results.filter((p) => p.date === row.date).map((p) => p.kind),
-    ),
-  )
+  const { results } = await db
+    .prepare('SELECT * FROM days WHERE user_id = ? AND date BETWEEN ? AND ? ORDER BY date')
+    .bind(userId, from, to)
+    .all<DayRow>()
+  return results.map(toDay)
 }

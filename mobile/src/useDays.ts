@@ -1,10 +1,9 @@
 import { useCallback, useMemo, useRef, useState } from 'react'
-import { emptyDay, type DayPatch, type LoggedDay, type ProofKind } from '@shared/day'
+import { emptyDay, type DayPatch, type LoggedDay } from '@shared/day'
 import { indexDays, type DaysByDate } from '@shared/stats'
 import { addWork, type WorkSession } from '@shared/work'
 import { api } from './api'
 import { useRefresh } from './hooks'
-import { compressImage, PROOF_MIME, type Picked } from './image'
 
 /** Predates AccPal, so everything loads and Summary can show all time. */
 const FIRST_DAY = '2000-01-01'
@@ -15,12 +14,8 @@ export interface DaysApi {
   state: 'loading' | 'ready' | 'error'
   /** The last change could not be saved. */
   failed: boolean
-  /** Grows whenever a screenshot is added or removed. */
-  proofVersion: number
   reload: () => void
   save: (date: string, patch: DayPatch) => void
-  addProof: (date: string, kind: ProofKind, image: Picked) => void
-  removeProof: (date: string, kind: ProofKind) => void
   /** Only for your partner's history: your cheer on one of their days. */
   cheer: (date: string, cheered: boolean) => void
 }
@@ -34,7 +29,6 @@ export function useDays(userId: string, today: string, sessions = NO_SESSIONS): 
   const days = useMemo(() => addWork(logged, sessions), [logged, sessions])
   const [state, setState] = useState<DaysApi['state']>('loading')
   const [failed, setFailed] = useState(false)
-  const [proofVersion, setProofVersion] = useState(0)
   const queue = useRef(Promise.resolve())
   const edits = useRef(0)
 
@@ -75,32 +69,12 @@ export function useDays(userId: string, today: string, sessions = NO_SESSIONS): 
     days,
     state,
     failed,
-    proofVersion,
     reload,
     save: (date, patch) =>
       change(
         date,
         (day) => ({ ...day, ...patch }),
         () => api.saveDay(date, patch),
-      ),
-    addProof: (date, kind, image) =>
-      change(
-        date,
-        (day) => day,
-        async () => {
-          await api.uploadProof(date, kind, await compressImage(image), PROOF_MIME)
-          update(date, (day) => ({ ...day, proofs: [...new Set([...day.proofs, kind])] }))
-          setProofVersion((version) => version + 1)
-        },
-      ),
-    removeProof: (date, kind) =>
-      change(
-        date,
-        (day) => ({ ...day, proofs: day.proofs.filter((p) => p !== kind) }),
-        async () => {
-          await api.removeProof(date, kind)
-          setProofVersion((version) => version + 1)
-        },
       ),
     cheer: (date, cheered) =>
       change(

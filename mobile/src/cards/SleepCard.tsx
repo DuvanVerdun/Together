@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react'
+import { useState } from 'react'
 import { View } from 'react-native'
 import { DateTimePickerAndroid } from '@react-native-community/datetimepicker'
 import type { Day } from '@shared/day'
@@ -13,7 +13,6 @@ type Sleep = NonNullable<Day['sleep']>
 interface Props {
   sleep: Day['sleep']
   readOnly: boolean
-  proof?: ReactNode
   onChange: (sleep: Day['sleep']) => void
 }
 
@@ -35,7 +34,7 @@ function pickTime(current: string, onPick: (clock: string) => void) {
 }
 
 /** Saves once both bedtime and wake-up are filled. */
-export function SleepCard({ sleep, readOnly, proof, onChange }: Props) {
+export function SleepCard({ sleep, readOnly, onChange }: Props) {
   const { t, theme, language } = usePrefs()
   const [draft, setDraft] = useState<Sleep | null>(null)
   const { start, end } = draft ?? sleep ?? { start: '', end: '' }
@@ -69,7 +68,7 @@ export function SleepCard({ sleep, readOnly, proof, onChange }: Props) {
   )
 
   return (
-    <Card habit="sleep" done={sleep !== null} note={t.lastNight} action={proof}>
+    <Card habit="sleep" done={sleep !== null} note={t.lastNight}>
       <View style={{ flexDirection: 'row', gap: 8 }}>
         {time(t.bedtime, start, (clock) => update({ start: clock, end }))}
         {time(t.wakeUp, end, (clock) => update({ start, end: clock }))}

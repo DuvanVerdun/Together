@@ -1,12 +1,10 @@
 import { addDays } from '../../shared/dates'
-import type { ProofKind, PublicUser } from '../../shared/day'
+import type { PublicUser } from '../../shared/day'
 import { dayOn, isPerfect } from '../../shared/stats'
-import { api } from '../api'
 import { ActivityCard } from '../cards/ActivityCard'
 import { EatCard } from '../cards/EatCard'
 import { MeditationCard } from '../cards/MeditationCard'
 import { PlanCard } from '../cards/PlanCard'
-import { ProofButton } from '../cards/ProofButton'
 import { SleepCard } from '../cards/SleepCard'
 import { WorkCard } from '../cards/WorkCard'
 import { formatDate } from '../format'
@@ -41,15 +39,6 @@ export function DayView(props: Props) {
     month: 'long',
     day: 'numeric',
   })
-
-  const proof = (kind: ProofKind) => (
-    <ProofButton
-      src={day.proofs.includes(kind) ? api.proofUrl(owner.id, date, kind) : null}
-      readOnly={readOnly}
-      onAdd={(file) => history.addProof(date, kind, file)}
-      onRemove={() => history.removeProof(date, kind)}
-    />
-  )
 
   return (
     <div className="day">
@@ -121,7 +110,6 @@ export function DayView(props: Props) {
         <SleepCard
           sleep={day.sleep}
           readOnly={readOnly}
-          action={proof('sleep')}
           onChange={(sleep) => history.save(date, { sleep })}
         />
         <EatCard
@@ -135,7 +123,6 @@ export function DayView(props: Props) {
           done={day.activity}
           note={day.activityNote}
           readOnly={readOnly}
-          action={proof('activity')}
           onToggle={(activity) => history.save(date, { activity })}
           onNote={(activityNote) => history.save(date, { activityNote })}
         />

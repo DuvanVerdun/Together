@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import { View, type TextInputInstance } from 'react-native'
 import { NOTE_MAX_LENGTH } from '@shared/day'
 import { useBlurOnLeave } from '../hooks'
@@ -11,13 +11,12 @@ interface Props {
   done: boolean
   note: string
   readOnly: boolean
-  proof?: ReactNode
   onToggle: (done: boolean) => void
   onNote: (note: string) => void
 }
 
 /** A check, with an optional note. */
-export function ActivityCard({ done, note, readOnly, proof, onToggle, onNote }: Props) {
+export function ActivityCard({ done, note, readOnly, onToggle, onNote }: Props) {
   const { t } = usePrefs()
   const [draft, setDraft] = useState<string | null>(null)
   const field = useRef<TextInputInstance>(null)
@@ -31,7 +30,7 @@ export function ActivityCard({ done, note, readOnly, proof, onToggle, onNote }: 
   useBlurOnLeave(useCallback(() => field.current?.blur(), []))
 
   return (
-    <Card habit="activity" done={done} action={proof}>
+    <Card habit="activity" done={done}>
       <View style={{ flexDirection: 'row', gap: 8 }}>
         <CheckButton
           checked={done}

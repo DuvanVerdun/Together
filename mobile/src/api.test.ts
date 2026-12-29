@@ -66,20 +66,4 @@ describe('api', () => {
     expect(signedOut).not.toHaveBeenCalled()
   })
 
-  it('uploads a screenshot as the raw image', async () => {
-    fetchMock.mockReturnValue(reply(204))
-    const image = new Blob(['x'], { type: 'image/webp' })
-
-    await api.uploadProof('2026-12-15', 'sleep', image, 'image/webp')
-
-    const [path, init] = fetchMock.mock.calls[0]
-    expect(path).toBe('/api/proofs/2026-12-15/sleep')
-    expect(init).toMatchObject({ method: 'PUT', headers: { 'Content-Type': 'image/webp' }, body: image })
-  })
-
-  it('points the screenshot address at the right person and version', () => {
-    expect(api.proofUrl('pal2', '2026-12-15', 'activity', 3)).toBe(
-      '/api/proofs/2026-12-15/activity?user=pal2&v=3',
-    )
-  })
 })

@@ -27,14 +27,10 @@ export type Journal = (typeof JOURNALS)[number]
 export const JOURNAL_ITEM_MAX_LENGTH = 200
 export const JOURNAL_MAX_ITEMS = 30
 
-export const PROOF_KINDS = ['sleep', 'activity'] as const
-export type ProofKind = (typeof PROOF_KINDS)[number]
 
 export const NOTE_MAX_LENGTH = 60
 /** One clear goal or a few small ones: about four lines on a phone. */
 export const PLAN_MAX_LENGTH = 120
-export const PROOF_MAX_BYTES = 1_500_000
-export const PROOF_TYPES = ['image/webp', 'image/jpeg', 'image/png'] as const
 
 const minutes = z.number().int().min(0).max(MINUTES_PER_DAY)
 const clock = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/)
@@ -68,7 +64,6 @@ export type DayPatch = z.infer<typeof dayPatchSchema>
 /** A day as AccPal saves it: what you enter, plus your partner's cheer. */
 export interface LoggedDay extends Required<DayPatch> {
   date: string
-  proofs: ProofKind[]
   /** Only your partner can set this. */
   cheered: boolean
 }
@@ -92,7 +87,6 @@ export function emptyDay(date: string): Day {
     planDone: false,
     gratitude: [],
     wins: [],
-    proofs: [],
     cheered: false,
   }
 }

@@ -1,4 +1,4 @@
-import type { DayPatch, LoggedDay, ProofKind, PublicUser } from '@shared/day'
+import type { DayPatch, LoggedDay, PublicUser } from '@shared/day'
 import type { WorkLinks } from '@shared/work'
 import { API_URL } from './config'
 
@@ -75,18 +75,4 @@ export const api = {
   syncWork: () => workLinks('/api/work/sync', { method: 'POST' }),
   linkWork: (key: string) => workLinks('/api/work/link', send('PUT', { key })),
   unlinkWork: () => workLinks('/api/work/link', { method: 'DELETE' }),
-  /** `version` changes when a screenshot is replaced, so the phone does not show the old one. */
-  proofUrl(userId: string, date: string, kind: ProofKind, version = 0): string {
-    return `${API_URL}/api/proofs/${date}/${kind}?user=${userId}&v=${version}`
-  },
-  async uploadProof(date: string, kind: ProofKind, image: Blob, mime: string) {
-    await request(`/api/proofs/${date}/${kind}`, {
-      method: 'PUT',
-      headers: { 'Content-Type': mime },
-      body: image,
-    })
-  },
-  async removeProof(date: string, kind: ProofKind) {
-    await request(`/api/proofs/${date}/${kind}`, { method: 'DELETE' })
-  },
 }

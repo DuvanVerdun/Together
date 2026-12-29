@@ -6,7 +6,6 @@ import { renderUI } from '../test/render'
 import { ActivityCard } from './ActivityCard'
 import { EatCard } from './EatCard'
 import { MeditationCard } from './MeditationCard'
-import { ProofButton } from './ProofButton'
 import { SleepCard } from './SleepCard'
 
 function Stateful<T>(props: {
@@ -182,23 +181,3 @@ describe('ActivityCard', () => {
   })
 })
 
-describe('ProofButton', () => {
-  it('picks a screenshot', async () => {
-    const onAdd = vi.fn()
-    const { user } = renderUI(
-      <ProofButton src={null} readOnly={false} onAdd={onAdd} onRemove={vi.fn()} />,
-    )
-    const file = new File(['x'], 'sleep.png', { type: 'image/png' })
-    await user.upload(screen.getByLabelText('Add screenshot'), file)
-    expect(onAdd).toHaveBeenCalledWith(file)
-  })
-
-  it('lets the partner view but not remove', async () => {
-    const { user } = renderUI(
-      <ProofButton src="/proof.webp" readOnly onAdd={vi.fn()} onRemove={vi.fn()} />,
-    )
-    await user.click(screen.getByRole('button', { name: 'View screenshot' }))
-    expect(screen.getByRole('img')).toHaveAttribute('src', '/proof.webp')
-    expect(screen.queryByRole('button', { name: 'Remove' })).not.toBeInTheDocument()
-  })
-})

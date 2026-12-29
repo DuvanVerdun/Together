@@ -11,12 +11,10 @@ interface Props {
   note?: string
   /** Shown at the right of the title. */
   value?: ReactNode
-  /** Extra button in the header (stays usable in read-only mode). */
-  action?: ReactNode
   children: ReactNode
 }
 
-export function Card({ habit, done, readOnly, note, value, action, children }: Props) {
+export function Card({ habit, done, readOnly, note, value, children }: Props) {
   const { t } = usePrefs()
   const title = habit === 'plan' ? t.plan.title : t.habits[habit]
   return (
@@ -34,7 +32,6 @@ export function Card({ habit, done, readOnly, note, value, action, children }: P
           {note && <small>{note}</small>}
         </h2>
         {value && <fieldset disabled={readOnly}>{value}</fieldset>}
-        {action}
       </header>
       <fieldset className="card-body" disabled={readOnly}>
         {children}

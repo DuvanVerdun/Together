@@ -1,10 +1,9 @@
 import { useCallback, useMemo, useRef, useState } from 'react'
-import { emptyDay, type DayPatch, type LoggedDay, type ProofKind } from '../shared/day'
+import { emptyDay, type DayPatch, type LoggedDay } from '../shared/day'
 import { indexDays, type DaysByDate } from '../shared/stats'
 import { addWork, type WorkSession } from '../shared/work'
 import { api } from './api'
 import { useRefresh } from './hooks'
-import { compressImage } from './image'
 
 /** Predates AccPal, so everything loads and Summary can show all time. */
 const FIRST_DAY = '2000-01-01'
@@ -17,8 +16,6 @@ export interface DaysApi {
   failed: boolean
   reload: () => void
   save: (date: string, patch: DayPatch) => void
-  addProof: (date: string, kind: ProofKind, file: File) => void
-  removeProof: (date: string, kind: ProofKind) => void
   /** Only for your partner's history: your cheer on one of their days. */
   cheer: (date: string, cheered: boolean) => void
 }
@@ -78,21 +75,6 @@ export function useDays(userId: string, today: string, sessions = NO_SESSIONS): 
         date,
         (day) => ({ ...day, ...patch }),
         () => api.saveDay(date, patch),
-      ),
-    addProof: (date, kind, file) =>
-      change(
-        date,
-        (day) => day,
-        async () => {
-          await api.uploadProof(date, kind, await compressImage(file))
-          update(date, (day) => ({ ...day, proofs: [...new Set([...day.proofs, kind])] }))
-        },
-      ),
-    removeProof: (date, kind) =>
-      change(
-        date,
-        (day) => ({ ...day, proofs: day.proofs.filter((p) => p !== kind) }),
-        () => api.removeProof(date, kind),
       ),
     cheer: (date, cheered) =>
       change(

@@ -1,4 +1,4 @@
-import type { DayPatch, LoggedDay, ProofKind, PublicUser } from '../shared/day'
+import type { DayPatch, LoggedDay, PublicUser } from '../shared/day'
 import type { WorkLinks } from '../shared/work'
 
 export interface Session {
@@ -68,17 +68,4 @@ export const api = {
   syncWork: () => workLinks('/api/work/sync', { method: 'POST' }),
   linkWork: (key: string) => workLinks('/api/work/link', send('PUT', { key })),
   unlinkWork: () => workLinks('/api/work/link', { method: 'DELETE' }),
-  proofUrl(userId: string, date: string, kind: ProofKind): string {
-    return `/api/proofs/${date}/${kind}?user=${userId}`
-  },
-  async uploadProof(date: string, kind: ProofKind, image: Blob) {
-    await request(`/api/proofs/${date}/${kind}`, {
-      method: 'PUT',
-      headers: { 'Content-Type': image.type },
-      body: image,
-    })
-  },
-  async removeProof(date: string, kind: ProofKind) {
-    await request(`/api/proofs/${date}/${kind}`, { method: 'DELETE' })
-  },
 }
