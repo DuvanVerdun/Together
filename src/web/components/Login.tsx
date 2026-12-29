@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import type { PublicUser } from '../../shared/day'
 import { api, ApiError } from '../api'
+import { AVATARS } from '../avatars'
 import { Logo } from '../Logo'
 import { usePrefs } from '../prefs'
 import { SettingsMenu } from './Settings'
@@ -57,9 +58,7 @@ export function Login({ onSignedIn }: { onSignedIn: () => void }) {
                 setError(null)
               }}
             >
-              <span className="avatar" aria-hidden>
-                {user.name.charAt(0).toUpperCase()}
-              </span>
+              <img className="avatar" src={AVATARS[user.id]} alt="" />
               {user.name}
             </button>
           ))}

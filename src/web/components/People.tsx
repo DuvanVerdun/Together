@@ -9,6 +9,7 @@ import {
   type DaysByDate,
 } from '../../shared/stats'
 import { formatDuration } from '../../shared/time'
+import { AVATARS } from '../avatars'
 import { Icon } from '../Icon'
 import { usePrefs } from '../prefs'
 import type { DaysApi } from '../useDays'
@@ -17,10 +18,10 @@ const RADIUS = 18
 const LENGTH = 2 * Math.PI * RADIUS
 
 /**
- * An initial inside a ring that fills as the day's habits get done. A full ring turns
+ * A picture inside a ring that fills as the day's habits get done. A full ring turns
  * into a star.
  */
-function Ring({ initial, progress }: { initial: string; progress: number }) {
+function Ring({ picture, progress }: { picture: string | undefined; progress: number }) {
   const complete = progress === 1
   return (
     <span className="ring" data-complete={complete} aria-hidden>
@@ -35,7 +36,7 @@ function Ring({ initial, progress }: { initial: string; progress: number }) {
           strokeDasharray={`${progress * LENGTH} ${LENGTH}`}
         />
       </svg>
-      {complete ? <Icon name="star" /> : initial}
+      {complete ? <Icon name="star" /> : <img src={picture} alt="" />}
     </span>
   )
 }
@@ -88,7 +89,7 @@ export function People({ people, selected, date, today, onSelect }: Props) {
             )}
             <button aria-pressed={user.id === selected} onClick={() => onSelect(user.id)}>
               <span className="portrait">
-                <Ring initial={user.name.charAt(0).toUpperCase()} progress={done / HABITS.length} />
+                <Ring picture={AVATARS[user.id]} progress={done / HABITS.length} />
                 {crowned && (
                   <span className="crown" role="img" aria-label={t.crown} title={t.crown}>
                     <Icon name="crown" size={18} />

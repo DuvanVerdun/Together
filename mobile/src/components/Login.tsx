@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
-import { KeyboardAvoidingView, ScrollView, View } from 'react-native'
+import { Image, KeyboardAvoidingView, ScrollView, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import type { PublicUser } from '@shared/day'
 import { api, ApiError } from '../api'
+import { AVATARS } from '../avatars'
 import { usePrefs } from '../prefs'
 import { storage } from '../storage'
 import { Field, Primary, Tap, Text } from '../ui'
@@ -86,20 +87,16 @@ export function Login({ onSignedIn }: { onSignedIn: () => void }) {
                     backgroundColor: picked ? theme.surface : 'transparent',
                   }}
                 >
-                  <View
+                  <Image
+                    source={AVATARS[user.id]}
                     style={{
                       width: 56,
                       height: 56,
                       borderRadius: 28,
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      backgroundColor: picked ? theme.accent : theme.sunken,
+                      borderWidth: 3,
+                      borderColor: picked ? theme.accent : 'transparent',
                     }}
-                  >
-                    <Text size={20} weight={600} tone={picked ? 'ink' : 'text'}>
-                      {user.name.charAt(0).toUpperCase()}
-                    </Text>
-                  </View>
+                  />
                   <Text weight={500} tone={picked ? 'text' : 'muted'}>
                     {user.name}
                   </Text>

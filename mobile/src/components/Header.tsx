@@ -1,8 +1,9 @@
 import type { RefObject } from 'react'
-import { View, type HostInstance } from 'react-native'
+import { Image, View, type HostInstance } from 'react-native'
 import { BlurView } from 'expo-blur'
 import type { PublicUser } from '@shared/day'
 import { isTeamDay, recentHabits, TEAM_GOAL, teamStreak, type DaysByDate } from '@shared/stats'
+import { AVATARS } from '../avatars'
 import { Icon } from '../Icon'
 import { Logo } from '../Logo'
 import { usePrefs } from '../prefs'
@@ -94,15 +95,14 @@ export function Header({ blurTarget, top, people, selected, today, onSelect, onS
                 zIndex: picked ? 2 : 1,
                 borderRadius: AVATAR / 2,
                 borderWidth: 2,
-                borderColor: '#fff',
-                alignItems: 'center',
-                justifyContent: 'center',
-                backgroundColor: picked ? theme.accent : theme.bg,
+                borderColor: picked ? theme.accent : '#fff',
+                backgroundColor: theme.bg,
               }}
             >
-              <Text size={15} weight={600} style={{ color: picked ? theme.accentInk : theme.muted }}>
-                {user.name.charAt(0).toUpperCase()}
-              </Text>
+              <Image
+                source={AVATARS[user.id]}
+                style={{ width: '100%', height: '100%', borderRadius: AVATAR / 2 }}
+              />
               {crowned && (
                 <View
                   accessibilityLabel={t.crown}

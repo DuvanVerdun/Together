@@ -1,5 +1,6 @@
 import { type PublicUser } from '../../shared/day'
 import { recentHabits } from '../../shared/stats'
+import { AVATARS } from '../avatars'
 import { Icon } from '../Icon'
 import { usePrefs } from '../prefs'
 import type { DaysApi } from '../useDays'
@@ -34,7 +35,7 @@ export function Duo({ people, selected, today, onSelect }: Props) {
               aria-pressed={user.id === selected}
               onClick={() => onSelect(user.id)}
             >
-              {user.name.charAt(0).toUpperCase()}
+              <img src={AVATARS[user.id]} alt="" />
               {crowned && (
                 <span className="crown" role="img" aria-label={t.crown} title={t.crown}>
                   <Icon name="crown" size={18} />
