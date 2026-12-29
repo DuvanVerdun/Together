@@ -337,6 +337,94 @@
   grid-template-columns: 1fr 1fr;
 }
 
+/** Plan, work and sleep stack up beside the tall meals card, so each one lies flat. */
+.desktop .card:is([data-habit='plan'], [data-habit='work'], [data-habit='sleep']) {
+  grid-column: 1;
+}
+.desktop .card[data-habit='eat'] {
+  grid-column: 2;
+  grid-row: 1 / span 3;
+}
+.desktop .card[data-habit='eat'] .card-body {
+  justify-content: space-between;
+}
+.desktop .card[data-habit='plan'] .card-body {
+  flex-direction: row;
+  align-items: center;
+}
+.desktop .card[data-habit='plan'] .plan-text {
+  min-width: 0;
+  min-height: 42px;
+}
+.desktop .card[data-habit='plan'] .check {
+  padding: 0 14px;
+}
+.desktop .card[data-habit='work'] .card-body:has(.work-time) {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-content: center;
+  align-items: center;
+  column-gap: 16px;
+  row-gap: 0;
+}
+.desktop .work-time {
+  grid-row: span 3;
+  font-size: 32px;
+}
+.desktop .card[data-habit='work'] .card-body:has(.work-time) > :not(.work-time) {
+  grid-column: 2;
+  justify-self: end;
+  text-align: right;
+}
+.desktop .unlink {
+  min-height: 22px;
+  padding: 0;
+}
+.desktop .card[data-habit='sleep'] .card-body {
+  flex-direction: row;
+  align-items: flex-end;
+}
+.desktop .sleep-row {
+  flex: 1;
+}
+.desktop .sleep-total {
+  flex: none;
+  align-self: flex-end;
+  min-height: 42px;
+  padding-left: 0;
+  font-size: 22px;
+}
+.desktop .sleep-total .ghost-icon {
+  margin-right: -8px;
+}
+
+/** With room to spare, the title sits beside the content and the three cards get shorter. */
+@media (min-width: 1200px) {
+  .desktop .screen > .day {
+    max-width: 980px;
+  }
+  .desktop .cards {
+    grid-template-columns: 3fr 2fr;
+  }
+  .desktop .card:is([data-habit='plan'], [data-habit='work'], [data-habit='sleep']) {
+    flex-direction: row;
+    align-items: center;
+    gap: 16px;
+  }
+  .desktop .card:is([data-habit='plan'], [data-habit='work'], [data-habit='sleep']) > header {
+    width: 164px;
+    margin: 0;
+  }
+  .desktop .card[data-habit='sleep'] h2 small {
+    display: block;
+    margin: 0;
+    font-size: 12px;
+  }
+  .desktop .card:is([data-habit='plan'], [data-habit='work'], [data-habit='sleep']) .card-body {
+    min-width: 0;
+  }
+}
+
 .mobile {
   max-width: 540px;
   margin: 0 auto;
