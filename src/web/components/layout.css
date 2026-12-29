@@ -398,7 +398,15 @@
   margin-right: -8px;
 }
 
-/** With room to spare, the title sits beside the content and the three cards get shorter. */
+/** As tall as what it holds, rather than as its neighbor. */
+.desktop .card[data-habit='activity'] {
+  align-self: start;
+}
+
+/**
+ * With room to spare, the title sits beside the content and the three cards get shorter. Each
+ * content block fills its card from top to bottom, so the padding is the same on every side.
+ */
 @media (min-width: 1200px) {
   .desktop .screen > .day {
     max-width: 980px;
@@ -407,21 +415,72 @@
     grid-template-columns: 3fr 2fr;
   }
   .desktop .card:is([data-habit='plan'], [data-habit='work'], [data-habit='sleep']) {
-    flex-direction: row;
-    align-items: center;
-    gap: 16px;
+    display: grid;
+    grid-template-columns: 164px minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    gap: 8px 16px;
+    padding: 16px;
   }
   .desktop .card:is([data-habit='plan'], [data-habit='work'], [data-habit='sleep']) > header {
-    width: 164px;
+    grid-area: 1 / 1;
+    align-self: start;
     margin: 0;
   }
-  .desktop .card[data-habit='sleep'] h2 small {
+  .desktop .card:is([data-habit='plan'], [data-habit='sleep']) h2 small {
     display: block;
     margin: 0;
     font-size: 12px;
   }
-  .desktop .card:is([data-habit='plan'], [data-habit='work'], [data-habit='sleep']) .card-body {
+  .desktop .card:is([data-habit='plan'], [data-habit='sleep']) .card-body {
+    display: contents;
+  }
+  .desktop .card[data-habit='plan'] .plan-text {
+    grid-area: 1 / 2 / span 2;
+    height: 100%;
+    margin: 0;
+    padding: 10px 14px;
+    border-radius: 12px;
+    background: var(--sunken);
+    field-sizing: fixed;
+  }
+  .desktop .card[data-habit='plan'] .check {
+    grid-area: 2 / 1;
+    align-self: end;
+  }
+  .desktop .card[data-habit='sleep'] .sleep-total {
+    grid-area: 2 / 1;
+    align-self: end;
+    justify-content: flex-start;
+    min-height: 0;
+    padding-left: 4px;
+  }
+  .desktop .card[data-habit='sleep'] .sleep-total .ghost-icon {
+    margin: 0;
+  }
+  .desktop .card[data-habit='sleep'] .sleep-row {
+    grid-area: 1 / 2 / span 2;
+  }
+  .desktop .card[data-habit='sleep'] .sleep-row input {
+    flex: 1;
+  }
+  .desktop .card:is([data-habit='work']) .card-body {
+    grid-area: 1 / 2 / span 2;
     min-width: 0;
+  }
+  .desktop .card[data-habit='work'] .card-body:has(.work-time) {
+    display: flex;
+    flex-flow: row wrap;
+    align-content: center;
+    align-items: center;
+    justify-content: center;
+    gap: 0 10px;
+    padding: 8px 14px;
+    border-radius: 12px;
+    background: var(--sunken);
+  }
+  .desktop .card[data-habit='work'] .work-time {
+    flex-basis: 100%;
+    text-align: center;
   }
 }
 
