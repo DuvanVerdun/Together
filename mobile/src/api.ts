@@ -65,6 +65,12 @@ export const api = {
   async cheer(date: string, cheered: boolean) {
     await request(`/api/days/${date}/cheer`, { method: cheered ? 'PUT' : 'DELETE' })
   },
+  async registerPush(token: string, language: string, timeZone: string) {
+    await request('/api/push', send('PUT', { token, language, timeZone }))
+  },
+  async removePush(token: string) {
+    await request('/api/push', send('DELETE', { token }))
+  },
   work: () => workLinks('/api/work'),
   syncWork: () => workLinks('/api/work/sync', { method: 'POST' }),
   linkWork: (key: string) => workLinks('/api/work/link', send('PUT', { key })),

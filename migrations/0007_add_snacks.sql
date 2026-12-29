@@ -1,0 +1,2 @@
+ALTER TABLE days ADD COLUMN morning_snack TEXT;
+ALTER TABLE days ADD COLUMN snack TEXT;

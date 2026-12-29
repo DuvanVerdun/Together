@@ -3,6 +3,8 @@ import { View, type TextInputInstance } from 'react-native'
 import { formatDuration, MINUTES_PER_DAY, parseDuration } from '@shared/time'
 import { useBlurOnLeave } from '../hooks'
 import { usePrefs } from '../prefs'
+import type { Meditation } from '../useMeditation'
+import { formatCountdown } from '@shared/timer'
 import { Chip, Field, Text } from '../ui'
 import { Card } from './Card'
 
@@ -12,17 +14,23 @@ interface Props {
   minutes: number
   readOnly: boolean
   onChange: (minutes: number) => void
+  /** Only for today: the chips then set a countdown instead of adding time. */
+  timer?: { meditation: Meditation; date: string }
 }
 
 const clamp = (value: number) => Math.min(MINUTES_PER_DAY, Math.max(0, value))
 
-/** Add time with a chip, or type the exact amount. */
-export function MeditationCard({ minutes, readOnly, onChange }: Props) {
+/** Set a countdown with the chips, or type the exact amount. */
+export function MeditationCard({ minutes, readOnly, onChange, timer }: Props) {
   const { t, theme } = usePrefs()
   const [draft, setDraft] = useState<string | null>(null)
   const [focused, setFocused] = useState(false)
   const field = useRef<TextInputInstance>(null)
+  const [length, setLength] = useState(0)
   const typed = draft === null ? null : parseDuration(draft)
+  const running = timer?.meditation.countdown
+  const target = timer ? length : minutes
+  const change = timer ? setLength : onChange
 
   function commit() {
     if (typed !== null && typed !== minutes) onChange(typed)
@@ -61,15 +69,15 @@ export function MeditationCard({ minutes, readOnly, onChange }: Props) {
 
   return (
     <Card habit="meditation" done={minutes > 0} value={input} hint={hint}>
-      {!readOnly && (
+      {!readOnly && !running && (
         <View style={{ flexDirection: 'row', gap: 8 }}>
           {STEPS.map((step) => (
             <Chip
               key={step}
               label={`${step < 0 ? '−' : '+'}${formatDuration(Math.abs(step))}`}
-              disabled={step < 0 && minutes === 0}
+              disabled={step < 0 && target === 0}
               style={{ flex: 1 }}
-              onPress={() => onChange(clamp(minutes + step))}
+              onPress={() => change(clamp(target + step))}
             >
               <Text weight={500}>
                 {step < 0 ? '−' : '+'}
@@ -78,6 +86,30 @@ export function MeditationCard({ minutes, readOnly, onChange }: Props) {
             </Chip>
           ))}
         </View>
+      )}
+      {!readOnly && timer && !running && (
+        <Chip
+          label={length === 0 ? t.timer.start : `${t.timer.start} ${formatDuration(length)}`}
+          disabled={length === 0}
+          onPress={() => {
+            timer.meditation.start(timer.date, length)
+            setLength(0)
+          }}
+        >
+          <Text weight={500}>
+            {length === 0 ? t.timer.start : `${t.timer.start} ${formatDuration(length)}`}
+          </Text>
+        </Chip>
+      )}
+      {!readOnly && running && (
+        <>
+          <Text display size={52} align="center" accessibilityRole="timer">
+            {formatCountdown(timer.meditation.secondsLeft)}
+          </Text>
+          <Chip label={t.timer.stop} onPress={timer.meditation.stop}>
+            <Text weight={500}>{t.timer.stop}</Text>
+          </Chip>
+        </>
       )}
       {readOnly && <View style={{ height: 8 }} />}
     </Card>

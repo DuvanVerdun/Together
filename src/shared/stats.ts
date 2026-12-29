@@ -4,7 +4,9 @@ import {
   emptyDay,
   HABITS,
   isDone,
-  MEALS,
+  FOODS,
+  hasFood,
+  ratingOf,
   type Day,
   type Habit,
   type LoggedDay,
@@ -16,10 +18,18 @@ export type DaysByDate = ReadonlyMap<string, Day>
 
 const sum = (values: number[]) => values.reduce((a, b) => a + b, 0)
 
-/** A server that predates the journal sends days without the two lists. */
+/** An older server sends days without the newer fields. */
 export function indexDays<T extends LoggedDay>(days: T[]): Map<string, T> {
   return new Map(
-    days.map((day) => [day.date, { ...day, gratitude: day.gratitude ?? [], wins: day.wins ?? [] }]),
+    days.map((day) => [
+      day.date,
+      {
+        ...day,
+        snacks: day.snacks ?? emptyDay(day.date).snacks,
+        gratitude: day.gratitude ?? [],
+        wins: day.wins ?? [],
+      },
+    ]),
   )
 }
 
@@ -67,7 +77,7 @@ export function teamStreak(mine: DaysByDate, theirs: DaysByDate, today: string):
 /** How many days there are from the first one with something recorded until today. */
 export function daysRecorded(all: DaysByDate, today: string): number {
   const recorded = [...all.values()].filter(
-    (day) => doneCount(day) > 0 || day.plan || hasEntries(day) || MEALS.some((meal) => day.meals[meal]),
+    (day) => doneCount(day) > 0 || day.plan || hasEntries(day) || hasFood(day),
   )
   const first = recorded.reduce((min, day) => (day.date < min ? day.date : min), today)
   return countDays(first, today)
@@ -118,7 +128,7 @@ export function summarize(all: DaysByDate, today: string, length: number): Summa
   const dates = lastDays(today, length)
   const days = dates.map((date) => dayOn(all, date))
   const nights = days.flatMap((d) => (d.sleep ? [d.sleep] : []))
-  const meals = days.flatMap((d) => MEALS.map((meal) => d.meals[meal]))
+  const meals = days.flatMap((d) => FOODS.map((food) => ratingOf(d, food)))
   const good = meals.filter((m) => m === 'good').length
   const bad = meals.filter((m) => m === 'bad').length
   const skipped = meals.filter((m) => m === 'skipped').length

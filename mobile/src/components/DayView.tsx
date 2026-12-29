@@ -14,6 +14,7 @@ import { WorkCard } from '../cards/WorkCard'
 import { Icon } from '../Icon'
 import { usePrefs } from '../prefs'
 import type { DaysApi } from '../useDays'
+import type { Meditation } from '../useMeditation'
 import type { WorkApi } from '../useWork'
 import { Chip, GhostIcon, Tap, Text } from '../ui'
 
@@ -23,6 +24,7 @@ interface Props {
   partner: PublicUser
   history: DaysApi
   work: WorkApi
+  meditation: Meditation
   readOnly: boolean
   date: string
   today: string
@@ -33,7 +35,7 @@ const upper = (text: string) => text.charAt(0).toUpperCase() + text.slice(1)
 
 /** One day: the plan and the five habits. */
 export function DayView(props: Props) {
-  const { owner, partner, history, work, readOnly, date, today, onDateChange } = props
+  const { owner, partner, history, work, meditation, readOnly, date, today, onDateChange } = props
   const { t, theme, language } = usePrefs()
   const day = dayOn(history.days, date)
   const relative = date === today ? t.today : date === addDays(today, -1) ? t.yesterday : null
@@ -124,7 +126,13 @@ export function DayView(props: Props) {
           proof={proof('sleep')}
           onChange={(sleep) => history.save(date, { sleep })}
         />
-        <EatCard meals={day.meals} readOnly={readOnly} onChange={(meals) => history.save(date, { meals })} />
+        <EatCard
+          meals={day.meals}
+          snacks={day.snacks}
+          readOnly={readOnly}
+          onChange={(meals) => history.save(date, { meals })}
+          onSnacks={(snacks) => history.save(date, { snacks })}
+        />
         <ActivityCard
           done={day.activity}
           note={day.activityNote}
@@ -137,6 +145,7 @@ export function DayView(props: Props) {
           minutes={day.meditationMin}
           readOnly={readOnly}
           onChange={(meditationMin) => history.save(date, { meditationMin })}
+          timer={date === today ? { meditation, date } : undefined}
         />
       </View>
     </View>

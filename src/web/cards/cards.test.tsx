@@ -96,15 +96,55 @@ describe('SleepCard', () => {
   })
 })
 
+describe('meditation countdown', () => {
+  const meditation = { countdown: null, secondsLeft: 0, start: vi.fn(), stop: vi.fn() }
+  const card = (running: boolean) => (
+    <MeditationCard
+      minutes={5}
+      readOnly={false}
+      onChange={vi.fn()}
+      timer={{
+        date: '2026-03-10',
+        meditation: running
+          ? { ...meditation, countdown: { date: '2026-03-10', startedAt: 0, endsAt: 1 }, secondsLeft: 65 }
+          : meditation,
+      }}
+    />
+  )
+
+  it('sets a time with the chips and starts it', async () => {
+    const { user } = renderUI(card(false))
+    expect(screen.getByRole('button', { name: 'Start' })).toBeDisabled()
+
+    await user.click(screen.getByRole('button', { name: '+10m' }))
+    await user.click(screen.getByRole('button', { name: 'Start 10m' }))
+    expect(meditation.start).toHaveBeenCalledWith('2026-03-10', 10)
+  })
+
+  it('shows the time left and can be stopped', async () => {
+    const { user } = renderUI(card(true))
+    expect(screen.getByRole('timer')).toHaveTextContent('1:05')
+
+    await user.click(screen.getByRole('button', { name: 'Stop' }))
+    expect(meditation.stop).toHaveBeenCalled()
+  })
+})
+
 describe('EatCard', () => {
   it('rates a meal with one tap and undoes it with another', async () => {
     const onChange = vi.fn()
     const { user } = renderUI(
       <Stateful<Meals> initial={{ breakfast: null, lunch: null, dinner: null }} onChange={onChange}>
-        {(meals, change) => <EatCard meals={meals} readOnly={false} onChange={change} />}
+        {(meals, change) => <EatCard
+          meals={meals}
+          snacks={{ morningSnack: null, snack: null }}
+          readOnly={false}
+          onChange={change}
+          onSnacks={() => {}}
+        />}
       </Stateful>,
     )
-    const healthy = screen.getAllByRole('button', { name: 'Healthy' })[1]!
+    const healthy = screen.getAllByRole('button', { name: 'Healthy' })[2]!
 
     await user.click(healthy)
     expect(onChange).toHaveBeenLastCalledWith({ breakfast: null, lunch: 'good', dinner: null })

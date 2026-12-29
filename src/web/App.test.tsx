@@ -61,8 +61,11 @@ describe('logging', () => {
     await workCard()
     const meditation = card('Meditation')
 
-    await user.click(meditation.getByRole('button', { name: '+5m' }))
-    await user.click(meditation.getByRole('button', { name: '+10m' }))
+    const field = meditation.getByRole('textbox')
+    await user.clear(field)
+    await user.type(field, '5{Enter}')
+    await user.clear(field)
+    await user.type(field, '15{Enter}')
 
     expect(meditation.getByRole('textbox')).toHaveValue('15m')
     expect(button(/Duvanos/)).toHaveTextContent('1/5 · 0m')
@@ -82,7 +85,8 @@ describe('logging', () => {
     await workCard()
     const meditation = card('Meditation')
 
-    await user.click(meditation.getByRole('button', { name: '+5m' }))
+    await user.clear(meditation.getByRole('textbox'))
+    await user.type(meditation.getByRole('textbox'), '5{Enter}')
 
     await waitFor(() => expect(meditation.getByRole('textbox')).toHaveValue('0m'))
     expect(screen.getByRole('alert')).toHaveTextContent("Couldn't save")
@@ -226,7 +230,9 @@ describe('logging', () => {
     const celebration = () => screen.queryByRole('status', { name: 'Perfect day' })
     expect(celebration()).not.toBeInTheDocument()
 
-    await user.click(card('Meditation').getByRole('button', { name: '+5m' }))
+    const field = card('Meditation').getByRole('textbox')
+    await user.clear(field)
+    await user.type(field, '5{Enter}')
     await user.click(celebration()!)
 
     expect(celebration()).not.toBeInTheDocument()

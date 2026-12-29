@@ -1,5 +1,16 @@
 import { addDays, daysSinceMonday, lastDays, toISODate } from './dates'
-import { doneCount, HABITS, isDone, MEALS, type Day, type Habit, type Meal } from './day'
+import {
+  doneCount,
+  FOODS,
+  HABITS,
+  hasFood,
+  isDone,
+  ratingOf,
+  SNACKS,
+  type Day,
+  type Food,
+  type Habit,
+} from './day'
 import { hasEntries, tallyJournal } from './journal'
 import { dayOn, daysSinceFirst, isPerfect, isTeamDay, TEAM_GOAL, type DaysByDate } from './stats'
 import { averageClock, clockToMinutes, MINUTES_PER_DAY, sleepMinutes } from './time'
@@ -149,17 +160,19 @@ export function sleepPattern(days: Day[]): SleepPattern {
 }
 
 export interface MealCount {
-  meal: Meal
+  meal: Food
   good: number
   bad: number
   skipped: number
 }
 
 export function mealMix(days: Day[]): MealCount[] {
-  return MEALS.map((meal) => {
-    const count = (rating: string) => days.filter((day) => day.meals[meal] === rating).length
+  const mix = FOODS.map((meal) => {
+    const count = (rating: string) => days.filter((day) => ratingOf(day, meal) === rating).length
     return { meal, good: count('good'), bad: count('bad'), skipped: count('skipped') }
   })
+  const optional: readonly Food[] = SNACKS
+  return mix.filter(({ meal, good, bad }) => !optional.includes(meal) || good + bad > 0)
 }
 
 /** The activities written most often, ignoring capitals. */
@@ -179,7 +192,7 @@ export function topActivities(days: Day[], limit: number): { name: string; times
 export function history(all: DaysByDate, today: string): Day[] {
   const first = [...all.values()]
     .filter(
-      (day) => doneCount(day) > 0 || day.plan || hasEntries(day) || MEALS.some((meal) => day.meals[meal]),
+      (day) => doneCount(day) > 0 || day.plan || hasEntries(day) || hasFood(day),
     )
     .reduce((min, day) => (day.date < min ? day.date : min), today)
   const days: Day[] = []
@@ -205,7 +218,7 @@ export function totals(days: Day[]): Totals {
     habits: sum(days.map(doneCount)),
     perfectDays: days.filter(isPerfect).length,
     meditationMin: sum(days.map((day) => day.meditationMin)),
-    healthyMeals: sum(days.map((day) => MEALS.filter((m) => day.meals[m] === 'good').length)),
+    healthyMeals: sum(days.map((day) => FOODS.filter((f) => ratingOf(day, f) === 'good').length)),
     plansKept: days.filter((day) => day.plan && day.planDone).length,
     cheers: days.filter((day) => day.cheered).length,
     gratitude: tallyJournal(days, 'gratitude').entries,

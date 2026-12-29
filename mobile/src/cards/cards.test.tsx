@@ -44,6 +44,23 @@ async function renderMeditation(initial = 0) {
   return { ...view, onChange, input: meditationField }
 }
 
+describe('meditation countdown', () => {
+  it('sets a time with the chips and starts it', async () => {
+    const meditation = { countdown: null, secondsLeft: 0, start: jest.fn(), stop: jest.fn() }
+    const { user } = await renderUI(
+      <MeditationCard
+        minutes={0}
+        readOnly={false}
+        onChange={jest.fn()}
+        timer={{ date: '2026-03-10', meditation }}
+      />,
+    )
+    await user.press(screen.getByRole('button', { name: '+10m' }))
+    await user.press(screen.getByRole('button', { name: 'Start 10m' }))
+    expect(meditation.start).toHaveBeenCalledWith('2026-03-10', 10)
+  })
+})
+
 describe('MeditationCard', () => {
   it('adds and removes time with one tap', async () => {
     const { user, input } = await renderMeditation()
@@ -133,7 +150,13 @@ describe('EatCard', () => {
     const onChange = jest.fn()
     const { user } = await renderUI(
       <Stateful<Meals> initial={{ breakfast: null, lunch: null, dinner: null }} onChange={onChange}>
-        {(meals, change) => <EatCard meals={meals} readOnly={false} onChange={change} />}
+        {(meals, change) => <EatCard
+          meals={meals}
+          snacks={{ morningSnack: null, snack: null }}
+          readOnly={false}
+          onChange={change}
+          onSnacks={() => {}}
+        />}
       </Stateful>,
     )
 

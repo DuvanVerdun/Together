@@ -1,17 +1,21 @@
-import { useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { KeyboardAvoidingView, ScrollView, View, type HostInstance } from 'react-native'
 import { BlurTargetView, BlurView } from 'expo-blur'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { api, type Session } from '../api'
+import { MINUTES_PER_DAY } from '@shared/time'
+import { dayOn } from '@shared/stats'
 import { Celebration } from '../celebration/Celebration'
 import { useCelebration } from '../celebration/useCelebration'
 import { SCREENS, useKeyboardOpen, useScreen, useToday } from '../hooks'
 import { Icon } from '../Icon'
+import { registerPush, unregisterPush } from '../notifications'
 import { usePrefs } from '../prefs'
 import { Summary } from '../summary/Summary'
 import { Primary, Tap, Text } from '../ui'
 import { Wash } from '../Wash'
 import { useDays } from '../useDays'
+import { useMeditation } from '../useMeditation'
 import { useWork } from '../useWork'
 import { DayView } from './DayView'
 import { JournalView } from './JournalView'
@@ -21,7 +25,7 @@ const BAR_HEIGHT = 60
 
 /** The signed-in app: three screens, the two of you on top and the tabs below. */
 export function Shell({ session, onSignedOut }: { session: Session; onSignedOut: () => void }) {
-  const { t, theme } = usePrefs()
+  const { t, theme, language } = usePrefs()
   const insets = useSafeAreaInsets()
   const keyboardOpen = useKeyboardOpen()
   const blurTarget = useRef<HostInstance>(null)
@@ -40,8 +44,22 @@ export function Shell({ session, onSignedOut }: { session: Session; onSignedOut:
   const owner = readOnly ? session.partner : session.me
   const history = readOnly ? theirs : mine
   const celebration = useCelebration(session.me.id, mine.days, today)
+  const meditation = useMeditation(
+    session.me.id,
+    mine.state === 'ready',
+    t.timer.done,
+    (day, minutes) =>
+      mine.save(day, {
+        meditationMin: Math.min(MINUTES_PER_DAY, dayOn(mine.days, day).meditationMin + minutes),
+      }),
+  )
+
+  useEffect(() => {
+    registerPush(language)
+  }, [language])
 
   async function signOut() {
+    await unregisterPush()
     await api.logout().catch(() => {})
     onSignedOut()
   }
@@ -63,6 +81,7 @@ export function Shell({ session, onSignedOut }: { session: Session; onSignedOut:
         partner={session.partner}
         history={history}
         work={work}
+        meditation={meditation}
         readOnly={readOnly}
         date={date}
         today={today}

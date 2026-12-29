@@ -132,7 +132,7 @@ export function Rhythm({ days, today, period, sessions }: ViewProps & { sessions
             const text = `${t.meals[meal]}: ${good} ${t.ratings.good}, ${bad} ${t.ratings.bad}, ${skipped} ${t.ratings.skipped}`
             return (
               <View key={meal} style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-                <Text style={{ width: 84 }} numberOfLines={1}>
+                <Text style={{ width: 104 }} numberOfLines={1}>
                   {t.meals[meal]}
                 </Text>
                 <View

@@ -27,6 +27,18 @@ When the build ends, EAS prints a link. Open it on the phone, download the APK a
 
 The first build asks to create the project and an Android signing key. Say yes to both. Keep using the same Expo account so later builds update the installed app.
 
+## Notifications
+
+Your partner's cheers, finished habits, plan and journal reach the phone once Firebase is set up. It is free, and needed only once.
+
+1. At console.firebase.google.com create a project and add an Android app with the package `app.accpal`.
+2. Download its `google-services.json` into this folder and commit it.
+3. In Project settings, Service accounts, generate a new private key. Keep that file out of the repo.
+4. Run `npx eas-cli@latest credentials`, pick Android, then Google Service Account, and upload the key for push notifications (FCM V1).
+5. Deploy the server, then build a new APK and install it on both phones.
+
+The text of each notification goes through Expo and Google. The server also asks ExecutionOS for new work every 10 minutes.
+
 ## Develop
 
 ```powershell

@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { formatDuration, MINUTES_PER_DAY, parseDuration } from '../../shared/time'
 import { usePrefs } from '../prefs'
+import type { Meditation } from '../useMeditation'
+import { formatCountdown } from '../../shared/timer'
 import { Card } from './Card'
 
 const STEPS = [-1, 1, 5, 10]
@@ -9,13 +11,19 @@ interface Props {
   minutes: number
   readOnly: boolean
   onChange: (minutes: number) => void
+  /** Only for today: the chips then set a countdown instead of adding time. */
+  timer?: { meditation: Meditation; date: string }
 }
 
-/** Add time with a chip, or type the exact amount. */
-export function MeditationCard({ minutes, readOnly, onChange }: Props) {
+/** Set a countdown with the chips, or type the exact amount. */
+export function MeditationCard({ minutes, readOnly, onChange, timer }: Props) {
   const { t } = usePrefs()
   const [draft, setDraft] = useState<string | null>(null)
+  const [length, setLength] = useState(0)
   const typed = draft === null ? null : parseDuration(draft)
+  const running = timer?.meditation.countdown
+  const target = timer ? length : minutes
+  const change = timer ? setLength : onChange
 
   function commit() {
     if (typed !== null && typed !== minutes) onChange(typed)
@@ -44,20 +52,42 @@ export function MeditationCard({ minutes, readOnly, onChange }: Props) {
 
   return (
     <Card habit="meditation" done={minutes > 0} readOnly={readOnly} value={input}>
-      {!readOnly && (
+      {!readOnly && !running && (
         <div className="chips">
           {STEPS.map((step) => (
             <button
               key={step}
               className="chip"
-              disabled={step < 0 && minutes === 0}
-              onClick={() => onChange(clamp(minutes + step))}
+              disabled={step < 0 && target === 0}
+              onClick={() => change(clamp(target + step))}
             >
               {step < 0 ? '−' : '+'}
               {formatDuration(Math.abs(step))}
             </button>
           ))}
         </div>
+      )}
+      {!readOnly && timer && !running && (
+        <button
+          className="chip"
+          disabled={length === 0}
+          onClick={() => {
+            timer.meditation.start(timer.date, length)
+            setLength(0)
+          }}
+        >
+          {length === 0 ? t.timer.start : `${t.timer.start} ${formatDuration(length)}`}
+        </button>
+      )}
+      {!readOnly && running && (
+        <>
+          <p className="countdown" role="timer">
+            {formatCountdown(timer.meditation.secondsLeft)}
+          </p>
+          <button className="chip" onClick={timer.meditation.stop}>
+            {t.timer.stop}
+          </button>
+        </>
       )}
       <p className="field-hint" aria-live="polite">
         {draft === null ? '' : typed === null ? t.durationHint : `= ${formatDuration(typed)}`}

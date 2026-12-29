@@ -11,6 +11,16 @@ export const MEAL_RATINGS = ['good', 'bad', 'skipped'] as const
 export type MealRating = (typeof MEAL_RATINGS)[number]
 export type Meals = Record<Meal, MealRating | null>
 
+/** Optional: they never count towards the eating habit. */
+export const SNACKS = ['morningSnack', 'snack'] as const
+export type Snack = (typeof SNACKS)[number]
+export const SNACK_RATINGS = ['good', 'bad'] as const
+export type Snacks = Record<Snack, (typeof SNACK_RATINGS)[number] | null>
+
+/** Meals and snacks in the order of the day. */
+export const FOODS = ['breakfast', 'morningSnack', 'lunch', 'snack', 'dinner'] as const
+export type Food = (typeof FOODS)[number]
+
 /** The two lists you can write each day. */
 export const JOURNALS = ['gratitude', 'wins'] as const
 export type Journal = (typeof JOURNALS)[number]
@@ -29,6 +39,7 @@ export const PROOF_TYPES = ['image/webp', 'image/jpeg', 'image/png'] as const
 const minutes = z.number().int().min(0).max(MINUTES_PER_DAY)
 const clock = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/)
 const rating = z.enum(MEAL_RATINGS).nullable()
+const snackRating = z.enum(SNACK_RATINGS).nullable()
 const entries = z.array(z.string().max(JOURNAL_ITEM_MAX_LENGTH)).max(JOURNAL_MAX_ITEMS)
 const sleep = z
   .strictObject({ start: clock, end: clock })
@@ -39,6 +50,7 @@ export const dayPatchSchema = z
   .strictObject({
     sleep: sleep.nullable(),
     meals: z.strictObject({ breakfast: rating, lunch: rating, dinner: rating }),
+    snacks: z.strictObject({ morningSnack: snackRating, snack: snackRating }),
     activity: z.boolean(),
     activityNote: z.string().max(NOTE_MAX_LENGTH),
     meditationMin: minutes,
@@ -72,6 +84,7 @@ export function emptyDay(date: string): Day {
     workMin: 0,
     sleep: null,
     meals: { breakfast: null, lunch: null, dinner: null },
+    snacks: { morningSnack: null, snack: null },
     activity: false,
     activityNote: '',
     meditationMin: 0,
@@ -82,6 +95,16 @@ export function emptyDay(date: string): Day {
     proofs: [],
     cheered: false,
   }
+}
+
+/** How a meal or a snack was rated. */
+export function ratingOf(day: Day, food: Food): MealRating | null {
+  return food === 'morningSnack' || food === 'snack' ? day.snacks[food] : day.meals[food]
+}
+
+/** Whether anything was eaten or skipped, as far as the log says. */
+export function hasFood(day: Day): boolean {
+  return FOODS.some((food) => ratingOf(day, food))
 }
 
 /** Whether a habit counts as achieved on that day (drives progress and streaks). */

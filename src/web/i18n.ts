@@ -1,4 +1,4 @@
-import type { Habit, Journal, Meal, MealRating } from '../shared/day'
+import type { Food, Habit, Journal, MealRating } from '../shared/day'
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
 
@@ -92,11 +92,22 @@ const en = {
     unlink: 'Unlink',
   },
   durationHint: 'Type 8 or 1h 20m',
+  timer: {
+    start: 'Start',
+    stop: 'Stop',
+    done: 'Meditation finished',
+  },
   clear: 'Clear',
   bedtime: 'Bedtime',
   wakeUp: 'Wake up',
   lastNight: 'last night',
-  meals: { breakfast: 'Breakfast', lunch: 'Lunch', dinner: 'Dinner' } as Record<Meal, string>,
+  meals: {
+    breakfast: 'Breakfast',
+    morningSnack: 'Morning snack',
+    lunch: 'Lunch',
+    snack: 'Snack',
+    dinner: 'Dinner',
+  } as Record<Food, string>,
   ratings: { good: 'Healthy', bad: 'Junk', skipped: 'Skipped' } as Record<MealRating, string>,
   markDone: 'Did you move today?',
   done: 'Done',
@@ -297,11 +308,22 @@ const es: Dictionary = {
     unlink: 'Desvincular',
   },
   durationHint: 'Escribe 8 o 1h 20m',
+  timer: {
+    start: 'Empezar',
+    stop: 'Detener',
+    done: 'Meditación terminada',
+  },
   clear: 'Borrar',
   bedtime: 'A dormir',
   wakeUp: 'Despertar',
   lastNight: 'anoche',
-  meals: { breakfast: 'Desayuno', lunch: 'Almuerzo', dinner: 'Cena' },
+  meals: {
+    breakfast: 'Desayuno',
+    morningSnack: 'Media mañana',
+    lunch: 'Almuerzo',
+    snack: 'Merienda',
+    dinner: 'Cena',
+  },
   ratings: { good: 'Sana', bad: 'Chatarra', skipped: 'Omitida' },
   markDone: '¿Te moviste hoy?',
   done: 'Hecho',

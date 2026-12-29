@@ -13,6 +13,7 @@ import { formatDate } from '../format'
 import { Icon } from '../Icon'
 import { usePrefs } from '../prefs'
 import type { DaysApi } from '../useDays'
+import type { Meditation } from '../useMeditation'
 import type { WorkApi } from '../useWork'
 
 interface Props {
@@ -21,6 +22,7 @@ interface Props {
   partner: PublicUser
   history: DaysApi
   work: WorkApi
+  meditation: Meditation
   readOnly: boolean
   date: string
   today: string
@@ -29,7 +31,7 @@ interface Props {
 
 /** One day: the plan and the five habits. Only today's plan can be written. */
 export function DayView(props: Props) {
-  const { owner, partner, history, work, readOnly, date, today, onDateChange } = props
+  const { owner, partner, history, work, meditation, readOnly, date, today, onDateChange } = props
   const { t, language } = usePrefs()
   const day = dayOn(history.days, date)
   const relative = date === today ? t.today : date === addDays(today, -1) ? t.yesterday : null
@@ -124,8 +126,10 @@ export function DayView(props: Props) {
         />
         <EatCard
           meals={day.meals}
+          snacks={day.snacks}
           readOnly={readOnly}
           onChange={(meals) => history.save(date, { meals })}
+          onSnacks={(snacks) => history.save(date, { snacks })}
         />
         <ActivityCard
           done={day.activity}
@@ -139,6 +143,7 @@ export function DayView(props: Props) {
           minutes={day.meditationMin}
           readOnly={readOnly}
           onChange={(meditationMin) => history.save(date, { meditationMin })}
+          timer={date === today ? { meditation, date } : undefined}
         />
       </div>
     </div>

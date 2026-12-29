@@ -4,6 +4,7 @@ import type { WorkLink, WorkLinks } from '../shared/work'
 import { requireUser } from './auth'
 import type { AppContext, Env } from './env'
 import { readSessions } from './executionos'
+import { checkWork, later } from './notify'
 import { getAccounts } from './users'
 import { seal, unseal } from './vault'
 
@@ -44,7 +45,7 @@ async function listLinks(env: Env): Promise<WorkLinks> {
  * open apps from asking at once. A failed check keeps the last copy, and nothing is saved if
  * the key changed meanwhile.
  */
-async function sync(env: Env, userId: string) {
+export async function sync(env: Env, userId: string) {
   const now = Date.now()
   const claimed = await env.DB.prepare(
     `UPDATE executionos_links SET checked_at = ?1
@@ -74,6 +75,7 @@ export const work = new Hono<AppContext>()
   .get('/', async (c) => c.json({ links: await listLinks(c.env) }))
   .post('/sync', async (c) => {
     await Promise.all(getAccounts(c.env).map(({ id }) => sync(c.env, id)))
+    await later(c, checkWork(c.env))
     return c.json({ links: await listLinks(c.env) })
   })
   .put('/link', async (c) => {

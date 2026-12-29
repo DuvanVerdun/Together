@@ -1,5 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { api, type Session } from '../api'
+import { MINUTES_PER_DAY } from '../../shared/time'
+import { dayOn } from '../../shared/stats'
 import { Celebration } from '../celebration/Celebration'
 import { useCelebration } from '../celebration/useCelebration'
 import { SCREENS, useMediaQuery, useScreen, useToday } from '../hooks'
@@ -8,6 +10,7 @@ import { Logo } from '../Logo'
 import { usePrefs } from '../prefs'
 import { Summary } from '../summary/Summary'
 import { useDays } from '../useDays'
+import { useMeditation } from '../useMeditation'
 import { useWork } from '../useWork'
 import { DayView } from './DayView'
 import { JournalView } from './JournalView'
@@ -36,6 +39,14 @@ export function Shell({ session, onSignedOut }: { session: Session; onSignedOut:
   const owner = readOnly ? session.partner : session.me
   const history = readOnly ? theirs : mine
   const celebration = useCelebration(session.me.id, mine.days, today)
+  const meditation = useMeditation(
+    session.me.id,
+    mine.state === 'ready',
+    (day, minutes) =>
+      mine.save(day, {
+        meditationMin: Math.min(MINUTES_PER_DAY, dayOn(mine.days, day).meditationMin + minutes),
+      }),
+  )
 
   async function signOut() {
     await api.logout()
@@ -83,6 +94,7 @@ export function Shell({ session, onSignedOut }: { session: Session; onSignedOut:
         partner={session.partner}
         history={history}
         work={work}
+        meditation={meditation}
         readOnly={readOnly}
         date={date}
         today={today}

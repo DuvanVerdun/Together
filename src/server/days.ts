@@ -6,74 +6,12 @@ import {
   dayPatchSchema,
   emptyDay,
   type DayPatch,
-  type LoggedDay,
-  type MealRating,
-  type ProofKind,
 } from '../shared/day'
 import { requireUser } from './auth'
 import type { AppContext } from './env'
+import { dayChanged, later, notifyOnce } from './notify'
+import { listDays } from './store'
 import { getAccounts } from './users'
-
-interface DayRow {
-  date: string
-  sleep_start: string | null
-  sleep_end: string | null
-  breakfast: MealRating | null
-  lunch: MealRating | null
-  dinner: MealRating | null
-  activity: number
-  activity_note: string
-  meditation_min: number
-  plan: string
-  plan_done: number
-  cheered: number
-  gratitude: string
-  wins: string
-}
-
-/** Never throws: a damaged list reads as empty rather than hiding the whole day. */
-function readEntries(json: string | null | undefined): string[] {
-  try {
-    const list: unknown = JSON.parse(json ?? '[]')
-    return Array.isArray(list) ? list.filter((item): item is string => typeof item === 'string') : []
-  } catch {
-    return []
-  }
-}
-
-function toDay(row: DayRow, proofs: ProofKind[]): LoggedDay {
-  return {
-    date: row.date,
-    sleep: row.sleep_start && row.sleep_end ? { start: row.sleep_start, end: row.sleep_end } : null,
-    meals: { breakfast: row.breakfast, lunch: row.lunch, dinner: row.dinner },
-    activity: row.activity === 1,
-    activityNote: row.activity_note,
-    meditationMin: row.meditation_min,
-    plan: row.plan,
-    planDone: row.plan_done === 1 && row.plan !== '',
-    gratitude: readEntries(row.gratitude),
-    wins: readEntries(row.wins),
-    proofs,
-    cheered: row.cheered === 1,
-  }
-}
-
-async function listDays(db: D1Database, userId: string, from: string, to: string) {
-  const range = 'user_id = ? AND date BETWEEN ? AND ?'
-  const [days, proofs] = await Promise.all([
-    db.prepare(`SELECT * FROM days WHERE ${range} ORDER BY date`).bind(userId, from, to).all<DayRow>(),
-    db
-      .prepare(`SELECT date, kind FROM proofs WHERE ${range}`)
-      .bind(userId, from, to)
-      .all<{ date: string; kind: ProofKind }>(),
-  ])
-  return days.results.map((row) =>
-    toDay(
-      row,
-      proofs.results.filter((p) => p.date === row.date).map((p) => p.kind),
-    ),
-  )
-}
 
 /**
  * Writes only the columns in the patch, never names taken from user input.
@@ -86,6 +24,10 @@ async function saveDay(db: D1Database, userId: string, date: string, patch: DayP
     columns.sleep_end = patch.sleep?.end ?? null
   }
   if (patch.meals !== undefined) Object.assign(columns, patch.meals)
+  if (patch.snacks !== undefined) {
+    columns.morning_snack = patch.snacks.morningSnack
+    columns.snack = patch.snacks.snack
+  }
   if (patch.activity !== undefined) columns.activity = patch.activity ? 1 : 0
   if (patch.activityNote !== undefined) columns.activity_note = patch.activityNote.trim()
   if (patch.meditationMin !== undefined) columns.meditation_min = patch.meditationMin
@@ -152,6 +94,9 @@ export const days = new Hono<AppContext>()
 
     const partner = getAccounts(c.env).find((a) => a.id !== c.var.userId)!
     await saveCheer(c.env.DB, partner.id, date, c.req.method === 'PUT')
+    if (c.req.method === 'PUT') {
+      await later(c, notifyOnce(c.env, c.var.userId, date, 'cheer', { kind: 'cheer' }))
+    }
     return c.body(null, 204)
   })
   .patch('/:date', async (c) => {
@@ -160,7 +105,11 @@ export const days = new Hono<AppContext>()
     if (!isLoggableDate(date) || !patch.success) return c.json({ error: 'Invalid request' }, 400)
     if (touchesPastDay(date, patch.data)) return c.json({ error: 'Past days are read only' }, 403)
 
+    const [before = emptyDay(date)] = await listDays(c.env.DB, c.var.userId, date, date)
     await saveDay(c.env.DB, c.var.userId, date, patch.data)
-    const [day] = await listDays(c.env.DB, c.var.userId, date, date)
-    return c.json({ day: day ?? emptyDay(date) })
+    const [day = emptyDay(date)] = await listDays(c.env.DB, c.var.userId, date, date)
+    if (isWritableDate(date, new Date().toISOString().slice(0, 10))) {
+      await later(c, dayChanged(c.env, c.var.userId, before, day, patch.data))
+    }
+    return c.json({ day })
   })
