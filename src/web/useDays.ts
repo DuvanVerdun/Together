@@ -16,8 +16,8 @@ export interface DaysApi {
   failed: boolean
   reload: () => void
   save: (date: string, patch: DayPatch) => void
-  /** Only for your partner's history: your cheer on one of their days. */
-  cheer: (date: string, cheered: boolean) => void
+  /** Only for your partner's history: your cheer on one of their days. It can't be taken back. */
+  cheer: (date: string) => void
 }
 
 /**
@@ -76,11 +76,11 @@ export function useDays(userId: string, today: string, sessions = NO_SESSIONS): 
         (day) => ({ ...day, ...patch }),
         () => api.saveDay(date, patch),
       ),
-    cheer: (date, cheered) =>
+    cheer: (date) =>
       change(
         date,
-        (day) => ({ ...day, cheered }),
-        () => api.cheer(date, cheered),
+        (day) => ({ ...day, cheered: true }),
+        () => api.cheer(date),
       ),
   }
 }
