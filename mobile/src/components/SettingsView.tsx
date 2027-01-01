@@ -140,7 +140,7 @@ export function SettingsView({ me, onSignOut }: { me: PublicUser; onSignOut: () 
         current={color}
         name={(option) => t[option]}
         onToggle={toggleColor}
-        preview={(option) => <Logo size={52} color={themeFor(option, mode).accent} />}
+        preview={(option) => <Logo size={52} sweep={themeFor(option, mode).sweep} />}
       />
       <Choice
         icon="globe"

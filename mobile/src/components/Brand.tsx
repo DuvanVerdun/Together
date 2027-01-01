@@ -15,7 +15,7 @@ export function Brand({ size = 26 }: { size?: number }) {
         gap: size * 0.28,
       }}
     >
-      <Logo color={theme.accent} size={size * 0.91} />
+      <Logo sweep={theme.sweep} size={size * 0.91} />
       <Text display weight={500} size={size}>
         Together
       </Text>

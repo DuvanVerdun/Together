@@ -64,7 +64,7 @@ export function Opening({ ready, offline, onRetry, onDone }: Props) {
         <Wash />
       </Animated.View>
       <Animated.View style={[styles.middle, move(0, LOGO_UP)]}>
-        <Logo color={theme.accent} size={LOGO_SIZE} />
+        <Logo sweep={theme.sweep} size={LOGO_SIZE} />
       </Animated.View>
       <Animated.View style={[styles.middle, { opacity: name }, move(NAME_DOWN + 10, NAME_DOWN)]}>
         <Text display weight={500} size={NAME_SIZE}>
