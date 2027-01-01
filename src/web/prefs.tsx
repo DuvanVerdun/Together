@@ -61,7 +61,7 @@ export function PrefsProvider({ children }: { children: ReactNode }) {
     document
       .querySelector('meta[name="theme-color"]')
       ?.setAttribute('content', BAR_COLORS[color][mode])
-    document.querySelector('link[rel="icon"]')?.setAttribute('href', `/icons/${color}-${mode}.svg`)
+    document.querySelector('link[rel="icon"]')?.setAttribute('href', `/icons/${color}-${mode}.svg?v=2`)
   }, [mode, color])
 
   useEffect(() => {
