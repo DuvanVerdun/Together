@@ -1,5 +1,5 @@
-import { useRef, useState, type ReactNode } from 'react'
-import { Modal, Pressable, StyleSheet, View, useWindowDimensions, type HostInstance } from 'react-native'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { Animated, Easing, Modal, Pressable, StyleSheet, View, useWindowDimensions, type HostInstance } from 'react-native'
 import type { IconName } from '../Icon'
 import { usePrefs } from '../prefs'
 import { GhostIcon } from '../ui'
@@ -21,7 +21,23 @@ export function Menu({ children, ...button }: Props) {
   const { width } = useWindowDimensions()
   const anchor = useRef<HostInstance>(null)
   const [place, setPlace] = useState<{ top: number; right: number } | null>(null)
-  const close = () => setPlace(null)
+  /** 0 is shut, 1 is open. */
+  const progress = useRef(new Animated.Value(0)).current
+
+  function move(toValue: 0 | 1, onEnd?: () => void) {
+    Animated.timing(progress, {
+      toValue,
+      duration: 300,
+      easing: Easing.inOut(Easing.ease),
+      useNativeDriver: true,
+    }).start(({ finished }) => finished && onEnd?.())
+  }
+
+  const close = () => move(0, () => setPlace(null))
+
+  useEffect(() => {
+    if (place) move(1)
+  }, [place])
 
   function open() {
     anchor.current?.measureInWindow((x, y, w, h) => setPlace({ top: y + h + 6, right: width - (x + w) }))
@@ -30,10 +46,10 @@ export function Menu({ children, ...button }: Props) {
   return (
     <View ref={anchor} collapsable={false}>
       <GhostIcon {...button} size={20} onPress={open} />
-      <Modal transparent animationType="fade" visible={place !== null} onRequestClose={close}>
+      <Modal transparent animationType="none" visible={place !== null} onRequestClose={close}>
         <Pressable accessibilityLabel={t.close} style={StyleSheet.absoluteFill} onPress={close} />
         {place && (
-          <View
+          <Animated.View
             style={{
               position: 'absolute',
               top: place.top,
@@ -45,10 +61,17 @@ export function Menu({ children, ...button }: Props) {
               borderColor: theme.line,
               backgroundColor: theme.bg,
               elevation: 8,
+              opacity: progress,
+              transformOrigin: 'top right',
+              transform: [
+                { translateX: progress.interpolate({ inputRange: [0, 1], outputRange: [8, 0] }) },
+                { translateY: progress.interpolate({ inputRange: [0, 1], outputRange: [-12, 0] }) },
+                { scale: progress.interpolate({ inputRange: [0, 1], outputRange: [0.6, 1] }) },
+              ],
             }}
           >
             {children(close)}
-          </View>
+          </Animated.View>
         )}
       </Modal>
     </View>

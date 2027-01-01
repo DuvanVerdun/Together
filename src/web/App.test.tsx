@@ -3,14 +3,14 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { addDays, toISODate } from '../shared/dates'
 import { emptyDay } from '../shared/day'
 import { App } from './App'
-import { formatDate } from './format'
+import { formatDayTitle } from './format'
 import { duvanos, GOOD_KEY, installFakeApi, linked, rulitos } from './test/fakeApi'
 import { renderUI } from './test/render'
 
 const today = toISODate(new Date())
 const yesterday = addDays(today, -1)
-const dateTitle = (date: string) =>
-  formatDate(date, 'en', { weekday: 'long', month: 'long', day: 'numeric' })
+/** The day's title on a phone, where it is short. */
+const dateTitle = (date: string) => formatDayTitle(date, 'en', true)
 
 afterEach(() => {
   vi.unstubAllGlobals()
@@ -143,7 +143,7 @@ describe('logging', () => {
     await workCard()
 
     await user.click(button('Previous day'))
-    await heading(dateTitle(yesterday))
+    await heading(formatDayTitle(yesterday, 'en'))
 
     const plan = card('Plan')
     expect(await plan.findByText('Study React')).toBeInTheDocument()
@@ -542,6 +542,12 @@ describe('navigation', () => {
 
     await user.click(button('Period: 7 days'))
     await user.click(button('All time'))
+    expect(screen.queryByRole('button', { name: 'All time' })).not.toBeInTheDocument()
+
+    await user.click(button('Period: All time'))
+    expect(button('7 days')).toBeInTheDocument()
+    await user.click(card('Plans done').getByText('May 2020'))
+    expect(screen.queryByRole('button', { name: '7 days' })).not.toBeInTheDocument()
 
     expect(card('Plans done').getByText('May 2020')).toBeInTheDocument()
   })

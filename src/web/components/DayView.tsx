@@ -7,12 +7,12 @@ import { MeditationCard } from '../cards/MeditationCard'
 import { PlanCard } from '../cards/PlanCard'
 import { SleepCard } from '../cards/SleepCard'
 import { WorkCard } from '../cards/WorkCard'
-import { formatDate } from '../format'
 import { Icon } from '../Icon'
 import { usePrefs } from '../prefs'
 import type { DaysApi } from '../useDays'
 import type { Meditation } from '../useMeditation'
 import type { WorkApi } from '../useWork'
+import { DateTitle } from './DateTitle'
 
 interface Props {
   owner: PublicUser
@@ -30,17 +30,14 @@ interface Props {
 /** One day: the plan and the five habits. Only today's plan can be written. */
 export function DayView(props: Props) {
   const { owner, partner, history, work, meditation, readOnly, date, today, onDateChange } = props
-  const { t, language } = usePrefs()
+  const { t } = usePrefs()
   const day = dayOn(history.days, date)
-  const title = formatDate(date, language, { weekday: 'long', month: 'long', day: 'numeric' })
 
   return (
     <div className="day">
       <header className="page-header">
         <div>
-          <h1>
-            <button onClick={() => onDateChange(today)}>{title}</button>
-          </h1>
+          <DateTitle date={date} onPress={() => onDateChange(today)} />
           {readOnly && <p>{t.readOnly}</p>}
           {isPerfect(day) && (
             <p className="perfect">
@@ -49,6 +46,8 @@ export function DayView(props: Props) {
           )}
           {readOnly && (
             <button
+              // A new button, so the browser drops the hand cursor without waiting for the mouse to move.
+              key={String(day.cheered)}
               className="chip cheer"
               aria-pressed={day.cheered}
               disabled={day.cheered}

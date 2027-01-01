@@ -615,10 +615,6 @@
   .bento {
     --span-third: 6;
   }
-  .desktop .screen[data-screen='summary'] {
-    scrollbar-width: thin;
-    scrollbar-color: var(--line) transparent;
-  }
 }
 @media (min-width: 1240px) {
   .bento {

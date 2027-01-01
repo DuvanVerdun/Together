@@ -58,6 +58,9 @@ export function useScreen(): [Screen, (screen: Screen) => void] {
   ]
 }
 
+/** Wide enough for the sidebar. */
+export const DESKTOP_QUERY = '(min-width: 900px)'
+
 export function useMediaQuery(query: string): boolean {
   return useSyncExternalStore(
     (onChange) => {
