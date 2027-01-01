@@ -9,7 +9,7 @@ Needs Node 22.13 or newer. This also turns on the checks before each commit and 
 
 ```powershell
 npm install
-npm install --prefix mobile
+cd mobile; npm install; cd ..
 ```
 
 ```powershell
