@@ -15,6 +15,8 @@ export interface Theme {
   error: string
   washes: [string, string, string]
   washStrength: number
+  /** The gradient across the logo. */
+  sweep: [string, string, string, string]
   /** Phone bar icons: dark ones on a light screen. */
   bars: 'dark' | 'light'
 }
@@ -45,6 +47,7 @@ const themes: Record<Color, Record<Mode, Theme>> = {
       second: '#d6701f',
       error: '#c0262d',
       washes: ['#a6c6ff', '#cdb8ff', '#ffc7a3'],
+      sweep: ['#1a62ff', '#8f6bff', '#ff4f8b', '#ffb27a'],
       bars: 'dark',
     },
     dark: {
@@ -60,6 +63,7 @@ const themes: Record<Color, Record<Mode, Theme>> = {
       second: '#c4772f',
       error: '#ff7a7f',
       washes: ['#1a2f5c', '#2d2160', '#4a2414'],
+      sweep: ['#74b2ff', '#a78bfa', '#ff86b2', '#f0a070'],
       bars: 'light',
     },
   },
@@ -78,6 +82,7 @@ const themes: Record<Color, Record<Mode, Theme>> = {
       second: '#6d5ce7',
       error: '#b3141c',
       washes: ['#ffb0cd', '#dcb8ff', '#ffcba0'],
+      sweep: ['#7c5cff', '#dd267b', '#f05571', '#ffb27a'],
       bars: 'dark',
     },
     dark: {
@@ -93,6 +98,7 @@ const themes: Record<Color, Record<Mode, Theme>> = {
       second: '#7b74e0',
       error: '#ff7a7f',
       washes: ['#5a1f3a', '#3a1f58', '#4a2a14'],
+      sweep: ['#a59dff', '#f674ac', '#fa8191', '#f0a070'],
       bars: 'light',
     },
   },

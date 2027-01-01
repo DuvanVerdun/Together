@@ -16,6 +16,10 @@
   --wash-1: #a6c6ff;
   --wash-2: #cdb8ff;
   --wash-3: #ffc7a3;
+  --sweep-1: #1a62ff;
+  --sweep-2: #8f6bff;
+  --sweep-3: #ff4f8b;
+  --sweep-4: #ffb27a;
   --wash-strength: 1;
   --display: 'EB Garamond Variable', Georgia, 'Times New Roman', serif;
 }
@@ -36,6 +40,10 @@
   --wash-1: #1a2f5c;
   --wash-2: #2d2160;
   --wash-3: #4a2414;
+  --sweep-1: #74b2ff;
+  --sweep-2: #a78bfa;
+  --sweep-3: #ff86b2;
+  --sweep-4: #f0a070;
   --wash-strength: 0.8;
 }
 :root[data-color='pink'] {
@@ -51,6 +59,10 @@
   --wash-1: #ffb0cd;
   --wash-2: #dcb8ff;
   --wash-3: #ffcba0;
+  --sweep-1: #7c5cff;
+  --sweep-2: #dd267b;
+  --sweep-3: #f05571;
+  --sweep-4: #ffb27a;
 }
 :root[data-color='pink'][data-mode='dark'] {
   --bg: #140c10;
@@ -65,6 +77,10 @@
   --wash-1: #5a1f3a;
   --wash-2: #3a1f58;
   --wash-3: #4a2a14;
+  --sweep-1: #a59dff;
+  --sweep-2: #f674ac;
+  --sweep-3: #fa8191;
+  --sweep-4: #f0a070;
 }
 
 * {
@@ -74,8 +90,8 @@
 ::before,
 ::after {
   transition-property:
-    color, background-color, border-color, box-shadow, opacity, filter, fill, stroke, transform,
-    translate, rotate, scale;
+    color, background-color, border-color, box-shadow, opacity, filter, fill, stroke, stop-color,
+    transform, translate, rotate, scale;
   transition-duration: 0.3s;
   transition-timing-function: ease;
 }
@@ -281,7 +297,6 @@ fieldset:disabled button[aria-pressed='true'] {
   width: 0.91em;
   height: 0.91em;
   flex: none;
-  color: var(--accent);
 }
 /** A thin scrollbar with no arrow buttons. */
 .slim-scroll::-webkit-scrollbar {
@@ -411,7 +426,6 @@ fieldset:disabled button[aria-pressed='true'] {
 .opening-logo {
   width: var(--logo);
   height: var(--logo);
-  color: var(--accent);
   transform: translate(-50%, calc(-50% + var(--logo-up)));
 }
 .opening-name {

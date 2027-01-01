@@ -661,10 +661,16 @@
 }
 .color-preview {
   display: flex;
-  color: #1a62ff;
+  --sweep-1: #1a62ff;
+  --sweep-2: #8f6bff;
+  --sweep-3: #ff4f8b;
+  --sweep-4: #ffb27a;
 }
 .color-preview[data-preview='pink'] {
-  color: #e8206c;
+  --sweep-1: #7c5cff;
+  --sweep-2: #dd267b;
+  --sweep-3: #f05571;
+  --sweep-4: #ffb27a;
 }
 .color-preview svg {
   width: 52px;
