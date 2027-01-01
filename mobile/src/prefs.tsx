@@ -4,9 +4,9 @@ import { dictionaries, type Dictionary, type Language } from '@web/i18n'
 import { storage } from './storage'
 import { themeFor, type Color, type Mode, type Theme } from './theme'
 
-const MODES = ['light', 'dark'] as const
-const COLORS = ['blue', 'pink'] as const
-const LANGUAGES = ['en', 'es'] as const
+export const MODES = ['light', 'dark'] as const
+export const COLORS = ['blue', 'pink'] as const
+export const LANGUAGES = ['en', 'es'] as const
 
 const MODE_KEY = 'together.mode'
 const COLOR_KEY = 'together.color'

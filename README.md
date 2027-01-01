@@ -56,7 +56,8 @@ data has no work time: that only comes from ExecutionOS.
 - **You two**: tap a name to see that person's screens (read only). The ring and numbers show their
   progress without leaving yours.
 - **Getting around**: on a phone, a floating bar with one icon per screen. On a computer, the sidebar.
-- **Settings**: light or dark, blue or pink, English or Spanish. Saved on each device. Rulitos
+- **Settings**: its own screen, with light or dark, blue or pink, English or Spanish, and sign out.
+  Saved on each device. Rulitos
   starts in pink.
 
 ## Playing together

@@ -16,12 +16,12 @@ import { DayView } from './DayView'
 import { JournalView } from './JournalView'
 import { Duo } from './Duo'
 import { People } from './People'
-import { Settings, SettingsMenu } from './Settings'
+import { SettingsView } from './SettingsView'
 import './layout.css'
 
 export const DESKTOP_QUERY = '(min-width: 900px)'
 
-/** The signed-in app: three screens, in a desktop or mobile layout. */
+/** The signed-in app: four screens, in a desktop or mobile layout. */
 export function Shell({ session, onSignedOut }: { session: Session; onSignedOut: () => void }) {
   const { t } = usePrefs()
   const today = useToday()
@@ -80,7 +80,9 @@ export function Shell({ session, onSignedOut }: { session: Session; onSignedOut:
   ))
 
   let content: ReactNode
-  if (history.state === 'loading') {
+  if (screen === 'settings') {
+    content = <SettingsView me={session.me} onSignOut={signOut} />
+  } else if (history.state === 'loading') {
     content = <p className="muted">{t.loading}</p>
   } else if (history.state === 'error') {
     content = (
@@ -146,7 +148,6 @@ export function Shell({ session, onSignedOut }: { session: Session; onSignedOut:
           </p>
           <nav className="side-nav">{navigation}</nav>
           {people}
-          <Settings onSignOut={signOut} />
         </aside>
         <main className="screen" data-screen={screen} aria-label={t[screen]}>
           {content}
@@ -172,7 +173,6 @@ export function Shell({ session, onSignedOut }: { session: Session; onSignedOut:
           today={today}
           onSelect={setViewing}
         />
-        <SettingsMenu onSignOut={signOut} />
       </header>
       <main className="screen" data-screen={screen} aria-label={t[screen]}>
         {content}

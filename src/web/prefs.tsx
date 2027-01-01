@@ -1,8 +1,9 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 import { dictionaries, type Dictionary, type Language } from './i18n'
 
-const MODES = ['light', 'dark'] as const
-const COLORS = ['blue', 'pink'] as const
+export const MODES = ['light', 'dark'] as const
+export const COLORS = ['blue', 'pink'] as const
+export const LANGUAGES = ['en', 'es'] as const
 export type Mode = (typeof MODES)[number]
 export type Color = (typeof COLORS)[number]
 
@@ -47,7 +48,7 @@ export function PrefsProvider({ children }: { children: ReactNode }) {
   const [defaultColor, setDefaultColor] = useState<Color>('blue')
   const [language, setLanguage] = useState<Language>(
     () =>
-      saved(LANGUAGE_KEY, ['en', 'es'] as const) ??
+      saved(LANGUAGE_KEY, LANGUAGES) ??
       (navigator.language.startsWith('es') ? 'es' : 'en'),
   )
   const mode = chosenMode ?? systemMode()
@@ -77,7 +78,7 @@ export function PrefsProvider({ children }: { children: ReactNode }) {
     t: dictionaries[language],
     toggleMode: () => choose(MODE_KEY, setMode, other(MODES, mode)),
     toggleColor: () => choose(COLOR_KEY, setColor, other(COLORS, color)),
-    toggleLanguage: () => choose(LANGUAGE_KEY, setLanguage, other(['en', 'es'] as const, language)),
+    toggleLanguage: () => choose(LANGUAGE_KEY, setLanguage, other(LANGUAGES, language)),
     setDefaultColor,
   }
   return <PrefsContext.Provider value={value}>{children}</PrefsContext.Provider>

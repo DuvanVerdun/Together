@@ -6,7 +6,7 @@ It reuses the web app's shared code from `../src/shared`, plus `../src/web/i18n.
 
 ## Screens
 
-Today, Journal and Summary (same as the web app). The journal and the plan can only be written
+Today, Journal, Summary and Settings (same as the web app). The journal and the plan can only be written
 for today; past days are read only. Deploy the server first: a build that is newer than the server
 cannot save a journal.
 

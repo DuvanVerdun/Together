@@ -9,7 +9,6 @@ import { usePrefs } from '../prefs'
 import type { DaysApi } from '../useDays'
 import { Tap, Text } from '../ui'
 import { Brand } from './Brand'
-import { SettingsMenu } from './Settings'
 
 export const HEADER_HEIGHT = 72
 const AVATAR = 40
@@ -43,11 +42,10 @@ interface Props {
   selected: string
   today: string
   onSelect: (userId: string) => void
-  onSignOut: () => void
 }
 
-/** The logo and the name, your streak together, the two of you overlapped, and the settings. */
-export function Header({ blurTarget, top, people, selected, today, onSelect, onSignOut }: Props) {
+/** The logo and the name, your streak together and the two of you overlapped. */
+export function Header({ blurTarget, top, people, selected, today, onSelect }: Props) {
   const { t, theme } = usePrefs()
   const [first, second] = people
   const ready = people.every(({ history }) => history.state === 'ready')
@@ -115,9 +113,6 @@ export function Header({ blurTarget, top, people, selected, today, onSelect, onS
             </Tap>
           )
         })}
-      </View>
-      <View style={{ marginRight: -8 }}>
-        <SettingsMenu onSignOut={onSignOut} />
       </View>
     </BlurView>
   )
