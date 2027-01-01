@@ -32,13 +32,7 @@ export function DayView(props: Props) {
   const { owner, partner, history, work, meditation, readOnly, date, today, onDateChange } = props
   const { t, language } = usePrefs()
   const day = dayOn(history.days, date)
-  const relative = date === today ? t.today : date === addDays(today, -1) ? t.yesterday : null
-  const title = relative ?? formatDate(date, language, { weekday: 'long' })
-  const subtitle = formatDate(date, language, {
-    weekday: relative ? 'long' : undefined,
-    month: 'long',
-    day: 'numeric',
-  })
+  const title = formatDate(date, language, { weekday: 'long', month: 'long', day: 'numeric' })
 
   return (
     <div className="day">
@@ -47,10 +41,7 @@ export function DayView(props: Props) {
           <h1>
             <button onClick={() => onDateChange(today)}>{title}</button>
           </h1>
-          <p>
-            {subtitle}
-            {readOnly && ` · ${t.readOnly}`}
-          </p>
+          {readOnly && <p>{t.readOnly}</p>}
           {isPerfect(day) && (
             <p className="perfect">
               <Icon name="star" size={16} /> {t.perfectDay}

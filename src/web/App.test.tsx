@@ -3,10 +3,14 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { addDays, toISODate } from '../shared/dates'
 import { emptyDay } from '../shared/day'
 import { App } from './App'
+import { formatDate } from './format'
 import { duvanos, GOOD_KEY, installFakeApi, linked, rulitos } from './test/fakeApi'
 import { renderUI } from './test/render'
 
 const today = toISODate(new Date())
+const yesterday = addDays(today, -1)
+const dateTitle = (date: string) =>
+  formatDate(date, 'en', { weekday: 'long', month: 'long', day: 'numeric' })
 
 afterEach(() => {
   vi.unstubAllGlobals()
@@ -39,7 +43,7 @@ describe('signing in', () => {
     await user.clear(screen.getByLabelText('Password'))
     await user.type(screen.getByLabelText('Password'), 'right')
     await user.click(button('Sign in'))
-    expect(await heading('Today')).toBeInTheDocument()
+    expect(await heading(dateTitle(today))).toBeInTheDocument()
   })
 
   it('signs out from the settings menu', async () => {
@@ -101,12 +105,12 @@ describe('logging', () => {
     await user.click(button('Previous day'))
     await user.click(card('Meditation').getByRole('button', { name: '+1m' }))
 
-    expect(await heading('Yesterday')).toBeInTheDocument()
+    expect(await heading(dateTitle(yesterday))).toBeInTheDocument()
     await waitFor(() => expect(server.saved).toHaveLength(1))
     expect(server.saved[0]!.date < today).toBe(true)
 
-    await user.click(button('Yesterday'))
-    expect(await heading('Today')).toBeInTheDocument()
+    await user.click(button(dateTitle(yesterday)))
+    expect(await heading(dateTitle(today))).toBeInTheDocument()
   })
 
   it('writes the plan, checks it and saves both', async () => {
@@ -131,7 +135,6 @@ describe('logging', () => {
 
   it('keeps a past plan read only', async () => {
     useDesktopScreen()
-    const yesterday = addDays(today, -1)
     installFakeApi({
       signedInAs: duvanos,
       days: { [duvanos.id]: [{ ...emptyDay(yesterday), plan: 'Study React' }] },
@@ -140,7 +143,7 @@ describe('logging', () => {
     await workCard()
 
     await user.click(button('Previous day'))
-    await heading('Yesterday')
+    await heading(dateTitle(yesterday))
 
     const plan = card('Plan')
     expect(await plan.findByText('Study React')).toBeInTheDocument()
@@ -154,7 +157,7 @@ describe('logging', () => {
     await workCard()
 
     await user.click(button('Journal'))
-    expect(await heading('Journal')).toBeInTheDocument()
+    expect(await screen.findByRole('main', { name: 'Journal' })).toBeInTheDocument()
     expect(window.location.hash).toBe('#journal')
 
     await user.type(card("I'm grateful for...").getByRole('textbox'), 'My family{Enter}Coffee')
@@ -172,7 +175,6 @@ describe('logging', () => {
 
   it('shows past journal days read only', async () => {
     useDesktopScreen()
-    const yesterday = addDays(today, -1)
     installFakeApi({
       signedInAs: duvanos,
       days: { [duvanos.id]: [{ ...emptyDay(yesterday), gratitude: ['Sunny day'], wins: [] }] },
@@ -180,7 +182,7 @@ describe('logging', () => {
     const { user } = renderUI(<App />)
     await workCard()
     await user.click(button('Journal'))
-    await heading('Journal')
+    await screen.findByRole('main', { name: 'Journal' })
 
     await user.click(button('Previous day'))
 
@@ -364,7 +366,6 @@ describe('playing together', () => {
   })
 
   it('shares one flame, lit once both did three habits today', async () => {
-    const yesterday = addDays(today, -1)
     const server = installFakeApi({
       signedInAs: duvanos,
       days: {
@@ -452,7 +453,7 @@ describe('accountability pal', () => {
     const { user } = renderUI(<App />)
     await workCard()
     await user.click(button('Journal'))
-    await heading('Journal')
+    await screen.findByRole('main', { name: 'Journal' })
 
     await user.click(button(/Rulitos/))
 
@@ -496,6 +497,19 @@ describe('preferences', () => {
 })
 
 describe('navigation', () => {
+  it('shows only icons on a phone, each with its name for screen readers', async () => {
+    installFakeApi({ signedInAs: duvanos })
+    const { user } = renderUI(<App />)
+    await workCard()
+
+    const bar = within(screen.getByRole('navigation'))
+    expect(bar.getAllByRole('button').map((item) => item.textContent)).toEqual(['', '', ''])
+
+    await user.click(bar.getByRole('button', { name: 'Journal' }))
+    expect(await heading(dateTitle(today))).toBeInTheDocument()
+    expect(window.location.hash).toBe('#journal')
+  })
+
   it('gives each screen its own focus on desktop', async () => {
     useDesktopScreen()
     installFakeApi({ signedInAs: duvanos })
@@ -525,6 +539,7 @@ describe('navigation', () => {
     const { user } = renderUI(<App />)
     await screen.findByRole('region', { name: 'Plans done' })
 
+    await user.click(button('Period: 7 days'))
     await user.click(button('All time'))
 
     expect(card('Plans done').getByText('May 2020')).toBeInTheDocument()

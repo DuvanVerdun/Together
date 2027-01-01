@@ -3,45 +3,22 @@
   flex-direction: column;
   gap: 12px;
 }
-.summary .page-header {
-  flex-wrap: wrap;
-  margin-bottom: 4px;
+.summary-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.summary-bar .row {
+  justify-content: space-between;
+}
+.summary-bar .row .icon {
+  color: var(--accent);
 }
 
 .summary-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 12px;
-}
-
-.segmented {
-  display: flex;
-  gap: 2px;
-  padding: 3px;
-  background: var(--line);
-  border-radius: 12px;
-}
-.segmented button {
-  min-height: 32px;
-  padding: 0 12px;
-  background: transparent;
-  border-radius: 9px;
-  color: var(--muted);
-  font-size: 13px;
-  font-weight: 500;
-  white-space: nowrap;
-}
-.segmented button[aria-pressed='true'] {
-  background: var(--surface);
-  color: var(--text);
-}
-@media (max-width: 480px) {
-  .segmented {
-    width: 100%;
-  }
-  .segmented button {
-    flex: 1;
-  }
 }
 
 .hero-number {

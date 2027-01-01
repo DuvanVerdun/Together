@@ -41,7 +41,7 @@ data has no work time: that only comes from ExecutionOS.
 - **Past days are read only**: you can write the plan and the journal for today only. Earlier days
   stay as they were (the habits of a past day can still be fixed). Your partner sees your plan and
   journal read only.
-- **Summary**: how it went, over 7 days, 30 days or all time, in four tabs:
+- **Summary**: how it went, over 7 days, 30 days or all time (the round filter button), in four tabs:
   - **Overview**: the plans you wrote and how many you did, then one row per habit (key number, a
     dot per day, streak). All time groups plans by month and shows the latest 30 weeks, one column
     each with Monday on top; each habit counts from the first day you did it. Below, the Journal:
@@ -55,6 +55,7 @@ data has no work time: that only comes from ExecutionOS.
     (including 10, 50, 100... entries) and your personal bests (most gratitude and wins in a day).
 - **You two**: tap a name to see that person's screens (read only). The ring and numbers show their
   progress without leaving yours.
+- **Getting around**: on a phone, a floating bar with one icon per screen. On a computer, the sidebar.
 - **Settings**: light or dark, blue or pink, English or Spanish. Saved on each device. Rulitos
   starts in pink.
 
