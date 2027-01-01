@@ -20,8 +20,15 @@ import { SettingsView } from './SettingsView'
 import './layout.css'
 
 
+interface Props {
+  session: Session
+  /** The loading screen is still on top: a celebration waits for it. */
+  covered: boolean
+  onSignedOut: () => void
+}
+
 /** The signed-in app: four screens, in a desktop or mobile layout. */
-export function Shell({ session, onSignedOut }: { session: Session; onSignedOut: () => void }) {
+export function Shell({ session, covered, onSignedOut }: Props) {
   const { t } = usePrefs()
   const today = useToday()
   const desktop = useMediaQuery(DESKTOP_QUERY)
@@ -133,7 +140,7 @@ export function Shell({ session, onSignedOut }: { session: Session; onSignedOut:
           {t.saveError}
         </p>
       )}
-      {celebration.celebrating && <Celebration onDone={celebration.finish} />}
+      {celebration.celebrating && !covered && <Celebration onDone={celebration.finish} />}
     </>
   )
 
