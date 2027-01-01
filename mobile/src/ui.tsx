@@ -136,11 +136,13 @@ interface GhostProps {
   disabled?: boolean
   /** Drawn in the accent color. */
   active?: boolean
+  /** A circle with a soft background. */
+  round?: boolean
   size?: number
 }
 
 /** A round-cornered icon button with no background. */
-export function GhostIcon({ icon, label, onPress, disabled, active, size = 18 }: GhostProps) {
+export function GhostIcon({ icon, label, onPress, disabled, active, round, size = 18 }: GhostProps) {
   const { theme } = usePrefs()
   return (
     <Tap
@@ -153,7 +155,8 @@ export function GhostIcon({ icon, label, onPress, disabled, active, size = 18 }:
         height: 40,
         alignItems: 'center',
         justifyContent: 'center',
-        borderRadius: 12,
+        borderRadius: round ? 20 : 12,
+        backgroundColor: round ? theme.sunken : undefined,
         opacity: disabled ? 0.4 : 1,
       }}
     >

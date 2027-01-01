@@ -2,7 +2,6 @@ import { View } from 'react-native'
 import { addDays } from '@shared/dates'
 import type { PublicUser } from '@shared/day'
 import { dayOn, isPerfect } from '@shared/stats'
-import { formatDate } from '@web/format'
 import { ActivityCard } from '../cards/ActivityCard'
 import { EatCard } from '../cards/EatCard'
 import { MeditationCard } from '../cards/MeditationCard'
@@ -14,7 +13,8 @@ import { usePrefs } from '../prefs'
 import type { DaysApi } from '../useDays'
 import type { Meditation } from '../useMeditation'
 import type { WorkApi } from '../useWork'
-import { Chip, GhostIcon, Tap, Text } from '../ui'
+import { Chip, GhostIcon, Text } from '../ui'
+import { DateTitle } from './DateTitle'
 
 interface Props {
   owner: PublicUser
@@ -34,27 +34,15 @@ const upper = (text: string) => text.charAt(0).toUpperCase() + text.slice(1)
 /** One day: the plan and the five habits. */
 export function DayView(props: Props) {
   const { owner, partner, history, work, meditation, readOnly, date, today, onDateChange } = props
-  const { t, theme, language } = usePrefs()
+  const { t, theme } = usePrefs()
   const day = dayOn(history.days, date)
-  const relative = date === today ? t.today : date === addDays(today, -1) ? t.yesterday : null
-  const title = relative ?? upper(formatDate(date, language, { weekday: 'long' }))
-  const subtitle = upper(
-    formatDate(date, language, { weekday: relative ? 'long' : undefined, month: 'long', day: 'numeric' }),
-  )
 
   return (
     <View style={{ gap: 12 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginBottom: 4, paddingHorizontal: 4 }}>
         <View style={{ flex: 1 }}>
-          <Tap accessibilityRole="button" onPress={() => onDateChange(today)}>
-            <Text display size={44} style={{ lineHeight: 48 }}>
-              {title}
-            </Text>
-          </Tap>
-          <Text tone="muted">
-            {subtitle}
-            {readOnly && ` · ${t.readOnly}`}
-          </Text>
+          <DateTitle date={date} onPress={() => onDateChange(today)} />
+          {readOnly && <Text tone="muted">{upper(t.readOnly)}</Text>}
           {isPerfect(day) && (
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 4 }}>
               <Icon name="star" size={16} color={theme.accent} />

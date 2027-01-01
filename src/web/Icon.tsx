@@ -91,6 +91,7 @@ const PATHS = {
       <circle cx="9" cy="16.500" r="2.500" />
     </>
   ),
+  filter: <path d="M4.5 7h15M7.5 12h9M10.5 17h3" />,
   check: <path d="M5 12.500l4.500 4.500L19 7.500" />,
   plus: <path d="M12 5.500v13M5.500 12h13" />,
   close: <path d="M6.500 6.500l11 11M17.500 6.500l-11 11" />,

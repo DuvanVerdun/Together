@@ -47,7 +47,21 @@ npm run check
 
 Runs the typecheck and the tests.
 
-To try it on a phone, use a development build or Expo Go: `npx expo start`. The server address still comes from `EXPO_PUBLIC_API_URL`.
+To try it on a phone with Expo Go, use two terminals, with the phone on the same Wi-Fi.
+
+1. In the repository folder, start the server. It prints a `Network` address, such as `http://192.168.1.20:5173`:
+
+```powershell
+npm run dev:phone
+```
+
+2. In this folder, start the app with that address, then scan the QR code with Expo Go:
+
+```powershell
+$env:EXPO_PUBLIC_API_URL="http://192.168.1.20:5173"; npx expo start
+```
+
+Notifications from your partner don't reach Expo Go, and it shows its own icon instead of ours.
 
 ## If login does not stick
 

@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react'
 import { Icon, type IconName } from '../Icon'
 import { usePrefs } from '../prefs'
+import { Menu } from './Menu'
 
 interface Props {
   onSignOut?: () => void
@@ -29,35 +29,9 @@ export function Settings({ onSignOut }: Props) {
 /** The same settings, tucked behind one button where space is tight. */
 export function SettingsMenu({ onSignOut }: Props) {
   const { t } = usePrefs()
-  const [open, setOpen] = useState(false)
-
-  useEffect(() => {
-    if (!open) return
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setOpen(false)
-    }
-    document.addEventListener('keydown', onKey)
-    return () => document.removeEventListener('keydown', onKey)
-  }, [open])
-
   return (
-    <div className="menu-anchor">
-      <button
-        className="ghost-icon"
-        aria-label={t.settings}
-        aria-expanded={open}
-        onClick={() => setOpen(!open)}
-      >
-        <Icon name="settings" />
-      </button>
-      {open && (
-        <>
-          <div className="menu-backdrop" onClick={() => setOpen(false)} />
-          <div className="menu">
-            <Settings onSignOut={onSignOut} />
-          </div>
-        </>
-      )}
-    </div>
+    <Menu icon="settings" label={t.settings}>
+      {() => <Settings onSignOut={onSignOut} />}
+    </Menu>
   )
 }

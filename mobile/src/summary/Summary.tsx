@@ -17,6 +17,7 @@ import { usePrefs } from '../prefs'
 import { RADIUS } from '../theme'
 import { Rule, Tap, Text } from '../ui'
 import { Badge } from '../cards/Card'
+import { Menu } from '../components/Menu'
 import { Consistency } from './Consistency'
 import { JournalOverview } from './Journal'
 import { periodOf, type Range } from './period'
@@ -30,15 +31,14 @@ const VIEWS = ['overview', 'consistency', 'rhythm', 'wins'] as const
 const WEEKS = 30
 
 interface Props {
-  name: string
   days: DaysByDate
   partner: DaysByDate
   sessions: WorkSession[]
   today: string
 }
 
-/** The second screen: how it went, seen four ways. */
-export function Summary({ name, days, partner, sessions, today }: Props) {
+/** The third screen: how it went, seen four ways. */
+export function Summary({ days, partner, sessions, today }: Props) {
   const { t, theme } = usePrefs()
   const [view, setView] = useState<(typeof VIEWS)[number]>('overview')
   const [range, setRange] = useState<Range>(7)
@@ -46,78 +46,66 @@ export function Summary({ name, days, partner, sessions, today }: Props) {
   const shared = { days, today, period }
   /** Wins always count everything. */
   const shown = view === 'wins' ? 'all' : range
+  const rangeName = (option: Range) => (option === 'all' ? t.allTime : t.days(option))
 
   return (
     <View style={{ gap: 12 }}>
-      <View style={{ gap: 12, paddingHorizontal: 4 }}>
-        <View>
-          <Text display size={44} style={{ lineHeight: 48 }}>
-            {t.summary}
-          </Text>
-          <Text tone="muted">{name}</Text>
-        </View>
-        <View
-          accessibilityLabel={t.range}
-          style={{ flexDirection: 'row', gap: 2, padding: 3, borderRadius: 12, backgroundColor: theme.line }}
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+        <ScrollView
+          horizontal
+          accessibilityLabel={t.view}
+          showsHorizontalScrollIndicator={false}
+          style={{ flex: 1, borderBottomWidth: 1, borderBottomColor: theme.line }}
+          contentContainerStyle={{ flexGrow: 1, justifyContent: 'space-between', gap: 12, paddingHorizontal: 4 }}
         >
-          {RANGES.map((option) => {
-            const on = shown === option
-            const off = view === 'wins' && option !== 'all'
+          {VIEWS.map((option) => {
+            const on = view === option
             return (
               <Tap
                 key={option}
-                accessibilityRole="button"
-                accessibilityState={{ selected: on, disabled: off }}
-                disabled={off}
-                onPress={() => setRange(option)}
+                accessibilityRole="tab"
+                accessibilityState={{ selected: on }}
+                onPress={() => setView(option)}
                 style={{
-                  flex: 1,
-                  minHeight: 32,
-                  alignItems: 'center',
+                  minHeight: 40,
                   justifyContent: 'center',
-                  borderRadius: 9,
-                  backgroundColor: on ? theme.surface : 'transparent',
-                  opacity: off ? 0.4 : 1,
+                  borderBottomWidth: 2,
+                  borderBottomColor: on ? theme.accent : 'transparent',
                 }}
               >
-                <Text size={13} weight={500} tone={on ? 'text' : 'muted'} numberOfLines={1}>
-                  {option === 'all' ? t.allTime : t.days(option)}
+                <Text weight={500} tone={on ? 'text' : 'muted'}>
+                  {t.views[option]}
                 </Text>
               </Tap>
             )
           })}
-        </View>
+        </ScrollView>
+        <Menu
+          icon="filter"
+          label={`${t.range}: ${rangeName(shown)}`}
+          round
+          active={shown !== 7}
+          disabled={view === 'wins'}
+        >
+          {(close) =>
+            RANGES.map((option) => (
+              <Tap
+                key={option}
+                accessibilityRole="button"
+                accessibilityState={{ selected: range === option }}
+                onPress={() => {
+                  setRange(option)
+                  close()
+                }}
+                style={{ minHeight: 42, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 14 }}
+              >
+                <Text>{rangeName(option)}</Text>
+                {range === option && <Icon name="check" size={18} color={theme.accent} />}
+              </Tap>
+            ))
+          }
+        </Menu>
       </View>
-      <ScrollView
-        horizontal
-        accessibilityLabel={t.view}
-        showsHorizontalScrollIndicator={false}
-        style={{ flexGrow: 0, borderBottomWidth: 1, borderBottomColor: theme.line }}
-        contentContainerStyle={{ gap: 22, paddingHorizontal: 4 }}
-      >
-        {VIEWS.map((option) => {
-          const on = view === option
-          return (
-            <Tap
-              key={option}
-              accessibilityRole="tab"
-              accessibilityState={{ selected: on }}
-              onPress={() => setView(option)}
-              style={{
-                minHeight: 34,
-                justifyContent: 'center',
-                paddingBottom: 4,
-                borderBottomWidth: 2,
-                borderBottomColor: on ? theme.accent : 'transparent',
-              }}
-            >
-              <Text weight={500} tone={on ? 'text' : 'muted'}>
-                {t.views[option]}
-              </Text>
-            </Tap>
-          )
-        })}
-      </ScrollView>
       {view === 'overview' && (
         <View style={{ gap: 12 }}>
           <PlansCard days={period.days} tally={period.stats.plans} today={today} byMonth={period.allTime} />

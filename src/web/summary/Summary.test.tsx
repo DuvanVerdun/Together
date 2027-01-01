@@ -24,7 +24,6 @@ const session = { endedAt: '2026-03-10T15:30:00.000Z', seconds: 90 * 60 }
 const render = (history = days, partner: typeof days = new Map()) =>
   renderUI(
     <Summary
-      name="Rulitos"
       days={history}
       partner={partner}
       sessions={history.size ? [session] : []}
@@ -39,6 +38,12 @@ async function open(view: string, history = days, partner: typeof days = new Map
   return rendered
 }
 
+/** Opens the period menu and picks an option. */
+async function pick(user: ReturnType<typeof render>['user'], period: string) {
+  await user.click(screen.getByRole('button', { name: /^Period/ }))
+  await user.click(screen.getByRole('button', { name: period }))
+}
+
 const panel = (name: string) => within(screen.getByRole('region', { name }))
 
 const plans = () => within(screen.getByRole('region', { name: 'Plans done' }))
@@ -49,7 +54,6 @@ const habit = (name: string) => within(screen.getByRole('listitem', { name }))
 describe('Summary', () => {
   it('shows how many plans were done, without judging today yet', () => {
     render()
-    expect(screen.getByText('Rulitos')).toBeInTheDocument()
     expect(plans().getByText('1 of 2')).toBeInTheDocument()
   })
 
@@ -87,15 +91,28 @@ describe('Summary', () => {
 
   it('switches to 30 days', async () => {
     const { user } = render()
-    await user.click(screen.getByRole('button', { name: '30 days' }))
+    await pick(user, '30 days')
     expect(plans().getByText('2 of 3')).toBeInTheDocument()
     expect(planRows()).toHaveLength(4)
     expect(habit('Activity').getByText('2 of 30 days')).toBeInTheDocument()
   })
 
+  it('closes the period menu with Escape or a press outside', async () => {
+    const { user } = render()
+    const button = screen.getByRole('button', { name: 'Period: 7 days' })
+
+    await user.click(button)
+    await user.keyboard('{Escape}')
+    expect(screen.queryByRole('button', { name: 'All time' })).not.toBeInTheDocument()
+
+    await user.click(button)
+    await user.click(screen.getByText('0 perfect days'))
+    expect(screen.queryByRole('button', { name: 'All time' })).not.toBeInTheDocument()
+  })
+
   it('shows all time with a row per month of plans', async () => {
     const { user } = render()
-    await user.click(screen.getByRole('button', { name: 'All time' }))
+    await pick(user, 'All time')
 
     expect(plans().getByText('2 of 3', { selector: '.hero-number' })).toBeInTheDocument()
     const [march, ...others] = planRows()
@@ -105,7 +122,7 @@ describe('Summary', () => {
 
   it('shows all time as 30 weeks of single days, each habit counted since it began', async () => {
     const { user } = render()
-    await user.click(screen.getByRole('button', { name: 'All time' }))
+    await pick(user, 'All time')
 
     expect(habit('Work').getByText('3 of 10 days')).toBeInTheDocument()
     expect(habit('Activity').getByText('2 of 2 days')).toBeInTheDocument()
@@ -129,7 +146,7 @@ describe('Summary', () => {
 
   it('shows all time with no data', async () => {
     const { user } = render(new Map())
-    await user.click(screen.getByRole('button', { name: 'All time' }))
+    await pick(user, 'All time')
 
     expect(screen.getAllByText('No data yet')).toHaveLength(7)
     expect(plans().getByText('No plan written')).toBeInTheDocument()
@@ -145,9 +162,9 @@ describe('Consistency', () => {
     expect(panel('Habit score').getByText('↑ 14 points over the period before')).toBeInTheDocument()
   })
 
-  it('follows the period buttons', async () => {
+  it('follows the period', async () => {
     const { user } = await open('Consistency')
-    await user.click(screen.getByRole('button', { name: 'All time' }))
+    await pick(user, 'All time')
 
     expect(panel('Habit score').queryByText(/period before/)).not.toBeInTheDocument()
     expect(panel('Habit strength').getByText('3 of 10 days')).toBeInTheDocument()
@@ -200,14 +217,13 @@ describe('Rhythm', () => {
 })
 
 describe('Wins', () => {
-  it('adds up everything since the start, whatever the period buttons say', async () => {
+  it('adds up everything since the start, whatever the period is', async () => {
     await open('Wins')
 
     expect(panel('Hours worked').getByText('8h')).toBeInTheDocument()
     expect(panel('Habits done').getByText('7')).toBeInTheDocument()
     expect(panel('Personal bests').getAllByText('5h')).toHaveLength(2)
-    expect(screen.getByRole('button', { name: 'All time' })).toHaveAttribute('aria-pressed', 'true')
-    expect(screen.getByRole('button', { name: '7 days' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Period: All time' })).toBeDisabled()
   })
 
   it('shows how far each next milestone is', async () => {

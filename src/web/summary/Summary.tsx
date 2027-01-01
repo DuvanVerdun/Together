@@ -13,6 +13,7 @@ import { formatClock, formatDate } from '../format'
 import { Icon } from '../Icon'
 import type { Dictionary, Language } from '../i18n'
 import { usePrefs } from '../prefs'
+import { Menu } from '../components/Menu'
 import { Consistency } from './Consistency'
 import { JournalOverview } from './Journal'
 import { periodOf, type Range } from './period'
@@ -28,15 +29,14 @@ const VIEWS = ['overview', 'consistency', 'rhythm', 'wins'] as const
 const WEEKS = 30
 
 interface Props {
-  name: string
   days: DaysByDate
   partner: DaysByDate
   sessions: WorkSession[]
   today: string
 }
 
-/** The second screen: how it went, seen four ways. */
-export function Summary({ name, days, partner, sessions, today }: Props) {
+/** The third screen: how it went, seen four ways. */
+export function Summary({ days, partner, sessions, today }: Props) {
   const { t } = usePrefs()
   const [view, setView] = useState<(typeof VIEWS)[number]>('overview')
   const [range, setRange] = useState<Range>(7)
@@ -44,38 +44,47 @@ export function Summary({ name, days, partner, sessions, today }: Props) {
   const shared = { days, today, period }
   /** Wins always count everything. */
   const shown = view === 'wins' ? 'all' : range
+  const rangeName = (option: Range) => (option === 'all' ? t.allTime : t.days(option))
 
   return (
     <div className="summary" data-view={view}>
-      <header className="page-header">
-        <div>
-          <h1>{t.summary}</h1>
-          <p>{name}</p>
-        </div>
-        <div className="segmented" role="group" aria-label={t.range}>
-          {RANGES.map((option) => (
+      <div className="summary-bar">
+        <nav className="views" aria-label={t.view}>
+          {VIEWS.map((option) => (
             <button
               key={option}
-              aria-pressed={shown === option}
-              disabled={view === 'wins' && option !== 'all'}
-              onClick={() => setRange(option)}
+              aria-current={view === option ? 'page' : undefined}
+              onClick={() => setView(option)}
             >
-              {option === 'all' ? t.allTime : t.days(option)}
+              {t.views[option]}
             </button>
           ))}
-        </div>
-      </header>
-      <nav className="views" aria-label={t.view}>
-        {VIEWS.map((option) => (
-          <button
-            key={option}
-            aria-current={view === option ? 'page' : undefined}
-            onClick={() => setView(option)}
-          >
-            {t.views[option]}
-          </button>
-        ))}
-      </nav>
+        </nav>
+        <Menu
+          icon="filter"
+          label={`${t.range}: ${rangeName(shown)}`}
+          className="round"
+          active={shown !== 7}
+          disabled={view === 'wins'}
+        >
+          {(close) =>
+            RANGES.map((option) => (
+              <button
+                key={option}
+                className="row"
+                aria-pressed={range === option}
+                onClick={() => {
+                  setRange(option)
+                  close()
+                }}
+              >
+                {rangeName(option)}
+                {range === option && <Icon name="check" size={18} />}
+              </button>
+            ))
+          }
+        </Menu>
+      </div>
       {view === 'overview' && (
         <>
           <div className="summary-grid">

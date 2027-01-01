@@ -5,10 +5,10 @@ import type { PublicUser } from '@shared/day'
 import { isTeamDay, recentHabits, TEAM_GOAL, teamStreak, type DaysByDate } from '@shared/stats'
 import { AVATARS } from '../avatars'
 import { Icon } from '../Icon'
-import { Logo } from '../Logo'
 import { usePrefs } from '../prefs'
 import type { DaysApi } from '../useDays'
 import { Tap, Text } from '../ui'
+import { Brand } from './Brand'
 import { SettingsMenu } from './Settings'
 
 export const HEADER_HEIGHT = 72
@@ -46,7 +46,7 @@ interface Props {
   onSignOut: () => void
 }
 
-/** The logo, your streak together, the two of you overlapped, and the settings. */
+/** The logo and the name, your streak together, the two of you overlapped, and the settings. */
 export function Header({ blurTarget, top, people, selected, today, onSelect, onSignOut }: Props) {
   const { t, theme } = usePrefs()
   const [first, second] = people
@@ -73,8 +73,8 @@ export function Header({ blurTarget, top, people, selected, today, onSelect, onS
         gap: 14,
       }}
     >
-      <View accessibilityLabel="Together" style={{ flex: 1 }}>
-        <Logo color={theme.accent} size={30} />
+      <View style={{ flex: 1, alignItems: 'flex-start' }}>
+        <Brand size={24} />
       </View>
       <TeamFlame days={[first.history.days, second.history.days]} today={today} />
       <View accessibilityLabel={t.person} style={{ flexDirection: 'row' }}>

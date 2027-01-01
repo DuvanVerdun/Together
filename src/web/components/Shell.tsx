@@ -21,7 +21,7 @@ import './layout.css'
 
 export const DESKTOP_QUERY = '(min-width: 900px)'
 
-/** The signed-in app: two screens, in a desktop or mobile layout. */
+/** The signed-in app: three screens, in a desktop or mobile layout. */
 export function Shell({ session, onSignedOut }: { session: Session; onSignedOut: () => void }) {
   const { t } = usePrefs()
   const today = useToday()
@@ -69,11 +69,13 @@ export function Shell({ session, onSignedOut }: { session: Session; onSignedOut:
   const navigation = SCREENS.map((name) => (
     <button
       key={name}
+      aria-label={t[name]}
+      title={desktop ? undefined : t[name]}
       aria-current={screen === name ? 'page' : undefined}
       onClick={() => setScreen(name)}
     >
       <Icon name={name} />
-      {t[name]}
+      {desktop && t[name]}
     </button>
   ))
 
@@ -115,7 +117,6 @@ export function Shell({ session, onSignedOut }: { session: Session; onSignedOut:
   } else {
     content = (
       <Summary
-        name={owner.name}
         days={history.days}
         partner={(readOnly ? mine : theirs).days}
         sessions={work.links?.[owner.id]?.sessions ?? []}
@@ -147,7 +148,7 @@ export function Shell({ session, onSignedOut }: { session: Session; onSignedOut:
           {people}
           <Settings onSignOut={signOut} />
         </aside>
-        <main className="screen" data-screen={screen}>
+        <main className="screen" data-screen={screen} aria-label={t[screen]}>
           {content}
         </main>
         {overlays}
@@ -158,7 +159,10 @@ export function Shell({ session, onSignedOut }: { session: Session; onSignedOut:
   return (
     <div className="mobile">
       <header className="topbar">
-        <Logo className="logo" />
+        <p className="brand">
+          <Logo className="logo" />
+          Together
+        </p>
         <Duo
           people={[
             { user: session.me, history: mine },
@@ -170,7 +174,7 @@ export function Shell({ session, onSignedOut }: { session: Session; onSignedOut:
         />
         <SettingsMenu onSignOut={signOut} />
       </header>
-      <main className="screen" data-screen={screen}>
+      <main className="screen" data-screen={screen} aria-label={t[screen]}>
         {content}
       </main>
       <nav className="tabs">{navigation}</nav>

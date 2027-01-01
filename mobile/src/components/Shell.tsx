@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { KeyboardAvoidingView, ScrollView, View, type HostInstance } from 'react-native'
+import { KeyboardAvoidingView, ScrollView, StyleSheet, View, type HostInstance } from 'react-native'
 import { BlurTargetView, BlurView } from 'expo-blur'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { api, type Session } from '../api'
@@ -12,6 +12,7 @@ import { Icon } from '../Icon'
 import { registerPush, unregisterPush } from '../notifications'
 import { usePrefs } from '../prefs'
 import { Summary } from '../summary/Summary'
+import { tint } from '../theme'
 import { Primary, Tap, Text } from '../ui'
 import { Wash } from '../Wash'
 import { useDays } from '../useDays'
@@ -21,15 +22,19 @@ import { DayView } from './DayView'
 import { JournalView } from './JournalView'
 import { Header, HEADER_HEIGHT } from './Header'
 
-const BAR_HEIGHT = 60
+/** The floating bar: how tall it is, how wide each icon is and how far it sits from the bottom. */
+const BAR_HEIGHT = 56
+const BAR_ITEM = 76
+const BAR_GAP = 12
 
-/** The signed-in app: three screens, the two of you on top and the tabs below. */
+/** The signed-in app: three screens, the two of you on top and a floating bar below. */
 export function Shell({ session, onSignedOut }: { session: Session; onSignedOut: () => void }) {
   const { t, theme, language } = usePrefs()
   const insets = useSafeAreaInsets()
   const keyboardOpen = useKeyboardOpen()
   const blurTarget = useRef<HostInstance>(null)
-  const barHeight = BAR_HEIGHT + insets.bottom
+  const barBottom = insets.bottom + BAR_GAP
+  const barTop = barBottom + BAR_HEIGHT
   const today = useToday()
   const [screen, setScreen] = useScreen()
   const [viewing, setViewing] = useState(session.me.id)
@@ -102,7 +107,6 @@ export function Shell({ session, onSignedOut }: { session: Session; onSignedOut:
   } else {
     content = (
       <Summary
-        name={owner.name}
         days={history.days}
         partner={(readOnly ? mine : theirs).days}
         sessions={work.links?.[owner.id]?.sessions ?? []}
@@ -119,7 +123,7 @@ export function Shell({ session, onSignedOut }: { session: Session; onSignedOut:
           key={screen}
           style={{ flex: 1 }}
           keyboardShouldPersistTaps="handled"
-          contentContainerStyle={{ paddingHorizontal: 14, paddingTop: insets.top + HEADER_HEIGHT + 10, paddingBottom: barHeight + 24 }}
+          contentContainerStyle={{ paddingHorizontal: 14, paddingTop: insets.top + HEADER_HEIGHT + 10, paddingBottom: barTop + 20 }}
         >
           {content}
         </ScrollView>
@@ -137,37 +141,57 @@ export function Shell({ session, onSignedOut }: { session: Session; onSignedOut:
         onSignOut={signOut}
       />
       {!keyboardOpen && (
-        <BlurView
-          blurTarget={blurTarget}
-          blurMethod="dimezisBlurView"
-          tint={theme.mode === 'dark' ? 'dark' : 'default'}
-          intensity={10}
-          blurReductionFactor={0.5}
-          style={{ position: 'absolute', left: 0, right: 0, bottom: 0, flexDirection: 'row', paddingBottom: insets.bottom }}
-        >
-          {SCREENS.map((name) => {
-            const current = screen === name
-            return (
-              <Tap
-                key={name}
-                accessibilityRole="tab"
-                accessibilityState={{ selected: current }}
-                onPress={() => setScreen(name)}
-                style={{ flex: 1, minHeight: BAR_HEIGHT, alignItems: 'center', justifyContent: 'center', gap: 2 }}
-              >
-                <Icon name={name} color={current ? theme.accent : theme.muted} />
-                <Text size={11} weight={500} tone={current ? 'accent' : 'muted'}>
-                  {t[name]}
-                </Text>
-              </Tap>
-            )
-          })}
-        </BlurView>
+        <View pointerEvents="box-none" style={{ position: 'absolute', left: 0, right: 0, bottom: barBottom, alignItems: 'center' }}>
+          <BlurView
+            blurTarget={blurTarget}
+            blurMethod="dimezisBlurView"
+            tint={theme.mode === 'dark' ? 'dark' : 'default'}
+            intensity={30}
+            blurReductionFactor={0.5}
+            style={{
+              flexDirection: 'row',
+              height: BAR_HEIGHT,
+              padding: 4,
+              overflow: 'hidden',
+              borderRadius: BAR_HEIGHT / 2,
+              borderWidth: 1,
+              borderColor: theme.line,
+            }}
+          >
+            <View
+              style={[
+                StyleSheet.absoluteFill,
+                { backgroundColor: theme.mode === 'dark' ? tint('#302e32', 0.72) : tint(theme.bg, 0.7) },
+              ]}
+            />
+            {SCREENS.map((name) => {
+              const current = screen === name
+              return (
+                <Tap
+                  key={name}
+                  accessibilityRole="tab"
+                  accessibilityLabel={t[name]}
+                  accessibilityState={{ selected: current }}
+                  onPress={() => setScreen(name)}
+                  style={{
+                    width: BAR_ITEM,
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    borderRadius: BAR_HEIGHT / 2,
+                    backgroundColor: current ? theme.line : undefined,
+                  }}
+                >
+                  <Icon name={name} size={24} color={current ? theme.accent : theme.muted} />
+                </Tap>
+              )
+            })}
+          </BlurView>
+        </View>
       )}
       {(mine.failed || theirs.failed) && (
         <View
           pointerEvents="none"
-          style={{ position: 'absolute', left: 0, right: 0, bottom: barHeight + 20, alignItems: 'center' }}
+          style={{ position: 'absolute', left: 0, right: 0, bottom: barTop + 12, alignItems: 'center' }}
         >
           <View accessibilityRole="alert" style={{ paddingHorizontal: 18, paddingVertical: 10, borderRadius: 999, backgroundColor: theme.error }}>
             <Text size={13} weight={600} style={{ color: theme.bg }}>

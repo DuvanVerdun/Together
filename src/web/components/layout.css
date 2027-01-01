@@ -13,6 +13,10 @@
   letter-spacing: -0.02em;
   line-height: 1.05;
 }
+/** "30 de septiembre" has to fit beside the arrows on a narrow phone. */
+.mobile .page-header h1:lang(es) {
+  font-size: min(44px, 10.8vw);
+}
 .page-header h1 em {
   font-style: italic;
   color: var(--accent);
@@ -22,6 +26,8 @@
   text-transform: uppercase;
 }
 .page-header h1 button {
+  text-align: left;
+  text-wrap: balance;
   min-height: 0;
   padding: 0;
   background: none;
@@ -224,11 +230,6 @@
 }
 .menu-anchor {
   position: relative;
-}
-.menu-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 8;
 }
 .menu {
   position: absolute;
@@ -484,7 +485,7 @@
 .mobile {
   max-width: 540px;
   margin: 0 auto;
-  padding: calc(82px + env(safe-area-inset-top)) 14px calc(88px + env(safe-area-inset-bottom));
+  padding: calc(82px + env(safe-area-inset-top)) 14px calc(92px + env(safe-area-inset-bottom));
 }
 .topbar {
   position: fixed;
@@ -497,12 +498,8 @@
   padding: calc(8px + env(safe-area-inset-top)) max(14px, calc((100vw - 540px) / 2 + 14px)) 0;
   backdrop-filter: blur(20px);
 }
-.topbar .logo {
-  flex: none;
-  width: 30px;
-  height: 30px;
-  min-width: 0;
-  color: var(--accent);
+.topbar .brand {
+  font-size: 24px;
 }
 .topbar .team {
   flex-direction: row;
@@ -559,27 +556,37 @@
 }
 .tabs {
   position: fixed;
-  inset: auto 0 0;
+  bottom: calc(14px + env(safe-area-inset-bottom));
+  left: 50%;
   z-index: 5;
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: 1fr;
+  display: flex;
+  height: 56px;
+  padding: 4px;
+  translate: -50% 0;
+  background: color-mix(in srgb, var(--bg) 70%, transparent);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  box-shadow: 0 8px 28px rgb(0 0 0 / 0.14);
   backdrop-filter: blur(20px);
-  padding-bottom: env(safe-area-inset-bottom);
+}
+:root[data-mode='dark'] .tabs {
+  background: rgb(48 46 50 / 0.72);
 }
 .tabs button {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 2px;
-  min-height: 60px;
-  border-radius: 0;
+  display: grid;
+  place-items: center;
+  width: 76px;
+  min-height: 0;
+  padding: 0;
+  border-radius: 999px;
   background: transparent;
   color: var(--muted);
-  font-size: 11px;
-  font-weight: 500;
+}
+.tabs .icon {
+  width: 24px;
+  height: 24px;
 }
 .tabs button[aria-current='page'] {
+  background: var(--line);
   color: var(--accent);
 }

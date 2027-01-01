@@ -23,25 +23,16 @@ export function JournalView({ owner, history, readOnly, date, today, onDateChang
   const { t, language } = usePrefs()
   const day = dayOn(history.days, date)
   const past = date < today
-  const relative = date === today ? t.today : date === addDays(today, -1) ? t.yesterday : null
-  const subtitle = [
-    relative,
-    formatDate(date, language, { weekday: relative ? undefined : 'long', month: 'long', day: 'numeric' }),
-  ]
-    .filter(Boolean)
-    .join(' · ')
+  const title = formatDate(date, language, { weekday: 'long', month: 'long', day: 'numeric' })
 
   return (
     <div className="day journal-day">
       <header className="page-header">
         <div>
           <h1>
-            <button onClick={() => onDateChange(today)}>{t.journal}</button>
+            <button onClick={() => onDateChange(today)}>{title}</button>
           </h1>
-          <p>
-            {subtitle}
-            {(readOnly || past) && ` · ${t.readOnly}`}
-          </p>
+          {(readOnly || past) && <p>{t.readOnly}</p>}
         </div>
         <div className="stepper">
           <button

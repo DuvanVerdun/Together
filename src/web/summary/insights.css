@@ -1,6 +1,9 @@
 .views {
+  flex: 1;
   display: flex;
-  gap: 22px;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
   overflow-x: auto;
   padding: 0 4px;
   border-bottom: 1px solid var(--line);
@@ -8,8 +11,8 @@
 }
 .views button {
   flex: none;
-  min-height: 34px;
-  padding: 0 0 4px;
+  min-height: 40px;
+  padding: 0;
   border-radius: 0;
   border-bottom: 2px solid transparent;
   background: none;
@@ -623,5 +626,12 @@
     --span-third: 4;
     --span-half: 6;
     --span-two-thirds: 8;
+  }
+}
+
+@media (min-width: 480px) {
+  .views {
+    justify-content: flex-start;
+    gap: 22px;
   }
 }
