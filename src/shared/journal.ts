@@ -9,6 +9,15 @@ export function cleanEntries(list: readonly string[]): string[] {
     .slice(0, JOURNAL_MAX_ITEMS)
 }
 
+export function sameEntries(a: readonly string[], b: readonly string[]): boolean {
+  return a.length === b.length && a.every((item, i) => item === b[i])
+}
+
+/** The lines to write on: the saved entries, or one empty line. */
+export function entryRows(entries: string[]): string[] {
+  return entries.length > 0 ? entries : ['']
+}
+
 /** Whether anything was written on this day, in either list. */
 export function hasEntries(day: Day): boolean {
   return day.gratitude.length > 0 || day.wins.length > 0
@@ -21,7 +30,8 @@ export function entryCount(day: Day, kind?: Journal): number {
 
 /** 0 for an empty day, then 1, 2 and 3 for three or more: the shade of a dot. */
 export function journalLevel(count: number): 0 | 1 | 2 | 3 {
-  return Math.min(count, 3) as 0 | 1 | 2 | 3
+  if (count >= 3) return 3
+  return count === 2 ? 2 : count === 1 ? 1 : 0
 }
 
 export interface JournalTally {

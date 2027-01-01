@@ -12,25 +12,13 @@ import {
   type LoggedDay,
 } from './day'
 import { hasEntries } from './journal'
+import { sum } from './math'
 import { averageClock, sleepMinutes } from './time'
 
 export type DaysByDate = ReadonlyMap<string, Day>
 
-const sum = (values: number[]) => values.reduce((a, b) => a + b, 0)
-
-/** An older server sends days without the newer fields. */
 export function indexDays<T extends LoggedDay>(days: T[]): Map<string, T> {
-  return new Map(
-    days.map((day) => [
-      day.date,
-      {
-        ...day,
-        snacks: day.snacks ?? emptyDay(day.date).snacks,
-        gratitude: day.gratitude ?? [],
-        wins: day.wins ?? [],
-      },
-    ]),
-  )
+  return new Map(days.map((day) => [day.date, day]))
 }
 
 export function dayOn(days: DaysByDate, date: string): Day {
@@ -74,13 +62,12 @@ export function teamStreak(mine: DaysByDate, theirs: DaysByDate, today: string):
   return consecutive(today, (date) => isTeamDay(mine, theirs, date))
 }
 
-/** How many days there are from the first one with something recorded until today. */
-export function daysRecorded(all: DaysByDate, today: string): number {
-  const recorded = [...all.values()].filter(
-    (day) => doneCount(day) > 0 || day.plan || hasEntries(day) || hasFood(day),
-  )
-  const first = recorded.reduce((min, day) => (day.date < min ? day.date : min), today)
-  return countDays(first, today)
+/** Every day from the first one with anything on it until today. */
+export function history(all: DaysByDate, today: string): Day[] {
+  const first = [...all.values()]
+    .filter((day) => doneCount(day) > 0 || day.plan || hasEntries(day) || hasFood(day))
+    .reduce((min, day) => (day.date < min ? day.date : min), today)
+  return lastDays(today, countDays(first, today)).map((date) => dayOn(all, date))
 }
 
 /** Every day of the last `count` weeks, from a Monday up to today. */
@@ -98,6 +85,11 @@ export function daysSinceFirst(days: Day[], habit: Habit): number {
 /** Habits done in the last seven days, today included. */
 export function recentHabits(days: DaysByDate, today: string): number {
   return sum(lastDays(today, 7).map((date) => doneCount(dayOn(days, date))))
+}
+
+/** Whether these days earned the crown: more habits than the other person in the last seven days. */
+export function hasCrown(days: DaysByDate, other: DaysByDate, today: string): boolean {
+  return recentHabits(days, today) > recentHabits(other, today)
 }
 
 export interface PlanTally {

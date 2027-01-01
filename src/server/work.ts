@@ -1,7 +1,8 @@
 import { Hono } from 'hono'
 import { z } from 'zod'
-import type { WorkLink, WorkLinks } from '../shared/work'
+import { readSessionsCopy, type WorkLink, type WorkLinks } from '../shared/work'
 import { requireUser } from './auth'
+import { readBody } from './body'
 import type { AppContext, Env } from './env'
 import { readSessions } from './executionos'
 import { checkWork, later } from './notify'
@@ -38,7 +39,7 @@ async function listLinks(env: Env): Promise<WorkLinks> {
       const link = row && {
         username: row.username,
         status: row.status,
-        sessions: JSON.parse(row.sessions),
+        sessions: readSessionsCopy(row.sessions),
       }
       return [id, link ?? null]
     }),
@@ -50,8 +51,7 @@ async function listLinks(env: Env): Promise<WorkLinks> {
  * open apps from asking at once. A failed check keeps the last copy, and nothing is saved if
  * the key changed meanwhile.
  */
-export async function sync(env: Env, userId: string) {
-  const now = Date.now()
+export async function sync(env: Env, userId: string, now: number) {
   const claimed = await env.DB.prepare(
     `UPDATE executionos_links SET checked_at = ?1
      WHERE user_id = ?2 AND checked_at <= ?3 RETURNING key, sessions`,
@@ -62,7 +62,7 @@ export async function sync(env: Env, userId: string) {
 
   const key = await unseal(env.SESSION_SECRET!, claimed.key)
   const reply = key
-    ? await readSessions(key, JSON.parse(claimed.sessions))
+    ? await readSessions(key, readSessionsCopy(claimed.sessions))
     : ({ status: 'rejected' } as const)
 
   const update =
@@ -81,17 +81,18 @@ export const work = new Hono<AppContext>()
   .use(requireUser)
   .get('/', async (c) => c.json({ links: await listLinks(c.env) }))
   .post('/sync', async (c) => {
-    await Promise.all(getAccounts(c.env).map(({ id }) => sync(c.env, id)))
-    await later(c, checkWork(c.env))
+    const now = Date.now()
+    await Promise.all(getAccounts(c.env).map(({ id }) => sync(c.env, id, now)))
+    await later(c, checkWork(c.env, now))
     return c.json({ links: await listLinks(c.env) })
   })
   .put('/link', async (c) => {
     /** 422, because the app reads 401 as signed out. */
     const rejected = () => c.json({ error: 'Key rejected' }, 422)
-    const body = linkSchema.safeParse(await c.req.json().catch(() => null))
-    if (!body.success) return rejected()
+    const body = await readBody(c, linkSchema)
+    if (!body) return rejected()
 
-    const reply = await readSessions(body.data.key)
+    const reply = await readSessions(body.key)
     if (reply.status === 'rejected') return rejected()
     if (reply.status !== 'ok') return c.json({ error: 'No answer from ExecutionOS' }, 502)
 
@@ -101,7 +102,7 @@ export const work = new Hono<AppContext>()
     )
       .bind(
         c.var.userId,
-        await seal(c.env.SESSION_SECRET!, body.data.key),
+        await seal(c.env.SESSION_SECRET!, body.key),
         reply.username,
         JSON.stringify(reply.sessions),
         Date.now(),

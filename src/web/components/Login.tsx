@@ -1,8 +1,9 @@
 import { useEffect, useState, type FormEvent } from 'react'
+import { loginProblem } from '../../client/api'
 import type { PublicUser } from '../../shared/day'
-import { api, ApiError } from '../api'
 import { AVATARS } from '../avatars'
 import { Logo } from '../Logo'
+import { api } from '../platform'
 import { usePrefs } from '../prefs'
 import { SettingsMenu } from './SettingsMenu'
 import './layout.css'
@@ -14,9 +15,7 @@ export function Login({ onSignedIn }: { onSignedIn: () => void }) {
   const [users, setUsers] = useState<PublicUser[]>([])
   const [userId, setUserId] = useState(() => localStorage.getItem(LAST_USER_KEY))
   const [password, setPassword] = useState('')
-  const [error, setError] = useState<'wrongPassword' | 'tooManyAttempts' | 'noConnection' | null>(
-    null,
-  )
+  const [error, setError] = useState<ReturnType<typeof loginProblem> | null>(null)
   const [busy, setBusy] = useState(false)
 
   useEffect(() => {
@@ -33,10 +32,7 @@ export function Login({ onSignedIn }: { onSignedIn: () => void }) {
       localStorage.setItem(LAST_USER_KEY, userId)
       onSignedIn()
     } catch (cause) {
-      const status = cause instanceof ApiError ? cause.status : 0
-      setError(
-        status === 401 ? 'wrongPassword' : status === 429 ? 'tooManyAttempts' : 'noConnection',
-      )
+      setError(loginProblem(cause))
       setBusy(false)
     }
   }

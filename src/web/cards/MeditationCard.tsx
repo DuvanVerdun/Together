@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { formatDuration, MINUTES_PER_DAY, parseDuration } from '../../shared/time'
+import { formatCountdown } from '../../shared/timer'
 import { usePrefs } from '../prefs'
 import type { Meditation } from '../useMeditation'
-import { formatCountdown } from '../../shared/timer'
 import { Card } from './Card'
 
 const STEPS = [-1, 1, 5, 10]

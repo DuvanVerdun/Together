@@ -1,8 +1,6 @@
-import { formatDayTitle } from '@web/format'
+import { capitalize, formatDayTitle } from '@client/format'
 import { usePrefs } from '../prefs'
 import { Tap, Text } from '../ui'
-
-const upper = (text: string) => text.charAt(0).toUpperCase() + text.slice(1)
 
 /** The day you are looking at, always on one line. Tap it to go back to today. */
 export function DateTitle({ date, onPress }: { date: string; onPress: () => void }) {
@@ -17,7 +15,7 @@ export function DateTitle({ date, onPress }: { date: string; onPress: () => void
         adjustsFontSizeToFit
         style={{ lineHeight: 60, marginVertical: -6 }}
       >
-        {upper(formatDayTitle(date, language, true))}
+        {capitalize(formatDayTitle(date, language, true))}
       </Text>
     </Tap>
   )

@@ -1,6 +1,14 @@
-import { useEffect, useRef } from 'react'
-import { Animated, Easing, Pressable, StyleSheet, Vibration, View } from 'react-native'
 import { HABITS } from '@shared/day'
+import { useEffect } from 'react'
+import {
+  Animated,
+  Easing,
+  Pressable,
+  StyleSheet,
+  useAnimatedValue,
+  Vibration,
+  View,
+} from 'react-native'
 import { Icon } from '../Icon'
 import { usePrefs } from '../prefs'
 import { tint } from '../theme'
@@ -9,6 +17,8 @@ import { Text } from '../ui'
 export const CELEBRATION_MS = 3200
 /** When the star lands. */
 export const STAR_MS = 1000
+/** When everything has landed, just before it fades. Shown still with reduced motion. */
+const SETTLED_MS = 2700
 const SPARKS = 16
 const BURST = 260
 const STEPS = 24
@@ -82,23 +92,25 @@ function gather(progress: number) {
 
 /** Shown when all habits are done. Tap to skip. */
 export function Celebration({ onDone }: { onDone: () => void }) {
-  const { t, theme } = usePrefs()
-  const clock = useRef(new Animated.Value(0)).current
+  const { t, theme, reducedMotion } = usePrefs()
+  const clock = useAnimatedValue(reducedMotion ? SETTLED_MS : 0)
 
   useEffect(() => {
-    Animated.timing(clock, {
-      toValue: CELEBRATION_MS,
-      duration: CELEBRATION_MS,
-      easing: Easing.linear,
-      useNativeDriver: true,
-    }).start()
+    if (!reducedMotion) {
+      Animated.timing(clock, {
+        toValue: CELEBRATION_MS,
+        duration: CELEBRATION_MS,
+        easing: Easing.linear,
+        useNativeDriver: true,
+      }).start()
+    }
     const buzz = setTimeout(() => Vibration.vibrate([0, 40, 60, 90]), STAR_MS)
     const end = setTimeout(onDone, CELEBRATION_MS)
     return () => {
       clearTimeout(buzz)
       clearTimeout(end)
     }
-  }, [clock, onDone])
+  }, [clock, onDone, reducedMotion])
 
   const veil = clock.interpolate({
     inputRange: [0, 224, 2752, CELEBRATION_MS],

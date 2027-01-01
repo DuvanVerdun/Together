@@ -2,7 +2,7 @@
 
 Android app for Together, built with Expo. It talks to the same server and the same database as the web app, so both of you see the same data.
 
-It reuses the web app's shared code from `../src/shared`, plus `../src/web/i18n.ts` and `../src/web/format.ts`.
+It reuses the shared code from `../src/shared` and `../src/client`.
 
 ## Screens
 

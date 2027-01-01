@@ -15,7 +15,8 @@ export type Meals = Record<Meal, MealRating | null>
 export const SNACKS = ['morningSnack', 'snack'] as const
 export type Snack = (typeof SNACKS)[number]
 export const SNACK_RATINGS = ['good', 'bad'] as const
-export type Snacks = Record<Snack, (typeof SNACK_RATINGS)[number] | null>
+export type SnackRating = (typeof SNACK_RATINGS)[number]
+export type Snacks = Record<Snack, SnackRating | null>
 
 /** Meals and snacks in the order of the day. */
 export const FOODS = ['breakfast', 'morningSnack', 'lunch', 'snack', 'dinner'] as const
@@ -60,12 +61,28 @@ export const dayPatchSchema = z
 
 export type DayPatch = z.infer<typeof dayPatchSchema>
 
-/** A day as Together saves it: what you enter, plus your partner's cheer. */
-export interface LoggedDay extends Required<DayPatch> {
-  date: string
+/**
+ * A day as Together saves it: what you enter, plus your partner's cheer. The app checks the server's
+ * reply with it. Limits are only for what you send, and an older server sends no snacks or lists.
+ */
+export const loggedDaySchema = z.object({
+  date: z.string(),
+  sleep: z.object({ start: z.string(), end: z.string() }).nullable(),
+  meals: z.object({ breakfast: rating, lunch: rating, dinner: rating }),
+  snacks: z
+    .object({ morningSnack: snackRating, snack: snackRating })
+    .default({ morningSnack: null, snack: null }),
+  activity: z.boolean(),
+  activityNote: z.string(),
+  meditationMin: z.number(),
+  plan: z.string(),
+  planDone: z.boolean(),
+  gratitude: z.array(z.string()).default([]),
+  wins: z.array(z.string()).default([]),
   /** Only your partner can set this. */
-  cheered: boolean
-}
+  cheered: z.boolean(),
+})
+export type LoggedDay = z.infer<typeof loggedDaySchema>
 
 export interface Day extends LoggedDay {
   /** Comes from ExecutionOS. */
@@ -90,9 +107,24 @@ export function emptyDay(date: string): Day {
   }
 }
 
+export const isSnack = (food: Food): food is Snack => food === 'morningSnack' || food === 'snack'
+
+/** What to save when a rating is pressed. Pressing the chosen one clears it. */
+export function rateFood(
+  day: Pick<LoggedDay, 'meals' | 'snacks'>,
+  food: Food,
+  rating: MealRating,
+): Pick<DayPatch, 'meals' | 'snacks'> {
+  if (!isSnack(food)) {
+    return { meals: { ...day.meals, [food]: day.meals[food] === rating ? null : rating } }
+  }
+  const value = rating === 'skipped' || day.snacks[food] === rating ? null : rating
+  return { snacks: { ...day.snacks, [food]: value } }
+}
+
 /** How a meal or a snack was rated. */
-export function ratingOf(day: Day, food: Food): MealRating | null {
-  return food === 'morningSnack' || food === 'snack' ? day.snacks[food] : day.meals[food]
+export function ratingOf(day: Pick<LoggedDay, 'meals' | 'snacks'>, food: Food): MealRating | null {
+  return isSnack(food) ? day.snacks[food] : day.meals[food]
 }
 
 /** Whether anything was eaten or skipped, as far as the log says. */
@@ -120,8 +152,12 @@ export function doneCount(day: Day): number {
   return HABITS.filter((habit) => isDone(day, habit)).length
 }
 
-export interface PublicUser {
-  id: string
-  name: string
-  defaultColor: 'blue' | 'pink'
-}
+export const COLORS = ['blue', 'pink'] as const
+export type Color = (typeof COLORS)[number]
+
+export const publicUserSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  defaultColor: z.enum(COLORS),
+})
+export type PublicUser = z.infer<typeof publicUserSchema>

@@ -1,6 +1,6 @@
+import type { Habit, Journal } from '@shared/day'
 import type { ReactNode } from 'react'
 import { View } from 'react-native'
-import type { Habit, Journal } from '@shared/day'
 import { Icon, type IconName } from '../Icon'
 import { usePrefs } from '../prefs'
 import { RADIUS, tint } from '../theme'

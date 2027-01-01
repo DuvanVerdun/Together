@@ -1,4 +1,4 @@
-import { formatDayTitle } from '../format'
+import { formatDayTitle } from '../../client/format'
 import { DESKTOP_QUERY, useMediaQuery } from '../hooks'
 import { usePrefs } from '../prefs'
 

@@ -1,4 +1,3 @@
-import { useCallback, useEffect, useState } from 'react'
 import {
   minutesSat,
   readCountdown,
@@ -6,6 +5,7 @@ import {
   startCountdown,
   type Countdown,
 } from '@shared/timer'
+import { useCallback, useEffect, useState } from 'react'
 import { cancelBell, scheduleBell } from './notifications'
 import { storage } from './storage'
 
@@ -32,11 +32,13 @@ export function useMeditation(
   const [now, setNow] = useState(Date.now)
 
   useEffect(() => {
-    storage.get(key).then((saved) => setCountdown((current) => current ?? readCountdown(saved)))
+    void storage
+      .get(key)
+      .then((saved) => setCountdown((current) => current ?? readCountdown(saved)))
   }, [key])
 
   const clear = useCallback(() => {
-    storage.set(key, '')
+    void storage.set(key, '')
     setCountdown(null)
   }, [key])
 
@@ -58,7 +60,7 @@ export function useMeditation(
     secondsLeft: countdown ? secondsLeft(countdown, now) : 0,
     start(date, minutes) {
       const next = startCountdown(date, minutes, Date.now())
-      storage.set(key, JSON.stringify(next))
+      void storage.set(key, JSON.stringify(next))
       setNow(next.startedAt)
       setCountdown(next)
       scheduleBell(next.endsAt, title)

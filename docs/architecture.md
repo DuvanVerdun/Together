@@ -7,6 +7,7 @@ Together is one server, one database and two apps that share their logic.
                       ├── /api (src/server) ──┼── ExecutionOS (work time, read only)
  Android (mobile) ────┘                       └── Expo push (notifications)
 
+          src/client: the state and the numbers both apps show
           src/shared: data model and math, used by all three
 ```
 
@@ -15,15 +16,16 @@ server; the rest is the web app.
 
 ## The parts
 
-| Folder       | Its job                                               | It must not                          |
-| ------------ | ----------------------------------------------------- | ------------------------------------ |
-| `src/shared` | Data model, input rules, all the math                 | Use React, the database or the clock |
-| `src/server` | Sign-in, saving and reading, work time, notifications | Know about screens                   |
-| `src/web`    | The web app                                           | Import from `src/server`             |
-| `mobile/src` | The Android app, with the same file names             | Copy logic that could be shared      |
-| `migrations` | Changes to the database, in order                     | Edit or remove an old one            |
+| Folder       | Its job                                                                 | It must not                                             |
+| ------------ | ----------------------------------------------------------------------- | ------------------------------------------------------- |
+| `src/shared` | Data model, input rules, all the math                                   | Use React, the database or the clock                    |
+| `src/client` | What both apps share: data, state, texts, what each Summary panel shows | Draw anything, or use the browser or the phone directly |
+| `src/server` | Sign-in, saving and reading, work time, notifications                   | Know about screens                                      |
+| `src/web`    | The web app                                                             | Import from `src/server`                                |
+| `mobile/src` | The Android app, with the same file names                               | Copy logic that could be shared                         |
+| `migrations` | Changes to the database, in order                                       | Edit or remove an old one                               |
 
-Android also reuses `src/web/i18n.ts` (texts) and `src/web/format.ts` (dates and times).
+`src/client` reaches the device through a `Platform`, which each app gives it in `platform.ts`.
 
 Inside each app:
 
@@ -31,8 +33,13 @@ Inside each app:
 - `summary/`: the Summary screen and its charts.
 - `celebration/`: the perfect day animation.
 - `components/`: layout, navigation, sign-in and settings.
-- `api.ts`: the only file that talks to the server.
-- `useDays.ts`, `useWork.ts`, `useMeditation.ts`: the state behind the screens.
+
+Inside `src/client`:
+
+- `api.ts`: the only file that talks to the server. It checks every reply.
+- `useDays.ts`, `useWork.ts`, `useHistories.ts`: the state behind the screens.
+- `summary/`: what each Summary tab shows, worked out before anything is drawn.
+- `i18n.ts` and `format.ts`: texts, dates and times.
 
 Web colors live in `src/web/styles.css`, Android colors in `mobile/src/theme.ts`.
 
@@ -44,6 +51,7 @@ Web colors live in `src/web/styles.css`, Android colors in `mobile/src/theme.ts`
 2. `useDays` shows it at once, then sends the changes one at a time, in order.
 3. The server checks the patch with `dayPatchSchema` and writes only those columns.
 4. If the save fails, the app says so and loads the saved days again.
+   If loading fails, it keeps the last days and says they may be old.
 5. The partner's phone hears about it after the reply. A failed notification never fails the save.
 
 **Work time**
@@ -61,11 +69,12 @@ Web colors live in `src/web/styles.css`, Android colors in `mobile/src/theme.ts`
 
 ## Where new code goes
 
-| You are adding           | Put it in                                                                |
-| ------------------------ | ------------------------------------------------------------------------ |
-| A rule or a calculation  | `src/shared`, as a pure function with a test                             |
-| A field on a day         | A new migration, `shared/day.ts`, `server/store.ts` and `server/days.ts` |
-| A new address in the API | `src/server`, then `api.ts` in both apps                                 |
-| A text                   | `src/web/i18n.ts`, in both languages                                     |
-| A screen or a card       | The same file name in `src/web` and `mobile/src`                         |
-| Another outside service  | Its own file in `src/server`, as `executionos.ts` does                   |
+| You are adding                    | Put it in                                                                |
+| --------------------------------- | ------------------------------------------------------------------------ |
+| A rule or a calculation           | `src/shared`, as a pure function with a test                             |
+| A field on a day                  | A new migration, `shared/day.ts`, `server/store.ts` and `server/days.ts` |
+| State or a request both apps need | `src/client`, with a test                                                |
+| A new address in the API          | `src/server`, then `src/client/api.ts`                                   |
+| A text                            | `src/client/i18n.ts`, in both languages                                  |
+| A screen or a card                | The same file name in `src/web` and `mobile/src`                         |
+| Another outside service           | Its own file in `src/server`, as `executionos.ts` does                   |

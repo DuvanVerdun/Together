@@ -3,7 +3,6 @@ import {
   doneCount,
   FOODS,
   HABITS,
-  hasFood,
   isDone,
   ratingOf,
   SNACKS,
@@ -11,12 +10,11 @@ import {
   type Food,
   type Habit,
 } from './day'
-import { hasEntries, tallyJournal } from './journal'
+import { tallyJournal } from './journal'
+import { sum } from './math'
 import { dayOn, daysSinceFirst, isPerfect, isTeamDay, TEAM_GOAL, type DaysByDate } from './stats'
 import { averageClock, clockToMinutes, MINUTES_PER_DAY, sleepMinutes } from './time'
 import type { WorkSession } from './work'
-
-const sum = (values: number[]) => values.reduce((a, b) => a + b, 0)
 
 /** A night this long or longer counts as well rested. */
 export const RESTED_MINUTES = 7 * 60
@@ -188,16 +186,6 @@ export function topActivities(days: Day[], limit: number): { name: string; times
   return [...found.values()].sort((a, b) => b.times - a.times).slice(0, limit)
 }
 
-/** Every day from the first one with anything on it until today. */
-export function history(all: DaysByDate, today: string): Day[] {
-  const first = [...all.values()]
-    .filter((day) => doneCount(day) > 0 || day.plan || hasEntries(day) || hasFood(day))
-    .reduce((min, day) => (day.date < min ? day.date : min), today)
-  const days: Day[] = []
-  for (let date = first; date <= today; date = addDays(date, 1)) days.push(dayOn(all, date))
-  return days
-}
-
 export interface Totals {
   workMin: number
   habits: number
@@ -280,6 +268,7 @@ export function records(days: Day[]): Records {
     goodDays: longest(isGoodDay),
     gratitudeDay: best(days.map((day) => [day.date, day.gratitude.length])),
     winsDay: best(days.map((day) => [day.date, day.wins.length])),
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- every habit gets a number
     habits: Object.fromEntries(
       HABITS.map((habit) => [habit, longest((day) => isDone(day, habit))]),
     ) as Record<Habit, number>,

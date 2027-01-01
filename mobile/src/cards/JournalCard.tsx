@@ -1,11 +1,11 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
-import { View, type TextInputInstance } from 'react-native'
 import { JOURNAL_ITEM_MAX_LENGTH, JOURNAL_MAX_ITEMS, type Journal } from '@shared/day'
-import { cleanEntries } from '@shared/journal'
+import { cleanEntries, entryRows, sameEntries } from '@shared/journal'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { View, type TextInputInstance } from 'react-native'
 import { useBlurOnLeave } from '../hooks'
+import { Icon } from '../Icon'
 import { usePrefs } from '../prefs'
 import { Field, GhostIcon, Tap, Text } from '../ui'
-import { Icon } from '../Icon'
 import { Card } from './Card'
 
 /** A pause in typing this long saves what is written, so nothing waits for you to leave the box. */
@@ -22,14 +22,10 @@ interface Props {
   onChange: (entries: string[]) => void
 }
 
-const same = (a: string[], b: string[]) =>
-  a.length === b.length && a.every((item, i) => item === b[i])
-const start = (entries: string[]) => (entries.length ? entries : [''])
-
 /** One list of short entries for the day: it always has a line to write on, and grows as you add. */
 export function JournalCard({ kind, entries, readOnly, past, onChange }: Props) {
   const { t, theme } = usePrefs()
-  const [rows, setRows] = useState(() => start(entries))
+  const [rows, setRows] = useState(() => entryRows(entries))
   const fields = useRef<(TextInputInstance | null)[]>([])
   const [focusAt, setFocusAt] = useState<number | null>(null)
   /** How many lines of this card have the cursor: more than zero means you are still writing. */
@@ -38,7 +34,9 @@ export function JournalCard({ kind, entries, readOnly, past, onChange }: Props) 
   const tidy = useRef<ReturnType<typeof setTimeout>>(undefined)
   /** What the screen shows right now, for the handlers that run later. */
   const latest = useRef({ rows, entries, onChange })
-  latest.current = { rows, entries, onChange }
+  useLayoutEffect(() => {
+    latest.current = { rows, entries, onChange }
+  })
 
   const written = cleanEntries(rows)
   const title = t.entries.title[kind]
@@ -47,13 +45,13 @@ export function JournalCard({ kind, entries, readOnly, past, onChange }: Props) 
   const save = useCallback((list: string[]) => {
     clearTimeout(timer.current)
     const next = cleanEntries(list)
-    if (!same(next, latest.current.entries)) latest.current.onChange(next)
+    if (!sameEntries(next, latest.current.entries)) latest.current.onChange(next)
   }, [])
 
   // Follow the saved list when it changes somewhere else, but never while you are typing.
   useEffect(() => {
-    if (focused.current === 0 && !same(cleanEntries(latest.current.rows), entries))
-      setRows(start(entries))
+    if (focused.current === 0 && !sameEntries(cleanEntries(latest.current.rows), entries))
+      setRows(entryRows(entries))
   }, [entries])
 
   useEffect(() => {
@@ -92,7 +90,7 @@ export function JournalCard({ kind, entries, readOnly, past, onChange }: Props) 
 
   function remove(index: number) {
     const next = rows.filter((_, at) => at !== index)
-    setRows(start(next))
+    setRows(entryRows(next))
     save(next)
   }
 
@@ -108,7 +106,7 @@ export function JournalCard({ kind, entries, readOnly, past, onChange }: Props) 
     clearTimeout(tidy.current)
     // Drop empty lines a moment later, unless the cursor went to another line of this card.
     tidy.current = setTimeout(() => {
-      if (focused.current === 0) setRows(start(cleanEntries(latest.current.rows)))
+      if (focused.current === 0) setRows(entryRows(cleanEntries(latest.current.rows)))
     }, TIDY_AFTER_MS)
   }
 

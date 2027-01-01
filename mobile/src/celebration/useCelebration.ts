@@ -1,6 +1,6 @@
+import { markCelebrated, recentPerfectDays } from '@shared/celebrated'
+import type { DaysByDate } from '@shared/stats'
 import { useCallback, useEffect, useState } from 'react'
-import { addDays } from '@shared/dates'
-import { dayOn, isPerfect, type DaysByDate } from '@shared/stats'
 import { storage } from '../storage'
 
 /**
@@ -9,23 +9,22 @@ import { storage } from '../storage'
  */
 export function useCelebration(userId: string, days: DaysByDate, today: string) {
   const [celebrating, setCelebrating] = useState(false)
-  const complete = [addDays(today, -1), today].filter((date) => isPerfect(dayOn(days, date))).join()
+  const perfect = recentPerfectDays(days, today).join()
 
   useEffect(() => {
-    if (!complete) return
+    if (!perfect) return
     let cancelled = false
     const key = `together.celebrated.${userId}`
-    storage.get(key).then(async (saved) => {
-      const seen: string[] = JSON.parse(saved ?? '[]')
-      const fresh = complete.split(',').filter((date) => date && !seen.includes(date))
-      if (cancelled || fresh.length === 0) return
-      await storage.set(key, JSON.stringify([...seen, ...fresh].slice(-2)))
+    void storage.get(key).then(async (saved) => {
+      const next = markCelebrated(saved, perfect.split(','))
+      if (cancelled || next === null) return
+      await storage.set(key, next)
       setCelebrating(true)
     })
     return () => {
       cancelled = true
     }
-  }, [userId, complete])
+  }, [userId, perfect])
 
   const finish = useCallback(() => setCelebrating(false), [])
   return { celebrating, finish }

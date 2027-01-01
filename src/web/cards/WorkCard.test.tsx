@@ -1,7 +1,7 @@
 import { screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
+import { ApiError } from '../../client/api'
 import type { WorkLink } from '../../shared/work'
-import { ApiError } from '../api'
 import { renderUI } from '../test/render'
 import { WorkCard } from './WorkCard'
 

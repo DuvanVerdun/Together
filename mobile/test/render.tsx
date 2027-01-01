@@ -1,6 +1,6 @@
-import type { ReactElement } from 'react'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { render, screen, userEvent, waitFor } from '@testing-library/react-native'
+import type { ReactElement } from 'react'
 import { PrefsProvider } from '../src/prefs'
 
 /** Renders inside the preferences, which load before anything shows. */

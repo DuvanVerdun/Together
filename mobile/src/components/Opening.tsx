@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState } from 'react'
-import { Animated, Easing, StyleSheet, View } from 'react-native'
-import * as SplashScreen from 'expo-splash-screen'
 import { FADE_MS, LOGO_MS, NAME_MS, OPENING_MS } from '@shared/opening'
+import * as SplashScreen from 'expo-splash-screen'
+import { useEffect, useState } from 'react'
+import { Animated, Easing, StyleSheet, useAnimatedValue, View } from 'react-native'
 import { Logo } from '../Logo'
 import { usePrefs } from '../prefs'
 import { Primary, Text } from '../ui'
@@ -24,14 +24,14 @@ interface Props {
 
 /** The loading screen: the logo alone, then the name under it. Covers the app until it is ready. */
 export function Opening({ ready, offline, onRetry, onDone }: Props) {
-  const { t, theme } = usePrefs()
-  const name = useRef(new Animated.Value(0)).current
-  const cover = useRef(new Animated.Value(1)).current
+  const { t, theme, reducedMotion } = usePrefs()
+  const name = useAnimatedValue(reducedMotion ? 1 : 0)
+  const cover = useAnimatedValue(1)
   const [played, setPlayed] = useState(false)
   const leaving = played && ready
 
   useEffect(() => {
-    SplashScreen.hideAsync()
+    void SplashScreen.hideAsync()
     const entrance = Animated.timing(name, {
       toValue: 1,
       delay: LOGO_MS,

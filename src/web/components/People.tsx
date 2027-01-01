@@ -1,9 +1,10 @@
 import { Fragment } from 'react'
-import { doneCount, HABITS, type PublicUser } from '../../shared/day'
+import type { Person } from '../../client/useDays'
+import { doneCount, HABITS } from '../../shared/day'
 import {
   dayOn,
   isTeamDay,
-  recentHabits,
+  hasCrown,
   TEAM_GOAL,
   teamStreak,
   type DaysByDate,
@@ -12,7 +13,6 @@ import { formatDuration } from '../../shared/time'
 import { AVATARS } from '../avatars'
 import { Icon } from '../Icon'
 import { usePrefs } from '../prefs'
-import type { DaysApi } from '../useDays'
 
 const RADIUS = 18
 const LENGTH = 2 * Math.PI * RADIUS
@@ -60,8 +60,6 @@ export function TeamFlame({ days, today }: { days: [DaysByDate, DaysByDate]; tod
   )
 }
 
-type Person = { user: PublicUser; history: DaysApi }
-
 interface Props {
   people: [Person, Person]
   selected: string
@@ -75,13 +73,12 @@ export function People({ people, selected, date, today, onSelect }: Props) {
   const { t } = usePrefs()
   const [first, second] = people
   const ready = people.every(({ history }) => history.state === 'ready')
-  const scores = people.map(({ history }) => recentHabits(history.days, today))
   return (
     <div className="people" role="group" aria-label={t.person}>
       {people.map(({ user, history }, index) => {
         const day = dayOn(history.days, date)
         const done = doneCount(day)
-        const crowned = ready && scores[index]! > scores[1 - index]!
+        const crowned = ready && hasCrown(history.days, people[1 - index]!.history.days, today)
         return (
           <Fragment key={user.id}>
             {index === 1 && (

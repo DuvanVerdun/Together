@@ -141,8 +141,7 @@ describe('EatCard', () => {
             meals={meals}
             snacks={{ morningSnack: null, snack: null }}
             readOnly={false}
-            onChange={change}
-            onSnacks={() => {}}
+            onChange={(patch) => patch.meals && change(patch.meals)}
           />
         )}
       </Stateful>,

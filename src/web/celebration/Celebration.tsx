@@ -10,8 +10,10 @@ export const STAR_MS = 1000
 const SPARKS = 16
 
 /** Places an element at its share of a full turn. */
-const turn = (index: number, count: number) =>
-  ({ '--turn': `${(index * 360) / count}deg`, '--order': index }) as CSSProperties
+const turn = (index: number, count: number): CSSProperties => ({
+  '--turn': `${(index * 360) / count}deg`,
+  '--order': index,
+})
 
 /** Shown when all habits are done. Tap to skip. */
 export function Celebration({ onDone }: { onDone: () => void }) {

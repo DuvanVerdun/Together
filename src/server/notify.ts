@@ -11,13 +11,14 @@ import {
   type Journal,
   type LoggedDay,
 } from '../shared/day'
+import { sum } from '../shared/math'
 import { noticeText, type Notice, type NoticeLanguage } from '../shared/notices'
-import type { WorkSession } from '../shared/work'
+import { readSessionsCopy } from '../shared/work'
 import type { AppContext, Env } from './env'
+import { sendPush } from './expo'
 import { listDays } from './store'
-import { getAccounts } from './users'
+import { getAccounts, getPair } from './users'
 
-export const PUSH_URL = 'https://exp.host/--/api/v2/push/send'
 /** How long your journal must be quiet before your partner hears about it. */
 export const JOURNAL_QUIET_MS = 5 * 60_000
 
@@ -33,9 +34,7 @@ export async function later(c: Context<AppContext>, task: Promise<unknown>) {
 
 /** Tells the partner of `actorId` on every phone they signed in on. */
 async function notify(env: Env, actorId: string, notice: Notice) {
-  const accounts = getAccounts(env)
-  const actor = accounts.find((account) => account.id === actorId)!
-  const partner = accounts.find((account) => account.id !== actorId)!
+  const { me: actor, partner } = getPair(env, actorId)
   const { results } = await env.DB.prepare(
     'SELECT token, language FROM push_tokens WHERE user_id = ?',
   )
@@ -43,28 +42,14 @@ async function notify(env: Env, actorId: string, notice: Notice) {
     .all<{ token: string; language: NoticeLanguage }>()
   if (results.length === 0) return
 
-  const response = await fetch(PUSH_URL, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(
-      results.map(({ token, language }) => ({
-        to: token,
-        body: noticeText(notice, actor.name, language),
-        channelId: 'partner',
-        sound: 'default',
-        priority: 'high',
-      })),
-    ),
-    signal: AbortSignal.timeout(10_000),
-  })
-  if (!response.ok) throw new Error(`Push service answered ${response.status}`)
-
-  const reply = (await response.json()) as { data?: { details?: { error?: string } }[] }
-  for (const [index, ticket] of (reply.data ?? []).entries()) {
-    if (ticket.details?.error !== 'DeviceNotRegistered') continue
-    await env.DB.prepare('DELETE FROM push_tokens WHERE token = ?')
-      .bind(results[index]!.token)
-      .run()
+  const gone = await sendPush(
+    results.map(({ token, language }) => ({
+      to: token,
+      body: noticeText(notice, actor.name, language),
+    })),
+  )
+  for (const token of gone) {
+    await env.DB.prepare('DELETE FROM push_tokens WHERE token = ?').bind(token).run()
   }
 }
 
@@ -118,10 +103,11 @@ async function workedSeconds(env: Env, userId: string, date: string, timeZone: s
   const link = await env.DB.prepare('SELECT sessions FROM executionos_links WHERE user_id = ?')
     .bind(userId)
     .first<{ sessions: string }>()
-  const sessions = JSON.parse(link?.sessions ?? '[]') as WorkSession[]
-  return sessions
-    .filter((session) => dateIn(timeZone, new Date(session.endedAt)) === date)
-    .reduce((total, session) => total + session.seconds, 0)
+  return sum(
+    readSessionsCopy(link?.sessions)
+      .filter((session) => dateIn(timeZone, new Date(session.endedAt)) === date)
+      .map((session) => session.seconds),
+  )
 }
 
 async function withWork(env: Env, userId: string, day: LoggedDay): Promise<Day> {
@@ -129,8 +115,15 @@ async function withWork(env: Env, userId: string, day: LoggedDay): Promise<Day> 
   return { ...day, workMin: Math.round(seconds / 60) }
 }
 
-async function countJournal(env: Env, userId: string, date: string, kind: Journal, change: number) {
-  const due = Date.now() + JOURNAL_QUIET_MS
+async function countJournal(
+  env: Env,
+  userId: string,
+  date: string,
+  kind: Journal,
+  change: number,
+  now: number,
+) {
+  const due = now + JOURNAL_QUIET_MS
   if (change > 0) {
     await env.DB.prepare(
       `INSERT INTO journal_pending (user_id, date, kind, added, due_at) VALUES (?, ?, ?, ?, ?)
@@ -156,10 +149,11 @@ export async function dayChanged(
   before: LoggedDay,
   after: LoggedDay,
   patch: DayPatch,
+  now: number,
 ) {
   for (const kind of JOURNALS) {
     if (patch[kind] === undefined) continue
-    await countJournal(env, userId, after.date, kind, after[kind].length - before[kind].length)
+    await countJournal(env, userId, after.date, kind, after[kind].length - before[kind].length, now)
   }
 
   if (after.plan && !before.plan) {
@@ -180,9 +174,9 @@ export async function dayChanged(
 }
 
 /** Work arrives from ExecutionOS rather than from a save, so it is looked for. */
-export async function checkWork(env: Env, now = new Date()) {
+export async function checkWork(env: Env, now: number) {
   for (const { id } of getAccounts(env)) {
-    const date = dateIn(await timeZoneOf(env, id), now)
+    const date = dateIn(await timeZoneOf(env, id), new Date(now))
     const [logged] = await listDays(env.DB, id, date, date)
     const day = await withWork(env, id, logged ?? emptyDay(date))
     if (isDone(day, 'work')) await habitsDone(env, id, day, ['work'])
@@ -190,7 +184,7 @@ export async function checkWork(env: Env, now = new Date()) {
 }
 
 /** Sends the journal notices that have been quiet long enough. */
-export async function sendJournalNotices(env: Env, now = Date.now()) {
+export async function sendJournalNotices(env: Env, now: number) {
   const { results } = await env.DB.prepare(
     'DELETE FROM journal_pending WHERE due_at <= ? RETURNING *',
   )

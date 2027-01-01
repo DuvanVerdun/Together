@@ -1,6 +1,13 @@
-import { useEffect, useRef, useState, type FocusEvent, type KeyboardEvent } from 'react'
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type FocusEvent,
+  type KeyboardEvent,
+} from 'react'
 import { JOURNAL_ITEM_MAX_LENGTH, JOURNAL_MAX_ITEMS, type Journal } from '../../shared/day'
-import { cleanEntries } from '../../shared/journal'
+import { cleanEntries, entryRows, sameEntries } from '../../shared/journal'
 import { Icon } from '../Icon'
 import { usePrefs } from '../prefs'
 import './cards.css'
@@ -19,21 +26,19 @@ interface Props {
   onChange: (entries: string[]) => void
 }
 
-const same = (a: string[], b: string[]) =>
-  a.length === b.length && a.every((item, i) => item === b[i])
-const start = (entries: string[]) => (entries.length ? entries : [''])
-
 /** One list of short entries for the day: it always has a line to write on, and grows as you add. */
 export function JournalCard({ kind, entries, readOnly, past, onChange }: Props) {
   const { t } = usePrefs()
-  const [rows, setRows] = useState(() => start(entries))
+  const [rows, setRows] = useState(() => entryRows(entries))
   const [focusAt, setFocusAt] = useState<number | null>(null)
   const fields = useRef<(HTMLTextAreaElement | null)[]>([])
   const editing = useRef(false)
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
   /** What the screen shows right now, for the handlers that run later. */
   const latest = useRef({ rows, entries, onChange })
-  latest.current = { rows, entries, onChange }
+  useLayoutEffect(() => {
+    latest.current = { rows, entries, onChange }
+  })
 
   const written = cleanEntries(rows)
   const title = t.entries.title[kind]
@@ -42,13 +47,13 @@ export function JournalCard({ kind, entries, readOnly, past, onChange }: Props) 
   function save(list: string[]) {
     clearTimeout(timer.current)
     const next = cleanEntries(list)
-    if (!same(next, latest.current.entries)) latest.current.onChange(next)
+    if (!sameEntries(next, latest.current.entries)) latest.current.onChange(next)
   }
 
   // Follow the saved list when it changes somewhere else, but never while you are typing.
   useEffect(() => {
-    if (!editing.current && !same(cleanEntries(latest.current.rows), entries))
-      setRows(start(entries))
+    if (!editing.current && !sameEntries(cleanEntries(latest.current.rows), entries))
+      setRows(entryRows(entries))
   }, [entries])
 
   useEffect(() => {
@@ -86,7 +91,7 @@ export function JournalCard({ kind, entries, readOnly, past, onChange }: Props) 
 
   function remove(index: number) {
     const next = rows.filter((_, at) => at !== index)
-    setRows(start(next))
+    setRows(entryRows(next))
     save(next)
   }
 
@@ -104,7 +109,7 @@ export function JournalCard({ kind, entries, readOnly, past, onChange }: Props) 
     save(rows)
     // Tidy up (drop empty lines) a moment later, so a tap on Remove or Add still lands.
     setTimeout(() => {
-      if (!editing.current) setRows(start(cleanEntries(latest.current.rows)))
+      if (!editing.current) setRows(entryRows(cleanEntries(latest.current.rows)))
     }, TIDY_AFTER_MS)
   }
 

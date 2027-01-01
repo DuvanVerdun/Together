@@ -1,6 +1,7 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { tick } from './cron'
-import { JOURNAL_QUIET_MS, PUSH_URL } from './notify'
+import { PUSH_URL } from './expo'
+import { JOURNAL_QUIET_MS } from './notify'
 import { createTestServer, type TestServer } from './testing'
 
 let server: TestServer

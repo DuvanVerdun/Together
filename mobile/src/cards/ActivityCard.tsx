@@ -1,6 +1,6 @@
+import { NOTE_MAX_LENGTH } from '@shared/day'
 import { useCallback, useRef, useState } from 'react'
 import { View, type TextInputInstance } from 'react-native'
-import { NOTE_MAX_LENGTH } from '@shared/day'
 import { useBlurOnLeave } from '../hooks'
 import { usePrefs } from '../prefs'
 import { Field } from '../ui'

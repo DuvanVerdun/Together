@@ -1,32 +1,28 @@
 import { useState } from 'react'
-import { HABITS, isDone, type Habit } from '../../shared/day'
+import { formatDate } from '../../client/format'
+import { habitRows } from '../../client/summary/overview'
 import {
-  daysSinceFirst,
-  lastWeeks,
-  streak,
-  type DaysByDate,
-  type Summary as Stats,
-} from '../../shared/stats'
-import { formatDuration } from '../../shared/time'
+  DOT_WEEKS,
+  periodOf,
+  RANGES,
+  VIEWS,
+  type Range,
+  type View,
+  type ViewProps,
+} from '../../client/summary/period'
+import { isDone } from '../../shared/day'
+import { lastWeeks, type DaysByDate } from '../../shared/stats'
 import type { WorkSession } from '../../shared/work'
-import { formatClock, formatDate } from '../format'
-import { Icon } from '../Icon'
-import type { Dictionary, Language } from '../i18n'
-import { usePrefs } from '../prefs'
 import { Menu } from '../components/Menu'
+import { Icon } from '../Icon'
+import { usePrefs } from '../prefs'
 import { Consistency } from './Consistency'
 import { JournalOverview } from './Journal'
-import { periodOf, type Range } from './period'
 import { PlansCard } from './PlansCard'
 import { Rhythm } from './Rhythm'
+import { Wins } from './Wins'
 import './summary.css'
 import './insights.css'
-import { Wins } from './Wins'
-
-const RANGES: Range[] = [7, 30, 'all']
-const VIEWS = ['overview', 'consistency', 'rhythm', 'wins'] as const
-/** Week columns for all time, as many as the 30 day view has dots. */
-const WEEKS = 30
 
 interface Props {
   days: DaysByDate
@@ -38,7 +34,7 @@ interface Props {
 /** The third screen: how it went, seen four ways. */
 export function Summary({ days, partner, sessions, today }: Props) {
   const { t } = usePrefs()
-  const [view, setView] = useState<(typeof VIEWS)[number]>('overview')
+  const [view, setView] = useState<View>('overview')
   const [range, setRange] = useState<Range>(7)
   const period = periodOf(days, today, range)
   const shared = { days, today, period }
@@ -88,13 +84,8 @@ export function Summary({ days, partner, sessions, today }: Props) {
       {view === 'overview' && (
         <>
           <div className="summary-grid">
-            <PlansCard
-              days={period.days}
-              tally={period.stats.plans}
-              today={today}
-              byMonth={period.allTime}
-            />
-            <HabitList stats={period.stats} days={days} today={today} allTime={period.allTime} />
+            <PlansCard {...shared} />
+            <HabitList {...shared} />
           </div>
           <JournalOverview {...shared} />
         </>
@@ -106,55 +97,15 @@ export function Summary({ days, partner, sessions, today }: Props) {
   )
 }
 
-/** The one number that matters for each habit, plus a quieter second line. */
-function describe(
-  habit: Habit,
-  stats: Stats,
-  /** The days this habit is measured against. */
-  total: number,
-  t: Dictionary,
-  language: Language,
-): [string, string?] {
-  const { work, sleep, eat, activity, meditation } = stats
-  switch (habit) {
-    case 'work':
-      return [total ? t.daysOf(work.days, total) : t.noData]
-    case 'sleep':
-      if (sleep.average === null || !sleep.bedtime || !sleep.wakeTime) return [t.noData]
-      return [
-        t.onAverage(formatDuration(sleep.average)),
-        `${formatClock(sleep.bedtime, language)} → ${formatClock(sleep.wakeTime, language)}`,
-      ]
-    case 'eat':
-      if (eat.goodPercent === null) return [t.noData]
-      return [t.healthyShare(eat.goodPercent), t.junkAndSkipped(eat.bad, eat.skipped)]
-    case 'activity':
-      return [total ? t.daysOf(activity.days, total) : t.noData]
-    case 'meditation':
-      if (!total) return [t.noData]
-      return [t.inTotal(formatDuration(meditation.total)), t.daysOf(meditation.days, total)]
-  }
-}
-
-interface HabitListProps {
-  stats: Stats
-  days: DaysByDate
-  today: string
-  allTime: boolean
-}
-
-function HabitList({ stats, days, today, allTime }: HabitListProps) {
+function HabitList({ days, today, period }: ViewProps) {
   const { t, language } = usePrefs()
-  const dots = allTime ? lastWeeks(days, today, WEEKS) : stats.days
+  const dots = period.allTime ? lastWeeks(days, today, DOT_WEEKS) : period.days
 
   return (
     <section className="card" aria-label={t.habitsTitle}>
       <ul className="habits slim-scroll">
-        {HABITS.map((habit) => {
-          const total = allTime ? daysSinceFirst(stats.days, habit) : stats.dates.length
-          const [main, detail] = describe(habit, stats, total, t, language)
-          const current = streak(days, habit, today)
-          const achieved = stats.days.filter((day) => isDone(day, habit)).length
+        {habitRows(days, today, period, t, language).map((row) => {
+          const { habit, main, detail, achieved, total } = row
           return (
             <li key={habit} aria-label={t.habits[habit]}>
               <span className="badge">
@@ -166,7 +117,7 @@ function HabitList({ stats, days, today, allTime }: HabitListProps) {
                 {detail && <small>{detail}</small>}
               </div>
               <div
-                className={allTime ? 'dots weeks' : 'dots'}
+                className={period.allTime ? 'dots weeks' : 'dots'}
                 role="img"
                 aria-label={t.achievedDays(achieved, total)}
               >
@@ -180,13 +131,13 @@ function HabitList({ stats, days, today, allTime }: HabitListProps) {
               </div>
               <span
                 className="streak"
-                data-live={current > 0}
+                data-live={row.streak > 0}
                 role="img"
-                aria-label={t.streak(current)}
-                title={t.streak(current)}
+                aria-label={t.streak(row.streak)}
+                title={t.streak(row.streak)}
               >
                 <Icon name="flame" size={18} />
-                {current}
+                {row.streak}
               </span>
             </li>
           )
@@ -194,7 +145,7 @@ function HabitList({ stats, days, today, allTime }: HabitListProps) {
       </ul>
       <p className="perfect-count">
         <Icon name="star" size={18} />
-        {t.perfectDays(stats.perfectDays)}
+        {t.perfectDays(period.stats.perfectDays)}
       </p>
     </section>
   )

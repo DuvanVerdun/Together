@@ -1,6 +1,6 @@
+import { PLAN_MAX_LENGTH } from '@shared/day'
 import { useCallback, useRef, useState } from 'react'
 import { type TextInputInstance } from 'react-native'
-import { PLAN_MAX_LENGTH } from '@shared/day'
 import { useBlurOnLeave } from '../hooks'
 import { usePrefs } from '../prefs'
 import { Field, Text } from '../ui'

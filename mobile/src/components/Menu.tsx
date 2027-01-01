@@ -6,6 +6,7 @@ import {
   Pressable,
   StyleSheet,
   View,
+  useAnimatedValue,
   useWindowDimensions,
   type HostInstance,
 } from 'react-native'
@@ -24,10 +25,10 @@ interface Props {
   children: (close: () => void) => ReactNode
 }
 
-function move(progress: Animated.Value, toValue: 0 | 1, onEnd?: () => void) {
+function move(progress: Animated.Value, toValue: 0 | 1, duration: number, onEnd?: () => void) {
   Animated.timing(progress, {
     toValue,
-    duration: 150,
+    duration,
     easing: Easing.inOut(Easing.ease),
     useNativeDriver: true,
   }).start(({ finished }) => finished && onEnd?.())
@@ -35,18 +36,20 @@ function move(progress: Animated.Value, toValue: 0 | 1, onEnd?: () => void) {
 
 /** A small panel behind one icon button. It closes with the back button or a tap anywhere else. */
 export function Menu({ children, ...button }: Props) {
-  const { t, theme } = usePrefs()
+  const { t, theme, reducedMotion } = usePrefs()
   const { width } = useWindowDimensions()
   const anchor = useRef<HostInstance>(null)
   const [place, setPlace] = useState<{ top: number; right: number } | null>(null)
   /** 0 is shut, 1 is open. */
-  const progress = useRef(new Animated.Value(0)).current
+  const progress = useAnimatedValue(0)
 
-  const close = () => move(progress, 0, () => setPlace(null))
+  const duration = reducedMotion ? 0 : 150
+
+  const close = () => move(progress, 0, duration, () => setPlace(null))
 
   useEffect(() => {
-    if (place) move(progress, 1)
-  }, [place, progress])
+    if (place) move(progress, 1, duration)
+  }, [place, progress, duration])
 
   function open() {
     anchor.current?.measureInWindow((x, y, w, h) =>

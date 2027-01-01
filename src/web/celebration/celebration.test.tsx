@@ -68,11 +68,11 @@ describe('Celebration', () => {
     expect(screen.getByRole('status', { name: 'Perfect day' })).toBeInTheDocument()
     expect(vibrate).not.toHaveBeenCalled()
 
-    act(() => vi.advanceTimersByTime(STAR_MS))
+    act(() => void vi.advanceTimersByTime(STAR_MS))
     expect(vibrate).toHaveBeenCalledOnce()
     expect(onDone).not.toHaveBeenCalled()
 
-    act(() => vi.advanceTimersByTime(CELEBRATION_MS - STAR_MS))
+    act(() => void vi.advanceTimersByTime(CELEBRATION_MS - STAR_MS))
     expect(onDone).toHaveBeenCalledOnce()
   })
 

@@ -5,12 +5,19 @@
   "options": { "typeAware": true, "denyWarnings": true, "reportUnusedDisableDirectives": "error" },
   "rules": {
     "eqeqeq": "error",
+    "no-empty": "error",
     "no-param-reassign": "error",
     "import/no-cycle": "error",
     "react/exhaustive-deps": "error",
     "react/rules-of-hooks": "error",
     "typescript/ban-ts-comment": "error",
     "typescript/no-explicit-any": "error",
+    // Event handlers may be async: they show their own errors.
+    "typescript/no-misused-promises": ["error", { "checksVoidReturn": { "attributes": false } }],
+    "typescript/no-unsafe-argument": "error",
+    "typescript/no-unsafe-assignment": "error",
+    "typescript/no-unsafe-return": "error",
+    "typescript/no-unsafe-type-assertion": "error",
     "typescript/only-throw-error": "error",
     "typescript/switch-exhaustiveness-check": "error",
 
@@ -18,10 +25,24 @@
     "jsx-a11y/prefer-tag-over-role": "off",
     "jsx-a11y/no-noninteractive-element-interactions": "off",
     "react/set-state-in-effect": "off",
-    "typescript/unbound-method": "off",
-
-    // The code does not follow these yet.
-    "react/refs": "off",
-    "typescript/no-floating-promises": "off"
-  }
+    "typescript/unbound-method": "off"
+  },
+  "overrides": [
+    {
+      // Tests read JSON they wrote themselves, and config files and `require` have no types.
+      "files": [
+        "**/*.test.{ts,tsx}",
+        "**/test/**",
+        "mobile/App.tsx",
+        "mobile/*.config.js",
+        "mobile/src/avatars.ts"
+      ],
+      "rules": {
+        "typescript/no-unsafe-argument": "off",
+        "typescript/no-unsafe-assignment": "off",
+        "typescript/no-unsafe-return": "off",
+        "typescript/no-unsafe-type-assertion": "off"
+      }
+    }
+  ]
 }

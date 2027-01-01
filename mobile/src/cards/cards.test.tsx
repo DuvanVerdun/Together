@@ -1,7 +1,7 @@
-import { useState, type ReactNode } from 'react'
-import { act, fireEvent, screen } from '@testing-library/react-native'
 import { DateTimePickerAndroid } from '@react-native-community/datetimepicker'
 import type { Day, Meals } from '@shared/day'
+import { act, fireEvent, screen } from '@testing-library/react-native'
+import { useState, type ReactNode } from 'react'
 import { renderUI } from '../../test/render'
 import { ActivityCard } from './ActivityCard'
 import { EatCard } from './EatCard'
@@ -162,8 +162,7 @@ describe('EatCard', () => {
             meals={meals}
             snacks={{ morningSnack: null, snack: null }}
             readOnly={false}
-            onChange={change}
-            onSnacks={() => {}}
+            onChange={(patch) => patch.meals && change(patch.meals)}
           />
         )}
       </Stateful>,

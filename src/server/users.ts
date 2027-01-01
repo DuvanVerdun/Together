@@ -6,7 +6,7 @@ export interface Account extends PublicUser {
 }
 
 /** Together has exactly two people. They are configuration, not database rows. */
-export function getAccounts(env: Env): Account[] {
+export function getAccounts(env: Env): [Account, Account] {
   return [
     {
       id: 'pal1',
@@ -21,6 +21,12 @@ export function getAccounts(env: Env): Account[] {
       defaultColor: 'pink',
     },
   ]
+}
+
+/** The account of `userId` and the other one. */
+export function getPair(env: Env, userId: string): { me: Account; partner: Account } {
+  const [first, second] = getAccounts(env)
+  return userId === first.id ? { me: first, partner: second } : { me: second, partner: first }
 }
 
 export function toPublic({ id, name, defaultColor }: Account): PublicUser {
