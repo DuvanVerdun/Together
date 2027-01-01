@@ -63,7 +63,8 @@ data has no work time: that only comes from ExecutionOS.
 - **Team flame**: days in a row you **both** did at least 3 habits. It lights up once today
   counts, and an unfinished today doesn't break it.
 - **Crown**: worn by whoever did more habits in the last 7 days, today included. Nobody on a tie.
-- **Cheer**: on your partner's day, tap **Cheer … on**. They see it on that same day.
+- **Cheer**: on your partner's day, tap **Cheer … on**. They see it on that same day. One cheer per
+  day, and it can't be taken back.
 - **Perfect day**: all 5 habits start an animation (and a vibration on phones) and turn your ring
   into a star. It plays once per day on each device, for today or yesterday.
 
@@ -161,8 +162,8 @@ that is saved changes. `npm run deploy` applies them before it ships the new cod
 - **Order matters**: deploy the web app and server first, then build the Android app. A new Android
   build talking to an old server would be refused when it saves a journal.
 - **Old Android builds keep working** with the new server for everything they know. The only
-  difference: they still let you edit a past day's plan, but the server now refuses it and the app
-  shows its save error. Update the phone app to get the new screens.
+  differences: they still let you edit a past day's plan or take back a cheer, but the server now
+  refuses it and the app shows its save error. Update the phone app to get the new screens.
 
 ## Branches
 

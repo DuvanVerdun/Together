@@ -335,7 +335,7 @@ describe('playing together', () => {
     expect(within(button(/Rulitos/)).queryByRole('img', crown)).not.toBeInTheDocument()
   })
 
-  it("cheers your partner's day with a heart, and takes it back", async () => {
+  it("cheers your partner's day with a heart, once and for good", async () => {
     const server = installFakeApi({ signedInAs: duvanos })
     const { user } = renderUI(<App />)
     await workCard()
@@ -347,9 +347,10 @@ describe('playing together', () => {
     expect(button('Cheer Rulitos on')).toHaveAttribute('aria-pressed', 'true')
     await waitFor(() => expect(cheered()).toBe(true))
 
+    expect(button('Cheer Rulitos on')).toBeDisabled()
     await user.click(button('Cheer Rulitos on'))
-    expect(button('Cheer Rulitos on')).toHaveAttribute('aria-pressed', 'false')
-    await waitFor(() => expect(cheered()).toBe(false))
+    expect(button('Cheer Rulitos on')).toHaveAttribute('aria-pressed', 'true')
+    expect(cheered()).toBe(true)
   })
 
   it('shows the cheer you received on that day', async () => {

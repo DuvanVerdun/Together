@@ -61,9 +61,9 @@ export const api = {
   async saveDay(date: string, patch: DayPatch) {
     await request(`/api/days/${date}`, send('PATCH', patch))
   },
-  /** Leaves or takes back your cheer on your partner's day. */
-  async cheer(date: string, cheered: boolean) {
-    await request(`/api/days/${date}/cheer`, { method: cheered ? 'PUT' : 'DELETE' })
+  /** Leaves your cheer on your partner's day, for good. */
+  async cheer(date: string) {
+    await request(`/api/days/${date}/cheer`, { method: 'PUT' })
   },
   async registerPush(token: string, language: string, timeZone: string) {
     await request('/api/push', send('PUT', { token, language, timeZone }))

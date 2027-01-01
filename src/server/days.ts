@@ -53,13 +53,14 @@ async function saveDay(db: D1Database, userId: string, date: string, patch: DayP
     .run()
 }
 
-async function saveCheer(db: D1Database, userId: string, date: string, cheered: boolean) {
+/** A cheer is for good: nothing takes it back. */
+async function saveCheer(db: D1Database, userId: string, date: string) {
   await db
     .prepare(
-      `INSERT INTO days (user_id, date, cheered) VALUES (?, ?, ?)
-       ON CONFLICT (user_id, date) DO UPDATE SET cheered = excluded.cheered`,
+      `INSERT INTO days (user_id, date, cheered) VALUES (?, ?, 1)
+       ON CONFLICT (user_id, date) DO UPDATE SET cheered = 1`,
     )
-    .bind(userId, date, cheered ? 1 : 0)
+    .bind(userId, date)
     .run()
 }
 
@@ -88,15 +89,13 @@ export const days = new Hono<AppContext>()
     if (!isISODate(from) || !isISODate(to)) return c.json({ error: 'Invalid dates' }, 400)
     return c.json({ days: await listDays(c.env.DB, user, from, to) })
   })
-  .on(['PUT', 'DELETE'], '/:date/cheer', async (c) => {
+  .put('/:date/cheer', async (c) => {
     const date = c.req.param('date')
     if (!isLoggableDate(date)) return c.json({ error: 'Invalid request' }, 400)
 
     const partner = getAccounts(c.env).find((a) => a.id !== c.var.userId)!
-    await saveCheer(c.env.DB, partner.id, date, c.req.method === 'PUT')
-    if (c.req.method === 'PUT') {
-      await later(c, notifyOnce(c.env, c.var.userId, date, 'cheer', { kind: 'cheer' }))
-    }
+    await saveCheer(c.env.DB, partner.id, date)
+    await later(c, notifyOnce(c.env, c.var.userId, date, 'cheer', { kind: 'cheer' }))
     return c.body(null, 204)
   })
   .patch('/:date', async (c) => {

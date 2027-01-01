@@ -52,6 +52,9 @@
   margin-top: 8px;
   padding: 0 14px;
 }
+.page-header .cheer:disabled {
+  opacity: 1;
+}
 .cheer[aria-pressed='true'] .icon {
   fill: currentColor;
   animation: beat 0.5s ease;

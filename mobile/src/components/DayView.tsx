@@ -66,9 +66,10 @@ export function DayView(props: Props) {
           {readOnly && (
             <Chip
               on={day.cheered}
+              locked={day.cheered}
               label={t.cheer(owner.name)}
               style={{ alignSelf: 'flex-start', marginTop: 8, paddingHorizontal: 14, gap: 8 }}
-              onPress={() => history.cheer(date, !day.cheered)}
+              onPress={() => history.cheer(date)}
             >
               <Icon name="heart" size={18} color={day.cheered ? theme.accentInk : theme.muted} filled={day.cheered} />
               <Text weight={500} tone={day.cheered ? 'ink' : 'text'}>

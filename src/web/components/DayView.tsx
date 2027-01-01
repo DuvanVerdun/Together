@@ -60,7 +60,8 @@ export function DayView(props: Props) {
             <button
               className="chip cheer"
               aria-pressed={day.cheered}
-              onClick={() => history.cheer(date, !day.cheered)}
+              disabled={day.cheered}
+              onClick={() => history.cheer(date)}
             >
               <Icon name="heart" size={18} />
               {t.cheer(owner.name)}

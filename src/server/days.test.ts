@@ -187,15 +187,15 @@ describe('daily log', () => {
     expect(await listToday(rulitos, 'pal2')).toMatchObject([{ gratitude: ['Not yours'] }])
   })
 
-  it("keeps a cheer on your partner's day until taken back", async () => {
+  it("keeps a cheer on your partner's day for good", async () => {
     await save(duvanos, '2026-01-10', { activity: true })
 
     expect((await cheer(rulitos, '2026-01-10')).status).toBe(204)
     await save(duvanos, '2026-01-10', { meditationMin: 5 })
     expect(await list(duvanos, 'pal1')).toMatchObject([{ activity: true, cheered: true }])
 
-    await cheer(rulitos, '2026-01-10', 'DELETE')
-    expect(await list(duvanos, 'pal1')).toMatchObject([{ activity: true, cheered: false }])
+    expect((await cheer(rulitos, '2026-01-10', 'DELETE')).status).toBe(404)
+    expect(await list(duvanos, 'pal1')).toMatchObject([{ activity: true, cheered: true }])
   })
 
   it('only ever cheers the other person', async () => {
