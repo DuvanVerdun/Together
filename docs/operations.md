@@ -7,8 +7,7 @@ How to release, undo a release, and fix what breaks. First-time setup is in the
 
 `main` is what we release. Merging does not publish anything: someone runs the commands.
 
-1. On `main`, pulled and clean, run `npm run check` here and in `mobile`. `npm run deploy` does not
-   run the tests.
+1. On `main`, pulled and clean. `npm run deploy` runs every check first and stops if one fails.
 2. If there is a new migration, save a [backup](#backups).
 3. Publish the server and the web app. This builds, updates the database, then ships the code:
 
@@ -70,14 +69,14 @@ Save it outside the repository. It holds both people's private journals.
 
 See live errors with `npx wrangler tail`.
 
-| What you see                         | Likely cause                       | What to do                                                       |
-| ------------------------------------ | ---------------------------------- | ---------------------------------------------------------------- |
-| The API says "Server is not configured" | A secret is missing                | Set the three secrets (README, Put it online)                    |
-| "Too many attempts" at sign-in       | 10 wrong passwords in 15 minutes   | Wait 15 minutes                                                  |
-| Work asks for the key again          | Key refused, or `SESSION_SECRET` changed | Paste a new key                                            |
-| Work time doesn't move               | ExecutionOS doesn't answer         | The last copy stays. Look for "Could not read ExecutionOS"       |
-| No notifications                     | Permission, Firebase or Expo       | Check the phone's permission, then look for "Could not notify"   |
-| Android can't save, the web can      | The app is newer than the server   | Deploy the server                                                |
-| Everything fails after a deploy      | The new version                    | Undo it first, look for the cause after                          |
+| What you see                            | Likely cause                             | What to do                                                     |
+| --------------------------------------- | ---------------------------------------- | -------------------------------------------------------------- |
+| The API says "Server is not configured" | A secret is missing                      | Set the three secrets (README, Put it online)                  |
+| "Too many attempts" at sign-in          | 10 wrong passwords in 15 minutes         | Wait 15 minutes                                                |
+| Work asks for the key again             | Key refused, or `SESSION_SECRET` changed | Paste a new key                                                |
+| Work time doesn't move                  | ExecutionOS doesn't answer               | The last copy stays. Look for "Could not read ExecutionOS"     |
+| No notifications                        | Permission, Firebase or Expo             | Check the phone's permission, then look for "Could not notify" |
+| Android can't save, the web can         | The app is newer than the server         | Deploy the server                                              |
+| Everything fails after a deploy         | The new version                          | Undo it first, look for the cause after                        |
 
 After a serious failure, add a test that would have caught it.

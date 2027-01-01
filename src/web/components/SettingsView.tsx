@@ -17,7 +17,14 @@ interface ChoiceProps<T extends string> {
 }
 
 /** One setting as a card, with both options in sight. */
-function Choice<T extends string>({ icon, title, options, current, onToggle, children }: ChoiceProps<T>) {
+function Choice<T extends string>({
+  icon,
+  title,
+  options,
+  current,
+  onToggle,
+  children,
+}: ChoiceProps<T>) {
   return (
     <section className="card" aria-label={title}>
       <header>

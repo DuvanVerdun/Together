@@ -42,7 +42,14 @@ export function EatCard({ meals, snacks, readOnly, onChange, onSnacks }: Props) 
       <View style={{ flexDirection: 'row', gap: 8, marginBottom: -4 }}>
         <View style={{ flex: 1 }} />
         {MEAL_RATINGS.map((rating) => (
-          <Text key={rating} size={11} tone="muted" align="center" style={{ width: CHIP_WIDTH }} numberOfLines={1}>
+          <Text
+            key={rating}
+            size={11}
+            tone="muted"
+            align="center"
+            style={{ width: CHIP_WIDTH }}
+            numberOfLines={1}
+          >
             {t.ratings[rating]}
           </Text>
         ))}

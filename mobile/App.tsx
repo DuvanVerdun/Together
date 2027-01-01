@@ -62,7 +62,10 @@ function Root() {
     <View style={{ flex: 1, backgroundColor: theme.bg }}>
       <StatusBar style={theme.bars} />
       {/* The app loads under the cover, so it is ready when the cover goes. */}
-      <View style={{ flex: 1 }} importantForAccessibility={opening ? 'no-hide-descendants' : 'auto'}>
+      <View
+        style={{ flex: 1 }}
+        importantForAccessibility={opening ? 'no-hide-descendants' : 'auto'}
+      >
         {!session && <Wash />}
         {session && (
           <Shell session={session} covered={opening} onSignedOut={() => setSession(null)} />

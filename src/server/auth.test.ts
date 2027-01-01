@@ -49,7 +49,10 @@ describe('session', () => {
   it('knows who you are and who your partner is', async () => {
     const cookie = await server.signIn('pal2')
     const response = await server.request('/api/session', { headers: { Cookie: cookie } })
-    expect(await response.json()).toMatchObject({ me: { name: 'Rulitos' }, partner: { name: 'Duvanos' } })
+    expect(await response.json()).toMatchObject({
+      me: { name: 'Rulitos' },
+      partner: { name: 'Duvanos' },
+    })
   })
 
   it('requires a valid cookie', async () => {

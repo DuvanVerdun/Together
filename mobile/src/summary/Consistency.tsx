@@ -1,14 +1,7 @@
 import { View } from 'react-native'
 import { addDays, lastDays } from '@shared/dates'
 import { doneCount } from '@shared/day'
-import {
-  habitRates,
-  isGoodDay,
-  previousDays,
-  runs,
-  score,
-  weekdayAverages,
-} from '@shared/insights'
+import { habitRates, isGoodDay, previousDays, runs, score, weekdayAverages } from '@shared/insights'
 import { dayOn, lastWeeks, TEAM_GOAL } from '@shared/stats'
 import { formatDate } from '@web/format'
 import { Icon } from '../Icon'
@@ -77,7 +70,9 @@ export function Consistency({ days, today, period }: ViewProps) {
         <Sub tone="muted" small>
           {`${t.insights.longest(good.longest)} · ${t.insights.goodRule(TEAM_GOAL)}`}
         </Sub>
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 6, paddingTop: 8 }}>
+        <View
+          style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 6, paddingTop: 8 }}
+        >
           {week.map((day) => {
             const on = isGoodDay(day)
             return (
@@ -112,7 +107,11 @@ export function Consistency({ days, today, period }: ViewProps) {
           </Text>
         }
       >
-        {averages[best] ? <Sub>{t.insights.strongest(weekday(best, 'long'))}</Sub> : <Sub tone="muted">{t.noData}</Sub>}
+        {averages[best] ? (
+          <Sub>{t.insights.strongest(weekday(best, 'long'))}</Sub>
+        ) : (
+          <Sub tone="muted">{t.noData}</Sub>
+        )}
         <Columns
           label={t.insights.byWeekday}
           highlight={best}
@@ -149,7 +148,14 @@ export function Consistency({ days, today, period }: ViewProps) {
         </View>
       </Panel>
 
-      <Panel title={t.insights.everyDay} note={<Text size={12} tone="muted">{t.insights.lastWeeks(WEEKS)}</Text>}>
+      <Panel
+        title={t.insights.everyDay}
+        note={
+          <Text size={12} tone="muted">
+            {t.insights.lastWeeks(WEEKS)}
+          </Text>
+        }
+      >
         <Calendar days={calendar} weeks={Math.ceil(calendar.length / 7)} />
       </Panel>
 

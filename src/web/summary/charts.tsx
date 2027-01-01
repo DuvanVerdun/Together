@@ -41,7 +41,12 @@ export function Gauge({ percent, label }: { percent: number; label: string }) {
       <svg viewBox="0 0 120 68" aria-hidden>
         <path className="gauge-track" d={arc} />
         {percent > 0 && (
-          <path className="gauge-fill" d={arc} pathLength={100} strokeDasharray={`${percent} 100`} />
+          <path
+            className="gauge-fill"
+            d={arc}
+            pathLength={100}
+            strokeDasharray={`${percent} 100`}
+          />
         )}
       </svg>
       <strong>{percent}%</strong>
@@ -166,15 +171,7 @@ export function Legend({ items }: { items: [kind: string, label: string][] }) {
 const HOURS = [0, 6, 12, 18, 24]
 
 /** One row per day across its 24 hours, with blocks for sleep and work. */
-export function Timeline({
-  dates,
-  sleep,
-  work,
-}: {
-  dates: string[]
-  sleep: Span[]
-  work: Span[]
-}) {
+export function Timeline({ dates, sleep, work }: { dates: string[]; sleep: Span[]; work: Span[] }) {
   const { t, language } = usePrefs()
   const percent = (minutes: number) => `${(minutes / MINUTES_PER_DAY) * 100}%`
   const clock = (minutes: number) =>

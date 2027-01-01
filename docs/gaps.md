@@ -3,15 +3,6 @@
 Where the project doesn't meet [the standards](standards.md) yet, found on 2027-01-01. This is a
 first look, not the full code review. Remove a line when it is fixed, and this file when it is empty.
 
-## Checks
-
-- No formatter and no linter.
-- Nothing checks a commit, so a broken one can be pushed.
-- No GitHub Actions, so a pull request can merge with failing tests.
-- `main` is not protected.
-- `npm run deploy` doesn't run the tests.
-- No scan for leaked keys, and no regular check for outdated or unsafe packages.
-
 ## Code
 
 - **Copied logic:** `useDays.ts`, `useWork.ts`, `api.ts` and `summary/period.ts` are almost the same in
@@ -29,7 +20,6 @@ first look, not the full code review. Remove a line when it is fixed, and this f
 ## Tests
 
 - Android's Summary has no tests. The web one does.
-- Android's tests don't fix a time zone, so results could differ between computers.
 
 ## Running it
 

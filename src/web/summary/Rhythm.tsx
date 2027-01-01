@@ -63,11 +63,7 @@ export function Rhythm({ days, today, period, sessions }: ViewProps & { sessions
         }
         className="two-thirds"
       >
-        <Timeline
-          dates={week}
-          sleep={asleep}
-          work={workSpans(sessions)}
-        />
+        <Timeline dates={week} sleep={asleep} work={workSpans(sessions)} />
       </Panel>
 
       <Panel title={t.insights.worked} icon="work" className="third">

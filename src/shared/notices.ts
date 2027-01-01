@@ -18,7 +18,8 @@ const texts = {
     habit: (name: string, habit: Habit) =>
       `${name} completed ${{ work: 'work', sleep: 'sleep', eat: 'meals', activity: 'activity', meditation: 'meditation' }[habit]}`,
     journal: {
-      gratitude: (name: string, n: number) => `${name} wrote ${many(n, 'thing', 'things')} they're grateful for`,
+      gratitude: (name: string, n: number) =>
+        `${name} wrote ${many(n, 'thing', 'things')} they're grateful for`,
       wins: (name: string, n: number) => `${name} added ${many(n, 'daily win', 'daily wins')}`,
     },
     total: (n: number) => ` (${n} today)`,
@@ -31,7 +32,8 @@ const texts = {
     habit: (name: string, habit: Habit) =>
       `${name} completó ${{ work: 'el trabajo', sleep: 'el sueño', eat: 'las comidas', activity: 'la actividad', meditation: 'la meditación' }[habit]}`,
     journal: {
-      gratitude: (name: string, n: number) => `${name} escribió ${many(n, 'cosa', 'cosas')} que agradece`,
+      gratitude: (name: string, n: number) =>
+        `${name} escribió ${many(n, 'cosa', 'cosas')} que agradece`,
       wins: (name: string, n: number) => `${name} sumó ${many(n, 'logro', 'logros')}`,
     },
     total: (n: number) => ` (${n} hoy)`,

@@ -39,7 +39,9 @@ export function Login({ onSignedIn }: { onSignedIn: () => void }) {
       onSignedIn()
     } catch (cause) {
       const status = cause instanceof ApiError ? cause.status : 0
-      setError(status === 401 ? 'wrongPassword' : status === 429 ? 'tooManyAttempts' : 'noConnection')
+      setError(
+        status === 401 ? 'wrongPassword' : status === 429 ? 'tooManyAttempts' : 'noConnection',
+      )
       setBusy(false)
     }
   }
@@ -64,7 +66,10 @@ export function Login({ onSignedIn }: { onSignedIn: () => void }) {
           <View style={{ marginBottom: 20 }}>
             <Brand size={52} />
           </View>
-          <View accessibilityLabel={t.whoAreYou} style={{ flexDirection: 'row', gap: 8, marginBottom: 12 }}>
+          <View
+            accessibilityLabel={t.whoAreYou}
+            style={{ flexDirection: 'row', gap: 8, marginBottom: 12 }}
+          >
             {users.map((user) => {
               const picked = user.id === userId
               return (

@@ -27,7 +27,6 @@ export type Journal = (typeof JOURNALS)[number]
 export const JOURNAL_ITEM_MAX_LENGTH = 200
 export const JOURNAL_MAX_ITEMS = 30
 
-
 export const NOTE_MAX_LENGTH = 60
 /** One clear goal or a few small ones: about four lines on a phone. */
 export const PLAN_MAX_LENGTH = 120

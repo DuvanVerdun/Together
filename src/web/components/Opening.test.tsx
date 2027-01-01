@@ -12,7 +12,9 @@ const step = () => document.querySelector('.opening')?.getAttribute('data-step')
 describe('loading screen', () => {
   it('shows only the logo for a second, then the name for another, then leaves', () => {
     const onDone = vi.fn()
-    render(<Opening ready offline={false} onRetry={vi.fn()} onDone={onDone} />, { wrapper: PrefsProvider })
+    render(<Opening ready offline={false} onRetry={vi.fn()} onDone={onDone} />, {
+      wrapper: PrefsProvider,
+    })
 
     wait(999)
     expect(step()).toBe('logo')
@@ -27,7 +29,9 @@ describe('loading screen', () => {
 
   it('stays, with no loading text, until the app is ready', () => {
     const onDone = vi.fn()
-    render(<Opening ready={false} offline={false} onRetry={vi.fn()} onDone={onDone} />, { wrapper: PrefsProvider })
+    render(<Opening ready={false} offline={false} onRetry={vi.fn()} onDone={onDone} />, {
+      wrapper: PrefsProvider,
+    })
     wait(10_000)
 
     expect(onDone).not.toHaveBeenCalled()
@@ -37,7 +41,9 @@ describe('loading screen', () => {
 
   it('offers to retry with no connection', () => {
     const onRetry = vi.fn()
-    render(<Opening ready={false} offline onRetry={onRetry} onDone={vi.fn()} />, { wrapper: PrefsProvider })
+    render(<Opening ready={false} offline onRetry={onRetry} onDone={vi.fn()} />, {
+      wrapper: PrefsProvider,
+    })
     wait(2400)
 
     fireEvent.click(screen.getByRole('button'))

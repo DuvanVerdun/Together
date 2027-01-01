@@ -18,7 +18,17 @@ import type { WorkSession } from '@shared/work'
 import { formatClock, formatDate } from '@web/format'
 import { usePrefs } from '../prefs'
 import { Text } from '../ui'
-import { Columns, HourMap, Hero, kindColor, Legend, Panel, Sub, Timeline, type Column } from './charts'
+import {
+  Columns,
+  HourMap,
+  Hero,
+  kindColor,
+  Legend,
+  Panel,
+  Sub,
+  Timeline,
+  type Column,
+} from './charts'
 import { JournalRhythm } from './Journal'
 import type { ViewProps } from './period'
 
@@ -88,7 +98,9 @@ export function Rhythm({ days, today, period, sessions }: ViewProps & { sessions
           <Sub tone="muted">{t.noData}</Sub>
         ) : (
           <>
-            <Sub>{t.insights.peak(formatClock(`${String(peak).padStart(2, '0')}:00`, language))}</Sub>
+            <Sub>
+              {t.insights.peak(formatClock(`${String(peak).padStart(2, '0')}:00`, language))}
+            </Sub>
             <HourMap grid={hours} label={t.insights.whenWork} />
           </>
         )}
@@ -137,7 +149,15 @@ export function Rhythm({ days, today, period, sessions }: ViewProps & { sessions
                 </Text>
                 <View
                   accessibilityLabel={text}
-                  style={{ flex: 1, flexDirection: 'row', gap: 2, height: 18, overflow: 'hidden', borderRadius: 9, backgroundColor: theme.line }}
+                  style={{
+                    flex: 1,
+                    flexDirection: 'row',
+                    gap: 2,
+                    height: 18,
+                    overflow: 'hidden',
+                    borderRadius: 9,
+                    backgroundColor: theme.line,
+                  }}
                 >
                   {(
                     [
@@ -146,7 +166,14 @@ export function Rhythm({ days, today, period, sessions }: ViewProps & { sessions
                       ['skipped', skipped],
                     ] as const
                   ).map(([kind, count]) => (
-                    <View key={kind} style={{ flexGrow: count, flexBasis: 0, backgroundColor: kindColor(kind, theme) }} />
+                    <View
+                      key={kind}
+                      style={{
+                        flexGrow: count,
+                        flexBasis: 0,
+                        backgroundColor: kindColor(kind, theme),
+                      }}
+                    />
                   ))}
                 </View>
                 <Text weight={700} align="right" style={{ width: 42 }}>
@@ -226,4 +253,3 @@ function useColumns(length: number, byMonth: boolean) {
     })
   }
 }
-

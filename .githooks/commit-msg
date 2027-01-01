@@ -1,0 +1,11 @@
+#!/bin/sh
+# A title only, like "feat(frontend): show the streak". Merges and reverts keep Git's own text.
+title=$(head -n 1 "$1")
+case "$title" in Merge\ * | Revert\ *) exit 0 ;; esac
+
+pattern='^(feat|fix|refactor|test|docs|style|chore)(\((frontend|mobile|backend|shared)\))?: .+'
+body=$(sed '1d;/^#/d;/^$/d' "$1")
+if ! echo "$title" | grep -qE "$pattern" || [ -n "$body" ]; then
+  echo 'Write a title only, like "feat(frontend): show the streak on each habit". See AGENTS.md, Commits.' >&2
+  exit 1
+fi

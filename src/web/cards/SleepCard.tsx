@@ -48,12 +48,7 @@ export function SleepCard({ sleep, readOnly, onChange }: Props) {
   )
 
   return (
-    <Card
-      habit="sleep"
-      done={sleep !== null}
-      readOnly={readOnly}
-      note={t.lastNight}
-    >
+    <Card habit="sleep" done={sleep !== null} readOnly={readOnly} note={t.lastNight}>
       <div className="sleep-row">
         <label>
           {t.bedtime}

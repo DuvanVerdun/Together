@@ -16,9 +16,7 @@
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "permissions": [
-        "android.permission.USE_EXACT_ALARM"
-      ]
+      "permissions": ["android.permission.USE_EXACT_ALARM"]
     },
     "plugins": [
       "expo-font",
@@ -38,9 +36,7 @@
       [
         "expo-notifications",
         {
-          "sounds": [
-            "../src/shared/sounds/bell.wav"
-          ]
+          "sounds": ["../src/shared/sounds/bell.wav"]
         }
       ]
     ],

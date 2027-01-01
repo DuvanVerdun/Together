@@ -69,7 +69,11 @@ export function JournalOverview({ days, today, period }: ViewProps) {
                 <blockquote className="latest">
                   <small>
                     {t.insights.latest} ·{' '}
-                    {formatDate(latest.date, language, { weekday: 'short', month: 'short', day: 'numeric' })}
+                    {formatDate(latest.date, language, {
+                      weekday: 'short',
+                      month: 'short',
+                      day: 'numeric',
+                    })}
                   </small>
                   <p>{latest.text}</p>
                 </blockquote>
@@ -146,7 +150,9 @@ export function JournalRhythm({
   today,
   period,
   columns,
-}: ViewProps & { columns: (all: { date: string; value: number }[], format: (value: number) => string) => Column[] }) {
+}: ViewProps & {
+  columns: (all: { date: string; value: number }[], format: (value: number) => string) => Column[]
+}) {
   const { t } = usePrefs()
 
   return (
@@ -156,7 +162,8 @@ export function JournalRhythm({
         const total = measured(period.days, kind, period.allTime)
         const before = period.allTime
           ? null
-          : tally.entries - tallyJournal(previousDays(days, today, period.days.length), kind).entries
+          : tally.entries -
+            tallyJournal(previousDays(days, today, period.days.length), kind).entries
         return (
           <Panel key={kind} title={t.entries.names[kind]} icon={journalIcon(kind)} className="half">
             <p className="hero-number">{tally.entries.toLocaleString()}</p>
@@ -183,7 +190,8 @@ export function JournalRhythm({
 /** Wins: your totals so far, and your busiest day in each list. */
 export function JournalTiles({ period }: Pick<ViewProps, 'period'>) {
   const { t, language } = usePrefs()
-  const date = (iso: string) => formatDate(iso, language, { month: 'short', day: 'numeric', year: 'numeric' })
+  const date = (iso: string) =>
+    formatDate(iso, language, { month: 'short', day: 'numeric', year: 'numeric' })
 
   return (
     <>

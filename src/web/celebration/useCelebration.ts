@@ -8,9 +8,7 @@ import { dayOn, isPerfect, type DaysByDate } from '../../shared/stats'
  */
 export function useCelebration(userId: string, days: DaysByDate, today: string) {
   const [celebrating, setCelebrating] = useState(false)
-  const complete = [addDays(today, -1), today]
-    .filter((date) => isPerfect(dayOn(days, date)))
-    .join()
+  const complete = [addDays(today, -1), today].filter((date) => isPerfect(dayOn(days, date))).join()
 
   useEffect(() => {
     const key = `together.celebrated.${userId}`

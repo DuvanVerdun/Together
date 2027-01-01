@@ -10,7 +10,13 @@ export function DateTitle({ date, onPress }: { date: string; onPress: () => void
   return (
     <Tap accessibilityRole="button" onPress={onPress}>
       {/* Android cuts the tail of a "J" or a "g" in a shorter line. The margins give the extra height back. */}
-      <Text display size={44} numberOfLines={1} adjustsFontSizeToFit style={{ lineHeight: 60, marginVertical: -6 }}>
+      <Text
+        display
+        size={44}
+        numberOfLines={1}
+        adjustsFontSizeToFit
+        style={{ lineHeight: 60, marginVertical: -6 }}
+      >
         {upper(formatDayTitle(date, language, true))}
       </Text>
     </Tap>

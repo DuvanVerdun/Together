@@ -10,7 +10,11 @@ import { Text } from '../ui'
 export function Badge({ icon, done, earned }: { icon: IconName; done: boolean; earned?: boolean }) {
   const { theme } = usePrefs()
   const tinted = theme.mode === 'light' || earned
-  const background = done ? theme.accent : tinted ? tint(theme.accent, earned ? 0.18 : 0.14) : theme.sunken
+  const background = done
+    ? theme.accent
+    : tinted
+      ? tint(theme.accent, earned ? 0.18 : 0.14)
+      : theme.sunken
   const color = done ? theme.accentInk : tinted ? theme.accent : theme.muted
   return (
     <View
@@ -56,7 +60,15 @@ export function Card({ habit, done, note, value, hint, children }: Props) {
         backgroundColor: theme.surface,
       }}
     >
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 40, marginBottom: 10 }}>
+      <View
+        style={{
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: 12,
+          minHeight: 40,
+          marginBottom: 10,
+        }}
+      >
         <Badge icon={icon} done={done} />
         <Text weight={600} style={{ flex: 1 }} numberOfLines={1}>
           {title}

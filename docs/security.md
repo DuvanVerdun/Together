@@ -4,13 +4,13 @@ Together holds two people's private lives: sleep, meals, journals. Keep it that 
 
 ## Who can see what
 
-| Data                                | You           | Your partner | Anyone else |
-| ----------------------------------- | ------------- | ------------ | ----------- |
-| Habits, plan, journal               | Read, write   | Read         | No          |
-| Cheer on your day                   | Read          | Read, write  | No          |
-| Work sessions: when and how long    | Read          | Read         | No          |
-| ExecutionOS key                     | Write only    | No           | No          |
-| Both names and default colors       | Read          | Read         | **Read**    |
+| Data                             | You         | Your partner | Anyone else |
+| -------------------------------- | ----------- | ------------ | ----------- |
+| Habits, plan, journal            | Read, write | Read         | No          |
+| Cheer on your day                | Read        | Read, write  | No          |
+| Work sessions: when and how long | Read        | Read         | No          |
+| ExecutionOS key                  | Write only  | No           | No          |
+| Both names and default colors    | Read        | Read         | **Read**    |
 
 The sign-in screen shows the names, so they are public to anyone with the address.
 
@@ -28,11 +28,11 @@ The server takes who you are from the session, never from the request. So nobody
 
 ## Secrets
 
-| Secret                         | Lives in                                   |
-| ------------------------------ | ------------------------------------------ |
-| `SESSION_SECRET`, passwords    | Cloudflare secrets; `.dev.vars` locally    |
-| ExecutionOS keys               | The database, encrypted (`vault.ts`)       |
-| Firebase private key           | The Expo account, never the repository     |
+| Secret                      | Lives in                                |
+| --------------------------- | --------------------------------------- |
+| `SESSION_SECRET`, passwords | Cloudflare secrets; `.dev.vars` locally |
+| ExecutionOS keys            | The database, encrypted (`vault.ts`)    |
+| Firebase private key        | The Expo account, never the repository  |
 
 - **This repository is public**, with its whole history. Never commit a secret, a backup or real saved
   data. If it happens, replace the secret at once: deleting the file is not enough.

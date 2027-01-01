@@ -64,10 +64,15 @@ How we write code and ship it. These are the rules we aim for, and some are not 
 
 A rule that a machine can check should not depend on memory.
 
-| When                        | What is checked                                             | If it fails                         |
-| --------------------------- | ----------------------------------------------------------- | ----------------------------------- |
-| Every commit                | Format, lint and types                                      | The commit can't be pushed          |
-| Every push and pull request | The same, plus all tests, the web build and no leaked keys  | It shows red on GitHub              |
-| Merging into `main`         | Everything above is green                                   | The branch can't be merged          |
+| When                        | What is checked                                        | If it fails                |
+| --------------------------- | ------------------------------------------------------ | -------------------------- |
+| Every commit                | Format, lint, types and the message                    | The commit isn't made      |
+| Every push                  | The same, plus all tests and the web build             | Nothing is pushed          |
+| Every push and pull request | The same again on GitHub, plus no leaked keys          | It shows red on GitHub     |
+| Merging into `main`         | The GitHub check is green, on top of the latest `main` | The branch can't be merged |
 
-**Not set up yet.** Until then, run `npm run check` here and in `mobile` before every push.
+`npm run check` runs them all by hand, except the leaked keys. `npm run format` fixes the format.
+
+- The checks live in `.githooks` and `.github/workflows/check.yml`. `npm install` turns on the first.
+- The lint rules are in `.oxlintrc.json`. If one is wrong for a line, turn it off there and say why.
+- Never skip the checks with `--no-verify`.

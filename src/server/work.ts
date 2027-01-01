@@ -12,7 +12,12 @@ import { seal, unseal } from './vault'
 export const SYNC_EVERY_MS = 30_000
 
 /** Keys are printable characters without spaces. */
-const linkSchema = z.object({ key: z.string().max(200).regex(/^[!-~]+$/) })
+const linkSchema = z.object({
+  key: z
+    .string()
+    .max(200)
+    .regex(/^[!-~]+$/),
+})
 
 interface LinkRow {
   user_id: string
@@ -56,7 +61,9 @@ export async function sync(env: Env, userId: string) {
   if (!claimed) return
 
   const key = await unseal(env.SESSION_SECRET!, claimed.key)
-  const reply = key ? await readSessions(key, JSON.parse(claimed.sessions)) : ({ status: 'rejected' } as const)
+  const reply = key
+    ? await readSessions(key, JSON.parse(claimed.sessions))
+    : ({ status: 'rejected' } as const)
 
   const update =
     reply.status === 'ok'

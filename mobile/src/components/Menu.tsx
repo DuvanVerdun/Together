@@ -1,5 +1,14 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { Animated, Easing, Modal, Pressable, StyleSheet, View, useWindowDimensions, type HostInstance } from 'react-native'
+import {
+  Animated,
+  Easing,
+  Modal,
+  Pressable,
+  StyleSheet,
+  View,
+  useWindowDimensions,
+  type HostInstance,
+} from 'react-native'
 import type { IconName } from '../Icon'
 import { usePrefs } from '../prefs'
 import { GhostIcon } from '../ui'
@@ -15,6 +24,15 @@ interface Props {
   children: (close: () => void) => ReactNode
 }
 
+function move(progress: Animated.Value, toValue: 0 | 1, onEnd?: () => void) {
+  Animated.timing(progress, {
+    toValue,
+    duration: 150,
+    easing: Easing.inOut(Easing.ease),
+    useNativeDriver: true,
+  }).start(({ finished }) => finished && onEnd?.())
+}
+
 /** A small panel behind one icon button. It closes with the back button or a tap anywhere else. */
 export function Menu({ children, ...button }: Props) {
   const { t, theme } = usePrefs()
@@ -24,23 +42,16 @@ export function Menu({ children, ...button }: Props) {
   /** 0 is shut, 1 is open. */
   const progress = useRef(new Animated.Value(0)).current
 
-  function move(toValue: 0 | 1, onEnd?: () => void) {
-    Animated.timing(progress, {
-      toValue,
-      duration: 150,
-      easing: Easing.inOut(Easing.ease),
-      useNativeDriver: true,
-    }).start(({ finished }) => finished && onEnd?.())
-  }
-
-  const close = () => move(0, () => setPlace(null))
+  const close = () => move(progress, 0, () => setPlace(null))
 
   useEffect(() => {
-    if (place) move(1)
-  }, [place])
+    if (place) move(progress, 1)
+  }, [place, progress])
 
   function open() {
-    anchor.current?.measureInWindow((x, y, w, h) => setPlace({ top: y + h + 6, right: width - (x + w) }))
+    anchor.current?.measureInWindow((x, y, w, h) =>
+      setPlace({ top: y + h + 6, right: width - (x + w) }),
+    )
   }
 
   return (

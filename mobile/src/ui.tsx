@@ -49,7 +49,15 @@ interface Props extends TextProps {
 }
 
 /** Text in Figtree, or in EB Garamond with `display`. */
-export function Text({ size = 15, weight = 400, tone = 'text', display, align, style, ...rest }: Props) {
+export function Text({
+  size = 15,
+  weight = 400,
+  tone = 'text',
+  display,
+  align,
+  style,
+  ...rest
+}: Props) {
   const { theme } = usePrefs()
   return (
     <NativeText
@@ -100,7 +108,15 @@ interface ChipProps {
 }
 
 /** A soft button that fills with the accent color when chosen. */
-export function Chip({ on = false, locked = false, disabled, onPress, label, style, children }: ChipProps) {
+export function Chip({
+  on = false,
+  locked = false,
+  disabled,
+  onPress,
+  label,
+  style,
+  children,
+}: ChipProps) {
   const { theme } = usePrefs()
   return (
     <Tap
@@ -142,7 +158,15 @@ interface GhostProps {
 }
 
 /** A round-cornered icon button with no background. */
-export function GhostIcon({ icon, label, onPress, disabled, active, round, size = 18 }: GhostProps) {
+export function GhostIcon({
+  icon,
+  label,
+  onPress,
+  disabled,
+  active,
+  round,
+  size = 18,
+}: GhostProps) {
   const { theme } = usePrefs()
   return (
     <Tap
@@ -206,7 +230,10 @@ interface FieldProps extends TextInputProps {
 }
 
 /** A text box with the soft sunken look. */
-export const Field = forwardRef<TextInputInstance, FieldProps>(function Field({ raised, style, ...rest }, ref) {
+export const Field = forwardRef<TextInputInstance, FieldProps>(function Field(
+  { raised, style, ...rest },
+  ref,
+) {
   const { theme } = usePrefs()
   return (
     <TextInput
@@ -260,4 +287,3 @@ export function Rule() {
   const { theme } = usePrefs()
   return <View style={{ height: 1, backgroundColor: theme.line }} />
 }
-

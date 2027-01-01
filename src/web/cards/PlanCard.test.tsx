@@ -82,7 +82,14 @@ describe('PlanCard', () => {
 
   it("shows the partner's plan without letting you change it", () => {
     renderUI(
-      <PlanCard plan="Study" done={false} past={false} readOnly onWrite={vi.fn()} onToggle={vi.fn()} />,
+      <PlanCard
+        plan="Study"
+        done={false}
+        past={false}
+        readOnly
+        onWrite={vi.fn()}
+        onToggle={vi.fn()}
+      />,
     )
     expect(screen.getByText('Study')).toBeInTheDocument()
     expect(screen.getByText('Not checked yet')).toBeInTheDocument()
@@ -91,9 +98,7 @@ describe('PlanCard', () => {
   })
 
   it('says when the partner has no plan', () => {
-    renderUI(
-      <PlanCard plan="" done={false} past readOnly onWrite={vi.fn()} onToggle={vi.fn()} />,
-    )
+    renderUI(<PlanCard plan="" done={false} past readOnly onWrite={vi.fn()} onToggle={vi.fn()} />)
     expect(screen.getByText('No plan written')).toBeInTheDocument()
   })
 })

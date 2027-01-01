@@ -41,11 +41,7 @@ The text of each notification goes through Expo and Google. The server also asks
 
 ## Develop
 
-```powershell
-npm run check
-```
-
-Runs the typecheck and the tests.
+Run `npm run check` in the repository folder. It checks the web app, the server and this app.
 
 To try it on a phone with Expo Go, use two terminals, with the phone on the same Wi-Fi.
 

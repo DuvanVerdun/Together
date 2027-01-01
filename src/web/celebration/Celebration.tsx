@@ -27,6 +27,8 @@ export function Celebration({ onDone }: { onDone: () => void }) {
   }, [onDone])
 
   return (
+    // It ends by itself, so nobody needs the press to go on.
+    // oxlint-disable-next-line jsx-a11y/click-events-have-key-events
     <div className="celebration" role="status" aria-label={t.perfectDay} onClick={onDone}>
       <div className="burst" aria-hidden>
         {HABITS.map((habit, i) => (

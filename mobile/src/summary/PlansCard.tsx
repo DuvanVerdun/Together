@@ -34,7 +34,13 @@ export function PlansCard({ days, tally, today, byMonth }: Props) {
   return (
     <View
       accessibilityLabel={t.plansDone}
-      style={{ padding: 16, borderRadius: RADIUS, borderWidth: 1, borderColor: theme.line, backgroundColor: theme.surface }}
+      style={{
+        padding: 16,
+        borderRadius: RADIUS,
+        borderWidth: 1,
+        borderColor: theme.line,
+        backgroundColor: theme.surface,
+      }}
     >
       <Text weight={600} tone="muted">
         {t.plansDone}
@@ -74,7 +80,9 @@ function MonthRow({ month, tally }: { month: string; tally: PlanTally }) {
       <Rule />
       <View style={{ paddingVertical: 10, gap: 8 }}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 12 }}>
-          <Text>{upper(formatDate(`${month}-01`, language, { month: 'long', year: 'numeric' }))}</Text>
+          <Text>
+            {upper(formatDate(`${month}-01`, language, { month: 'long', year: 'numeric' }))}
+          </Text>
           <Text weight={700}>{score(tally)}</Text>
         </View>
         <View style={{ flexDirection: 'row' }}>
@@ -111,7 +119,9 @@ function PlanRow({ day, today }: { day: Day; today: string }) {
         </View>
         <View style={{ flex: 1 }}>
           <Text size={12} tone="muted">
-            {upper(formatDate(day.date, language, { weekday: 'short', month: 'short', day: 'numeric' }))}
+            {upper(
+              formatDate(day.date, language, { weekday: 'short', month: 'short', day: 'numeric' }),
+            )}
           </Text>
           <Text tone={status === 'missed' ? 'muted' : 'text'}>{day.plan}</Text>
         </View>

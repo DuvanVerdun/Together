@@ -115,4 +115,3 @@ export function MeditationCard({ minutes, readOnly, onChange, timer }: Props) {
     </Card>
   )
 }
-

@@ -36,9 +36,22 @@ export function Panel({
         backgroundColor: theme.surface,
       }}
     >
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginBottom: 4 }}>
+      <View
+        style={{
+          flexDirection: 'row',
+          flexWrap: 'wrap',
+          alignItems: 'center',
+          gap: 8,
+          marginBottom: 4,
+        }}
+      >
         {icon && <Icon name={icon} size={18} color={theme.accent} />}
-        <Text size={13} weight={600} tone="muted" style={{ textTransform: 'uppercase', letterSpacing: 0.8 }}>
+        <Text
+          size={13}
+          weight={600}
+          tone="muted"
+          style={{ textTransform: 'uppercase', letterSpacing: 0.8 }}
+        >
           {title}
         </Text>
         {note ? <View style={{ marginLeft: 'auto' }}>{note}</View> : null}
@@ -58,7 +71,17 @@ export function Hero({ children, align }: { children: string; align?: 'center' }
 }
 
 /** A short sentence under a number. */
-export function Sub({ children, tone = 'text', small, align }: { children: string; tone?: Tone; small?: boolean; align?: 'center' }) {
+export function Sub({
+  children,
+  tone = 'text',
+  small,
+  align,
+}: {
+  children: string
+  tone?: Tone
+  small?: boolean
+  align?: 'center'
+}) {
   return (
     <Text size={small ? 12 : 15} tone={tone} align={align}>
       {children}
@@ -74,10 +97,21 @@ export function Gauge({ percent, label }: { percent: number; label: string }) {
   const { theme } = usePrefs()
   return (
     <View accessibilityLabel={label} style={{ width: 220, alignSelf: 'center' }}>
-      <Svg width={220} height={(220 * 68) / 120} viewBox="0 0 120 68" fill="none" strokeWidth={11} strokeLinecap="round">
+      <Svg
+        width={220}
+        height={(220 * 68) / 120}
+        viewBox="0 0 120 68"
+        fill="none"
+        strokeWidth={11}
+        strokeLinecap="round"
+      >
         <Path d={ARC} stroke={theme.line} />
         {percent > 0 && (
-          <Path d={ARC} stroke={theme.accent} strokeDasharray={`${(percent / 100) * ARC_LENGTH} ${ARC_LENGTH}`} />
+          <Path
+            d={ARC}
+            stroke={theme.accent}
+            strokeDasharray={`${(percent / 100) * ARC_LENGTH} ${ARC_LENGTH}`}
+          />
         )}
       </Svg>
       <View style={{ position: 'absolute', left: 0, right: 0, bottom: -4, alignItems: 'center' }}>
@@ -128,9 +162,20 @@ export function Columns({
   const top = Math.max(reference?.value ?? 0, ...columns.map((column) => column.value), 1)
   return (
     <View accessibilityLabel={label} style={{ gap: 4, marginTop: 6 }}>
-      <View style={{ height: PLOT, flexDirection: 'row', gap: 2, borderBottomWidth: 1, borderBottomColor: theme.line }}>
+      <View
+        style={{
+          height: PLOT,
+          flexDirection: 'row',
+          gap: 2,
+          borderBottomWidth: 1,
+          borderBottomColor: theme.line,
+        }}
+      >
         {columns.map((column, index) => (
-          <View key={column.key} style={{ flex: 1, minWidth: 0, alignItems: 'center', justifyContent: 'flex-end' }}>
+          <View
+            key={column.key}
+            style={{ flex: 1, minWidth: 0, alignItems: 'center', justifyContent: 'flex-end' }}
+          >
             <View
               style={{
                 width: '100%',
@@ -138,15 +183,33 @@ export function Columns({
                 height: `${(column.value / top) * 100}%`,
                 borderTopLeftRadius: 4,
                 borderTopRightRadius: 4,
-                backgroundColor: highlight !== undefined && highlight !== index ? tint(theme.accent, 0.28) : theme.accent,
+                backgroundColor:
+                  highlight !== undefined && highlight !== index
+                    ? tint(theme.accent, 0.28)
+                    : theme.accent,
               }}
             />
           </View>
         ))}
         {reference && (
-          <View style={{ position: 'absolute', left: 0, right: 0, bottom: `${(reference.value / top) * 100}%` }}>
+          <View
+            style={{
+              position: 'absolute',
+              left: 0,
+              right: 0,
+              bottom: `${(reference.value / top) * 100}%`,
+            }}
+          >
             <Svg width="100%" height={2}>
-              <Line x1="0" x2="100%" y1={1} y2={1} stroke={theme.muted} strokeWidth={1.5} strokeDasharray="5 4" />
+              <Line
+                x1="0"
+                x2="100%"
+                y1={1}
+                y2={1}
+                stroke={theme.muted}
+                strokeWidth={1.5}
+                strokeDasharray="5 4"
+              />
             </Svg>
             <Text size={11} tone="muted" style={{ lineHeight: 14, paddingTop: 1 }}>
               {reference.title}
@@ -204,7 +267,11 @@ export function Calendar({
               size={11}
               tone="muted"
               numberOfLines={1}
-              style={{ position: 'absolute', top: 0, left: WEEKDAY_WIDTH + week * (size + SQUARE_GAP) }}
+              style={{
+                position: 'absolute',
+                top: 0,
+                left: WEEKDAY_WIDTH + week * (size + SQUARE_GAP),
+              }}
             >
               {month(first)}
             </Text>
@@ -230,19 +297,34 @@ export function Calendar({
                 <View
                   key={day.date}
                   accessibilityLabel={`${formatDate(day.date, language, { month: 'short', day: 'numeric' })} · ${(describe ?? t.insights.habitCount)(day.count)}`}
-                  style={{ width: size, height: size, borderRadius: 4, backgroundColor: levelColor(theme.accent, theme.line, day.count) }}
+                  style={{
+                    width: size,
+                    height: size,
+                    borderRadius: 4,
+                    backgroundColor: levelColor(theme.accent, theme.line, day.count),
+                  }}
                 />
               ))}
             </View>
           ))}
         </View>
       </View>
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: 4 }}>
+      <View
+        style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: 4 }}
+      >
         <Text size={11} tone="muted">
           {t.insights.less}
         </Text>
         {[0, 1, 2, 3, 4, 5].map((level) => (
-          <View key={level} style={{ width: 12, height: 12, borderRadius: 3, backgroundColor: levelColor(theme.accent, theme.line, level) }} />
+          <View
+            key={level}
+            style={{
+              width: 12,
+              height: 12,
+              borderRadius: 3,
+              backgroundColor: levelColor(theme.accent, theme.line, level),
+            }}
+          />
         ))}
         <Text size={11} tone="muted">
           {t.insights.more}
@@ -265,7 +347,14 @@ export function Legend({ items }: { items: [kind: string, label: string][] }) {
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
       {items.map(([kind, label]) => (
         <View key={kind} style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
-          <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: kindColor(kind, theme) }} />
+          <View
+            style={{
+              width: 8,
+              height: 8,
+              borderRadius: 4,
+              backgroundColor: kindColor(kind, theme),
+            }}
+          />
           <Text size={12}>{label}</Text>
         </View>
       ))}
@@ -298,9 +387,27 @@ export function Timeline({ dates, sleep, work }: { dates: string[]; sleep: Span[
             <Text size={12} tone="muted" numberOfLines={1} style={{ width: LABEL }}>
               {formatDate(date, language, { weekday: 'short', day: 'numeric' })}
             </Text>
-            <View style={{ flex: 1, height: 26, borderRadius: 7, overflow: 'hidden', backgroundColor: theme.sunken }}>
+            <View
+              style={{
+                flex: 1,
+                height: 26,
+                borderRadius: 7,
+                overflow: 'hidden',
+                backgroundColor: theme.sunken,
+              }}
+            >
               {[0, 25, 50, 75].map((at) => (
-                <View key={at} style={{ position: 'absolute', top: 0, bottom: 0, left: `${at}%`, width: 1, backgroundColor: theme.line }} />
+                <View
+                  key={at}
+                  style={{
+                    position: 'absolute',
+                    top: 0,
+                    bottom: 0,
+                    left: `${at}%`,
+                    width: 1,
+                    backgroundColor: theme.line,
+                  }}
+                />
               ))}
               {kinds.flatMap(([kind, spans, name]) =>
                 spans
@@ -337,7 +444,9 @@ export function Timeline({ dates, sleep, work }: { dates: string[]; sleep: Span[
             style={{
               position: 'absolute',
               left: percent(hour * 60),
-              transform: [{ translateX: index === 0 ? '0%' : index === HOURS.length - 1 ? '-100%' : '-50%' }],
+              transform: [
+                { translateX: index === 0 ? '0%' : index === HOURS.length - 1 ? '-100%' : '-50%' },
+              ],
             }}
           >
             {new Intl.DateTimeFormat(language, { hour: 'numeric', timeZone: 'UTC' }).format(
@@ -370,7 +479,9 @@ export function HourMap({ grid, label }: { grid: number[][]; label: string }) {
                 flex: 1,
                 height: 18,
                 borderRadius: 3,
-                backgroundColor: minutes ? tint(theme.accent, HEAT[Math.ceil((minutes / most) * 4) - 1]!) : theme.line,
+                backgroundColor: minutes
+                  ? tint(theme.accent, HEAT[Math.ceil((minutes / most) * 4) - 1]!)
+                  : theme.line,
               }}
             />
           ))}
