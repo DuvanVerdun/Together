@@ -8,8 +8,6 @@ export interface Env {
   PAL1_PASSWORD?: string
   PAL2_NAME?: string
   PAL2_PASSWORD?: string
-  /** Only to point somewhere other than the real ExecutionOS. */
-  EXECUTIONOS_URL?: string
 }
 
 export type AppContext = {
