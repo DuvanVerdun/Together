@@ -44,7 +44,10 @@ export function Menu({ icon, label, className = '', disabled, active, children }
       >
         <Icon name={icon} />
       </button>
-      {open && <div className="menu">{children(() => setOpen(false))}</div>}
+      {/* Always there, so it can also fade out. */}
+      <div className="menu" inert={!open} aria-hidden={!open}>
+        {children(() => setOpen(false))}
+      </div>
     </div>
   )
 }

@@ -4,7 +4,7 @@ import { MINUTES_PER_DAY } from '../../shared/time'
 import { dayOn } from '../../shared/stats'
 import { Celebration } from '../celebration/Celebration'
 import { useCelebration } from '../celebration/useCelebration'
-import { SCREENS, useMediaQuery, useScreen, useToday } from '../hooks'
+import { DESKTOP_QUERY, SCREENS, useMediaQuery, useScreen, useToday } from '../hooks'
 import { Icon } from '../Icon'
 import { Logo } from '../Logo'
 import { usePrefs } from '../prefs'
@@ -19,7 +19,6 @@ import { People } from './People'
 import { SettingsView } from './SettingsView'
 import './layout.css'
 
-export const DESKTOP_QUERY = '(min-width: 900px)'
 
 /** The signed-in app: four screens, in a desktop or mobile layout. */
 export function Shell({ session, onSignedOut }: { session: Session; onSignedOut: () => void }) {
@@ -149,7 +148,11 @@ export function Shell({ session, onSignedOut }: { session: Session; onSignedOut:
           <nav className="side-nav">{navigation}</nav>
           {people}
         </aside>
-        <main className="screen" data-screen={screen} aria-label={t[screen]}>
+        <main
+          className={screen === 'summary' ? 'screen slim-scroll' : 'screen'}
+          data-screen={screen}
+          aria-label={t[screen]}
+        >
           {content}
         </main>
         {overlays}

@@ -12,6 +12,13 @@ export function formatDate(
   )
 }
 
+/** "Friday, January 1", or "Fri, Jan 1" where only one short line fits. */
+export function formatDayTitle(iso: string, language: Language, short = false): string {
+  const name = short ? 'short' : 'long'
+  const title = formatDate(iso, language, { weekday: name, month: name, day: 'numeric' })
+  return short ? title.replace(' de ', ' ') : title
+}
+
 /** "23:00" -> "11:00 PM" */
 export function formatClock(clock: string, language: Language): string {
   return new Intl.DateTimeFormat(locales[language], {

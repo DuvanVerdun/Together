@@ -1,11 +1,13 @@
-import { StyleSheet, useWindowDimensions } from 'react-native'
+import { StyleSheet } from 'react-native'
+import { useSafeAreaFrame } from 'react-native-safe-area-context'
 import Svg, { Defs, RadialGradient, Rect, Stop } from 'react-native-svg'
 import { usePrefs } from './prefs'
 
 /** The soft color glow behind every screen. */
 export function Wash() {
   const { theme } = usePrefs()
-  const { width, height } = useWindowDimensions()
+  /** The whole screen. On Android, the window's size can leave out the system bars. */
+  const { width, height } = useSafeAreaFrame()
   const [first, second, third] = theme.washes
 
   const glows = [

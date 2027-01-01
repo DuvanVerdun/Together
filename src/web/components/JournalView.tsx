@@ -3,10 +3,10 @@ import type { Journal, PublicUser } from '../../shared/day'
 import { JOURNALS } from '../../shared/day'
 import { dayOn } from '../../shared/stats'
 import { JournalCard } from '../cards/JournalCard'
-import { formatDate } from '../format'
 import { Icon } from '../Icon'
 import { usePrefs } from '../prefs'
 import type { DaysApi } from '../useDays'
+import { DateTitle } from './DateTitle'
 
 interface Props {
   owner: PublicUser
@@ -20,18 +20,15 @@ interface Props {
 
 /** One day's two lists. Only today can be written: every other day is read only. */
 export function JournalView({ owner, history, readOnly, date, today, onDateChange }: Props) {
-  const { t, language } = usePrefs()
+  const { t } = usePrefs()
   const day = dayOn(history.days, date)
   const past = date < today
-  const title = formatDate(date, language, { weekday: 'long', month: 'long', day: 'numeric' })
 
   return (
     <div className="day journal-day">
       <header className="page-header">
         <div>
-          <h1>
-            <button onClick={() => onDateChange(today)}>{title}</button>
-          </h1>
+          <DateTitle date={date} onPress={() => onDateChange(today)} />
           {(readOnly || past) && <p>{t.readOnly}</p>}
         </div>
         <div className="stepper">

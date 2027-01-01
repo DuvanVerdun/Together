@@ -25,7 +25,7 @@ export function PlansCard({ days, tally, today, byMonth }: Props) {
       {written.length === 0 ? (
         <p className="muted">{t.plan.nonePast}</p>
       ) : (
-        <ul className="plan-list">
+        <ul className="plan-list slim-scroll">
           {byMonth
             ? months.map((month) => (
                 <MonthRow
