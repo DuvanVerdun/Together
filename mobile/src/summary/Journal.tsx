@@ -102,7 +102,7 @@ export function JournalOverview({ days, today, period }: ViewProps) {
                   <Text size={12} tone="muted">
                     {`${t.insights.latest} · ${formatDate(latest.date, language, { weekday: 'short', month: 'short', day: 'numeric' })}`}
                   </Text>
-                  <Text display size={19} numberOfLines={2} style={{ lineHeight: 24 }}>
+                  <Text display size={19} numberOfLines={2} style={{ lineHeight: 26 }}>
                     {latest.text}
                   </Text>
                 </View>

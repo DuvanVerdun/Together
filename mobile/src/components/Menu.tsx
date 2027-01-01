@@ -27,7 +27,7 @@ export function Menu({ children, ...button }: Props) {
   function move(toValue: 0 | 1, onEnd?: () => void) {
     Animated.timing(progress, {
       toValue,
-      duration: 300,
+      duration: 150,
       easing: Easing.inOut(Easing.ease),
       useNativeDriver: true,
     }).start(({ finished }) => finished && onEnd?.())
