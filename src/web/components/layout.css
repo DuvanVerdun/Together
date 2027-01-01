@@ -237,10 +237,10 @@
   box-shadow: 0 12px 32px rgb(0 0 0 / 0.18);
   transform-origin: top right;
   transition:
-    opacity 0.3s ease,
-    scale 0.3s ease,
-    translate 0.3s ease,
-    visibility 0.3s;
+    opacity 0.15s ease,
+    scale 0.15s ease,
+    translate 0.15s ease,
+    visibility 0.15s;
 }
 /** Shut, it waits small and unseen by the corner of its button. */
 .menu[inert] {

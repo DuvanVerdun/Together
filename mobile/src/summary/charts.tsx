@@ -51,7 +51,7 @@ export function Panel({
 /** A big serif number. */
 export function Hero({ children, align }: { children: string; align?: 'center' }) {
   return (
-    <Text display size={46} align={align} style={{ lineHeight: 54 }}>
+    <Text display size={46} align={align} style={{ lineHeight: 62, marginVertical: -4 }}>
       {children}
     </Text>
   )
