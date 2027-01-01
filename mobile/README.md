@@ -57,7 +57,8 @@ npm run dev:phone
 $env:EXPO_PUBLIC_API_URL="http://192.168.1.20:5173"; npx expo start
 ```
 
-Notifications from your partner don't reach Expo Go, and it shows its own icon instead of ours.
+Notifications from your partner don't reach Expo Go, and it shows its own icon instead of ours. The choice of
+app icon in Settings only shows in the APK.
 
 ## If login does not stick
 

@@ -1,12 +1,13 @@
-import { COLORS, LANGUAGES, MODES, type Mode } from '@client/choices'
+import { COLORS, LANGUAGES, MODES, other, type Mode } from '@client/choices'
 import { dictionaries } from '@client/i18n'
 import type { PublicUser } from '@shared/day'
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Image, View } from 'react-native'
+import { appIcon, type AppIconSwitch } from '../appIcon'
 import { AVATARS } from '../avatars'
 import { Badge } from '../cards/Card'
 import { Icon, type IconName } from '../Icon'
-import { Logo } from '../Logo'
+import { AppIcon, Logo } from '../Logo'
 import { usePrefs } from '../prefs'
 import { RADIUS, themeFor } from '../theme'
 import { Tap, Text } from '../ui'
@@ -119,7 +120,24 @@ function ModePreview({ mode }: { mode: Mode }) {
   )
 }
 
-/** The settings screen: mode, color, language and your account. */
+/** The icon on the phone's home screen. Android keeps the choice. */
+function AppIconChoice({ icon }: { icon: AppIconSwitch }) {
+  const { t } = usePrefs()
+  const [current, setCurrent] = useState(icon.current)
+  return (
+    <Choice
+      icon="star"
+      title={t.appIcon}
+      options={COLORS}
+      current={current}
+      name={(option) => t[option]}
+      onToggle={() => void icon.use(other(COLORS, current)).then(setCurrent)}
+      preview={(option) => <AppIcon size={52} sweep={themeFor(option, 'light').sweep} />}
+    />
+  )
+}
+
+/** The settings screen: mode, color, app icon, language and your account. */
 export function SettingsView({ me, onSignOut }: { me: PublicUser; onSignOut: () => void }) {
   const { mode, color, language, theme, t, toggleMode, toggleColor, toggleLanguage } = usePrefs()
   return (
@@ -142,6 +160,7 @@ export function SettingsView({ me, onSignOut }: { me: PublicUser; onSignOut: () 
         onToggle={toggleColor}
         preview={(option) => <Logo size={52} sweep={themeFor(option, mode).sweep} />}
       />
+      {appIcon && <AppIconChoice icon={appIcon} />}
       <Choice
         icon="globe"
         title={t.language}
