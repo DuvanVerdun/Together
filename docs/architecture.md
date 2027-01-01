@@ -31,7 +31,7 @@ Inside each app:
 - `summary/`: the Summary screen and its charts.
 - `celebration/`: the perfect day animation.
 - `components/`: layout, navigation, sign-in and settings.
-- `api.ts`: the only file that talks to the server, besides the sign-in cookie the device handles.
+- `api.ts`: the only file that talks to the server.
 - `useDays.ts`, `useWork.ts`, `useMeditation.ts`: the state behind the screens.
 
 Web colors live in `src/web/styles.css`, Android colors in `mobile/src/theme.ts`.

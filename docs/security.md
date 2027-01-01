@@ -19,8 +19,7 @@ The server takes who you are from the session, never from the request. So nobody
 ## Sign-in
 
 - There are two accounts, and no sign-up. Passwords are Cloudflare secrets, not database rows.
-- After 10 wrong passwords in 15 minutes, that account must wait. This also lets a stranger lock it
-  for a while.
+- After 10 wrong passwords in 15 minutes, that account must wait.
 - The session is a signed cookie that page scripts can't read, sent only over HTTPS when live. It
   lasts a year and renews when the app opens.
 - Signing out clears that device only. Changing a password **does not** sign anyone out.
@@ -35,7 +34,8 @@ The server takes who you are from the session, never from the request. So nobody
 | ExecutionOS keys               | The database, encrypted (`vault.ts`)       |
 | Firebase private key           | The Expo account, never the repository     |
 
-- Never commit one. If it happens, replace it at once: deleting the file is not enough.
+- **This repository is public**, with its whole history. Never commit a secret, a backup or real saved
+  data. If it happens, replace the secret at once: deleting the file is not enough.
 - `.dev.vars.example` is for local use only. Never use its values live.
 - The Google keys in `executionos.ts` and `google-services.json` are not secrets. They name the
   project, and its own rules protect the data.

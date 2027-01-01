@@ -6,10 +6,9 @@ first look, not the full code review. Remove a line when it is fixed, and this f
 ## Checks
 
 - No formatter and no linter.
-- Nothing runs before a commit.
+- Nothing checks a commit, so a broken one can be pushed.
 - No GitHub Actions, so a pull request can merge with failing tests.
-- `main` is not protected. GitHub offers that for private repositories only on a paid plan. Without
-  it, the checks can warn but not block.
+- `main` is not protected.
 - `npm run deploy` doesn't run the tests.
 - No scan for leaked keys, and no regular check for outdated or unsafe packages.
 

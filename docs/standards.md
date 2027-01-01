@@ -26,9 +26,11 @@ How we write code and ship it. These are the rules we aim for, and some are not 
 - One job per function and per file. If its name needs "and", split it.
 - Names say what a thing means. Give loose numbers a name, with the unit: `SYNC_EVERY_MS`.
 - Return early instead of nesting.
-- No copied logic. Code that only looks alike can stay apart.
+- No copied logic: what web and Android both need goes in `src/shared`. Code that only looks alike can
+  stay apart.
 - No dead code. Git remembers it.
 - Choose the simplest thing that works today. Add a dependency only if writing it ourselves is worse.
+- Style: no semicolons, single quotes, two spaces, named exports.
 
 **Errors**
 
@@ -43,15 +45,17 @@ How we write code and ship it. These are the rules we aim for, and some are not 
 
 **Screens**
 
-- All text exists in English and Spanish. Colors come from the theme.
+- All text exists in English and Spanish, in `i18n.ts`. Colors come from the theme: `styles.css` on the
+  web, `theme.ts` on Android.
 - A change to a screen covers web and Android, or says why not.
 - Everything works by keyboard and screen reader, and respects reduced motion.
 
 ## Practices
 
+- **Commits are a title only**, such as `feat(frontend): ...`. See [AGENTS.md](../AGENTS.md#commits).
 - **Small pull requests, one goal each.** Keep a refactor apart from a change in behavior.
 - **Every bug fix brings a test** that fails without the fix.
-- **Write down big decisions** in [decisions](decisions/README.md).
+- **Write down big decisions** in [decisions.md](decisions.md).
 - **Every release can be undone.** See [operations.md](operations.md).
 - **Docs change with the code**, in the same pull request.
 - **Read your own diff** before asking anyone else to.
@@ -60,12 +64,10 @@ How we write code and ship it. These are the rules we aim for, and some are not 
 
 A rule that a machine can check should not depend on memory.
 
-| When              | What runs                                                            | Today              |
-| ----------------- | -------------------------------------------------------------------- | ------------------ |
-| By hand           | Typecheck and tests: `npm run check`, here and in `mobile`           | Works              |
-| Before a commit   | Format and lint the changed files, then typecheck                    | **Not set up yet** |
-| On a pull request | Format, lint, typecheck, all tests, web build, scan for leaked keys  | **Not set up yet** |
-| Before a merge    | `main` only accepts pull requests whose checks passed                | **Not set up yet** |
+| When                        | What is checked                                             | If it fails                         |
+| --------------------------- | ----------------------------------------------------------- | ----------------------------------- |
+| Every commit                | Format, lint and types                                      | The commit can't be pushed          |
+| Every push and pull request | The same, plus all tests, the web build and no leaked keys  | It shows red on GitHub              |
+| Merging into `main`         | Everything above is green                                   | The branch can't be merged          |
 
-Until they are set up, run `npm run check` in both folders before every pull request.
-The commit checks must stay fast, so the tests run on the pull request instead.
+**Not set up yet.** Until then, run `npm run check` here and in `mobile` before every push.

@@ -148,7 +148,7 @@ It opens full screen like any app and updates itself after each deploy.
 - [Testing](docs/testing.md): what to test, and how
 - [Operations](docs/operations.md): releasing, undoing a release, backups and fixing failures
 - [Security and privacy](docs/security.md): who can see what, sign-in and secrets
-- [Decisions](docs/decisions/README.md): the big choices, and why
+- [Decisions](docs/decisions.md): the big choices, and why
 - [Gaps](docs/gaps.md): where we don't meet the standards yet
 - [Android app](mobile/README.md): building and testing it
 - [AGENTS.md](AGENTS.md): branches, pull requests and how agents work here
