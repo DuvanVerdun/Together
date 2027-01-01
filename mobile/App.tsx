@@ -6,11 +6,10 @@ import { useFonts } from 'expo-font'
 import * as SplashScreen from 'expo-splash-screen'
 import * as SystemUI from 'expo-system-ui'
 import { api, ApiError, setSignedOutHandler, type Session } from './src/api'
-import { Brand } from './src/components/Brand'
 import { Login } from './src/components/Login'
+import { Opening } from './src/components/Opening'
 import { Shell } from './src/components/Shell'
 import { PrefsProvider, usePrefs } from './src/prefs'
-import { Primary, Text } from './src/ui'
 import { Wash } from './src/Wash'
 
 /** Only the weights the app draws, so the install stays small. */
@@ -23,15 +22,18 @@ const FONTS = {
   EBGaramond_500Medium: require('@expo-google-fonts/eb-garamond/500Medium/EBGaramond_500Medium.ttf'),
 }
 
+/** The loading screen hides it, once it can draw the same logo. */
 SplashScreen.preventAutoHideAsync()
 
 /** `undefined` while checking, `null` when signed out. */
 type SessionState = Session | null | undefined
 
 function Root() {
-  const { t, theme, setDefaultColor } = usePrefs()
+  const { theme, setDefaultColor } = usePrefs()
   const [session, setSession] = useState<SessionState>(undefined)
   const [offline, setOffline] = useState(false)
+  const [opening, setOpening] = useState(true)
+  const finishOpening = useCallback(() => setOpening(false), [])
 
   const check = useCallback(() => {
     setOffline(false)
@@ -56,40 +58,31 @@ function Root() {
     SystemUI.setBackgroundColorAsync(theme.bg)
   }, [theme.bg])
 
-  let screen
-  if (session) screen = <Shell session={session} onSignedOut={() => setSession(null)} />
-  else if (session === null) screen = <Login onSignedIn={check} />
-  else {
-    screen = (
-      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12 }}>
-        <Brand size={40} />
-        {offline ? (
-          <>
-            <Text>{t.noConnection}</Text>
-            <Primary label={t.retry} onPress={check} />
-          </>
-        ) : (
-          <Text tone="muted">{t.loading}</Text>
-        )}
-      </View>
-    )
-  }
-
   return (
     <View style={{ flex: 1, backgroundColor: theme.bg }}>
       <StatusBar style={theme.bars} />
-      {!session && <Wash />}
-      {screen}
+      {/* The app loads under the cover, so it is ready when the cover goes. */}
+      <View style={{ flex: 1 }} importantForAccessibility={opening ? 'no-hide-descendants' : 'auto'}>
+        {!session && <Wash />}
+        {session && (
+          <Shell session={session} covered={opening} onSignedOut={() => setSession(null)} />
+        )}
+        {session === null && <Login onSignedIn={check} />}
+      </View>
+      {opening && (
+        <Opening
+          ready={session !== undefined}
+          offline={offline}
+          onRetry={check}
+          onDone={finishOpening}
+        />
+      )}
     </View>
   )
 }
 
 export default function App() {
   const [ready] = useFonts(FONTS)
-
-  useEffect(() => {
-    if (ready) SplashScreen.hideAsync()
-  }, [ready])
 
   if (!ready) return null
   return (

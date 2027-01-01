@@ -106,7 +106,8 @@ body {
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
 }
-body::before {
+body::before,
+.opening::before {
   content: '';
   position: fixed;
   inset: 0;
@@ -382,16 +383,80 @@ fieldset:disabled button[aria-pressed='true'] {
   background: var(--surface);
   text-align: center;
 }
-.splash .brand {
-  justify-content: center;
+/** Keeps the app and its loading screen apart without adding a box. */
+.app {
+  display: contents;
 }
-.splash {
-  min-height: 100dvh;
-  display: flex;
-  flex-direction: column;
+/** The loading screen. Its steps are timed in shared/opening.ts. */
+.opening {
+  --logo: 132px;
+  --logo-up: -32px;
+  --name: 50px;
+  --name-down: 67px;
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  overflow: hidden;
+  background: var(--bg);
+}
+.opening-logo,
+.opening-name {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+}
+.opening-logo {
+  width: var(--logo);
+  height: var(--logo);
+  color: var(--accent);
+  transform: translate(-50%, calc(-50% + var(--logo-up)));
+}
+.opening-name {
+  font-family: var(--display);
+  font-size: var(--name);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  line-height: 1;
+  transform: translate(-50%, calc(-50% + var(--name-down)));
+}
+.opening-logo,
+.opening-name,
+.opening::before {
+  transition-duration: 0.3s, 0.4s, 0.4s;
+  transition-property: color, transform, opacity;
+  transition-timing-function: ease, cubic-bezier(0.3, 0, 0.1, 1), ease-out;
+}
+.opening[data-step='logo'] .opening-logo {
+  transform: translate(-50%, -50%);
+}
+.opening[data-step='logo'] .opening-name {
+  opacity: 0;
+  transform: translate(-50%, calc(-50% + var(--name-down) + 10px));
+}
+.opening[data-step='logo']::before {
+  opacity: 0;
+}
+.opening[data-step='leaving'] {
+  opacity: 0;
+  pointer-events: none;
+  transition-duration: 0.25s;
+}
+.opening-offline {
+  position: absolute;
+  top: calc(50% + 130px);
+  left: 0;
+  right: 0;
+  display: grid;
+  justify-items: center;
   gap: 12px;
-  align-items: center;
-  justify-content: center;
+}
+@media (min-width: 900px) {
+  .opening {
+    --logo: 184px;
+    --logo-up: -45px;
+    --name: 70px;
+    --name-down: 93px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

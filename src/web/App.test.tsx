@@ -7,6 +7,9 @@ import { formatDayTitle } from './format'
 import { duvanos, GOOD_KEY, installFakeApi, linked, rulitos } from './test/fakeApi'
 import { renderUI } from './test/render'
 
+/** The loading screen has its own tests. Here it goes at once. */
+vi.mock('../shared/opening', () => ({ LOGO_MS: 0, NAME_MS: 0, OPENING_MS: 0, FADE_MS: 0 }))
+
 const today = toISODate(new Date())
 const yesterday = addDays(today, -1)
 /** The day's title on a phone, where it is short. */
@@ -493,6 +496,18 @@ describe('preferences', () => {
     installFakeApi({ signedInAs: rulitos })
     renderUI(<App />)
     await workCard()
+    expect(document.documentElement.dataset.color).toBe('pink')
+  })
+
+  it('remembers the color of whoever signed in, for the next loading screen', async () => {
+    installFakeApi({ signedInAs: rulitos })
+    const { unmount } = renderUI(<App />)
+    await workCard()
+    unmount()
+    document.documentElement.dataset.color = 'blue'
+
+    installFakeApi()
+    renderUI(<App />)
     expect(document.documentElement.dataset.color).toBe('pink')
   })
 })
