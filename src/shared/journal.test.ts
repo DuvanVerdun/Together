@@ -74,7 +74,10 @@ describe('counting', () => {
 
   it('finds the last thing written', () => {
     expect(latestEntry(days, 'gratitude')).toEqual({ date: '2026-03-04', text: 'D' })
-    expect(latestEntry(days.slice(0, 3), 'wins')).toEqual({ date: '2026-03-02', text: 'Shipped it' })
+    expect(latestEntry(days.slice(0, 3), 'wins')).toEqual({
+      date: '2026-03-02',
+      text: 'Shipped it',
+    })
     expect(latestEntry([day('2026-03-01')], 'wins')).toBeNull()
   })
 })

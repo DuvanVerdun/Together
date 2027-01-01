@@ -46,7 +46,11 @@ export function PlanCard({ plan, done, past, readOnly, onWrite, onToggle }: Prop
       hint={draft !== null && left <= SHOW_LEFT_FROM ? t.plan.left(left) : ''}
     >
       {readOnly ? (
-        <Text size={17} tone={plan ? 'text' : 'muted'} style={{ paddingHorizontal: 4, lineHeight: 24 }}>
+        <Text
+          size={17}
+          tone={plan ? 'text' : 'muted'}
+          style={{ paddingHorizontal: 4, lineHeight: 24 }}
+        >
           {plan || (past ? t.plan.nonePast : t.plan.none)}
         </Text>
       ) : (

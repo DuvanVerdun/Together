@@ -10,7 +10,7 @@ jest.mock('react-native-safe-area-context', () => ({
 beforeEach(() => void jest.useFakeTimers())
 afterEach(() => void jest.useRealTimers())
 
-const wait = (ms: number) => act(async () => void jest.advanceTimersByTime(ms))
+const wait = (ms: number) => act(async () => jest.advanceTimersByTime(ms))
 
 describe('loading screen', () => {
   it('leaves once the logo and the name have played', async () => {

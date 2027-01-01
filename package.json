@@ -1,22 +1,22 @@
 {
   "name": "together",
-  "private": true,
   "version": "0.1.0",
+  "private": true,
   "type": "module",
-  "engines": {
-    "node": ">=22.13"
-  },
   "scripts": {
     "dev": "npm run db:setup && vite",
     "dev:phone": "npm run db:setup && vite --host",
     "db:setup": "node scripts/setup.mjs",
     "seed": "npm run db:setup && node scripts/seed.mjs",
-    "test": "vitest run",
+    "format": "oxfmt",
+    "lint": "oxfmt --check && oxlint",
+    "typecheck": "tsc && npm run typecheck --prefix mobile",
+    "test": "vitest run && npm test --prefix mobile",
     "test:watch": "vitest",
-    "typecheck": "tsc",
-    "check": "npm run typecheck && npm test",
-    "build": "npm run typecheck && vite build",
-    "deploy": "npm run build && wrangler d1 migrations apply accpal --remote && wrangler deploy"
+    "build": "vite build",
+    "check": "npm run lint && npm run typecheck && npm test && npm run build",
+    "deploy": "npm run check && wrangler d1 migrations apply accpal --remote && wrangler deploy",
+    "prepare": "git config core.hooksPath .githooks"
   },
   "dependencies": {
     "@fontsource-variable/eb-garamond": "^5.3.0",
@@ -38,9 +38,15 @@
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.0",
     "jsdom": "~29.0.0",
+    "oxfmt": "^0.85.0",
+    "oxlint": "^1.100.0",
+    "oxlint-tsgolint": "^7.1.2000",
     "typescript": "^7.0.2",
     "vite": "^8.4.0",
     "vitest": "^5.1.2",
     "wrangler": "^4.169.1"
+  },
+  "engines": {
+    "node": ">=22.13"
   }
 }

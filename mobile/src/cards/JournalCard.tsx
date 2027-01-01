@@ -22,7 +22,8 @@ interface Props {
   onChange: (entries: string[]) => void
 }
 
-const same = (a: string[], b: string[]) => a.length === b.length && a.every((item, i) => item === b[i])
+const same = (a: string[], b: string[]) =>
+  a.length === b.length && a.every((item, i) => item === b[i])
 const start = (entries: string[]) => (entries.length ? entries : [''])
 
 /** One list of short entries for the day: it always has a line to write on, and grows as you add. */
@@ -51,7 +52,8 @@ export function JournalCard({ kind, entries, readOnly, past, onChange }: Props) 
 
   // Follow the saved list when it changes somewhere else, but never while you are typing.
   useEffect(() => {
-    if (focused.current === 0 && !same(cleanEntries(latest.current.rows), entries)) setRows(start(entries))
+    if (focused.current === 0 && !same(cleanEntries(latest.current.rows), entries))
+      setRows(start(entries))
   }, [entries])
 
   useEffect(() => {
@@ -136,7 +138,13 @@ export function JournalCard({ kind, entries, readOnly, past, onChange }: Props) 
             {written.map((text, index) => (
               <View key={index} style={{ flexDirection: 'row', gap: 10 }}>
                 <View
-                  style={{ width: 6, height: 6, borderRadius: 3, marginTop: 10, backgroundColor: theme.accent }}
+                  style={{
+                    width: 6,
+                    height: 6,
+                    borderRadius: 3,
+                    marginTop: 10,
+                    backgroundColor: theme.accent,
+                  }}
                 />
                 <Text size={17} style={{ flex: 1, lineHeight: 24 }}>
                   {text}
@@ -175,7 +183,12 @@ export function JournalCard({ kind, entries, readOnly, past, onChange }: Props) 
                 }}
               />
               {text.trim() !== '' && (
-                <GhostIcon icon="close" label={t.entries.remove(text.trim())} size={16} onPress={() => remove(index)} />
+                <GhostIcon
+                  icon="close"
+                  label={t.entries.remove(text.trim())}
+                  size={16}
+                  onPress={() => remove(index)}
+                />
               )}
             </View>
           ))}
@@ -184,7 +197,13 @@ export function JournalCard({ kind, entries, readOnly, past, onChange }: Props) 
               accessibilityRole="button"
               accessibilityLabel={t.entries.add}
               onPress={() => addAfter(rows.length - 1)}
-              style={{ flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 40, paddingHorizontal: 4 }}
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                gap: 8,
+                minHeight: 40,
+                paddingHorizontal: 4,
+              }}
             >
               <Icon name="plus" size={18} color={theme.accent} />
               <Text weight={500} tone="accent">

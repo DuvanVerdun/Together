@@ -58,7 +58,13 @@ export function SleepCard({ sleep, readOnly, onChange }: Props) {
         accessibilityLabel={label}
         disabled={readOnly}
         onPress={() => pickTime(clock, set)}
-        style={{ minHeight: 46, alignItems: 'center', justifyContent: 'center', borderRadius: 12, backgroundColor: theme.sunken }}
+        style={{
+          minHeight: 46,
+          alignItems: 'center',
+          justifyContent: 'center',
+          borderRadius: 12,
+          backgroundColor: theme.sunken,
+        }}
       >
         <Text size={17} weight={500} tone={clock ? 'text' : 'muted'}>
           {clock ? formatClock(clock, language) : '--:--'}

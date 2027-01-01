@@ -5,10 +5,11 @@ activity** and **meditation**. Web and Android from one codebase.
 
 ## Run it
 
-Needs Node 22.13 or newer.
+Needs Node 22.13 or newer. This also turns on the checks before each commit and push:
 
 ```powershell
 npm install
+npm install --prefix mobile
 ```
 
 ```powershell
@@ -21,7 +22,8 @@ run from `.dev.vars.example`). Restart after editing it.
 | Command              | What it does                                                        |
 | -------------------- | ------------------------------------------------------------------- |
 | `npm run seed`       | Fills the **local** database with demo data (replaces what's there) |
-| `npm run check`      | Type check and all tests                                            |
+| `npm run check`      | Everything GitHub checks: format, lint, types, tests and build      |
+| `npm run format`     | Fixes the format of every file                                      |
 | `npm run test:watch` | Tests that re-run as you edit                                       |
 | `npm run dev:phone`  | Same as `dev`, reachable from your phone on the same Wi-Fi          |
 | `npm run deploy`     | Publishes the app (after the one-time setup below)                  |

@@ -39,7 +39,16 @@ export function DayView(props: Props) {
 
   return (
     <View style={{ gap: 12 }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginBottom: 4, paddingHorizontal: 4 }}>
+      <View
+        style={{
+          flexDirection: 'row',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: 12,
+          marginBottom: 4,
+          paddingHorizontal: 4,
+        }}
+      >
         <View style={{ flex: 1 }}>
           <DateTitle date={date} onPress={() => onDateChange(today)} />
           {readOnly && <Text tone="muted">{upper(t.readOnly)}</Text>}
@@ -59,7 +68,12 @@ export function DayView(props: Props) {
               style={{ alignSelf: 'flex-start', marginTop: 8, paddingHorizontal: 14, gap: 8 }}
               onPress={() => history.cheer(date)}
             >
-              <Icon name="heart" size={18} color={day.cheered ? theme.accentInk : theme.muted} filled={day.cheered} />
+              <Icon
+                name="heart"
+                size={18}
+                color={day.cheered ? theme.accentInk : theme.muted}
+                filled={day.cheered}
+              />
               <Text weight={500} tone={day.cheered ? 'ink' : 'text'}>
                 {t.cheer(owner.name)}
               </Text>
@@ -75,8 +89,19 @@ export function DayView(props: Props) {
           )}
         </View>
         <View style={{ flexDirection: 'row' }}>
-          <GhostIcon icon="left" label={t.previousDay} size={20} onPress={() => onDateChange(addDays(date, -1))} />
-          <GhostIcon icon="right" label={t.nextDay} size={20} disabled={date >= today} onPress={() => onDateChange(addDays(date, 1))} />
+          <GhostIcon
+            icon="left"
+            label={t.previousDay}
+            size={20}
+            onPress={() => onDateChange(addDays(date, -1))}
+          />
+          <GhostIcon
+            icon="right"
+            label={t.nextDay}
+            size={20}
+            disabled={date >= today}
+            onPress={() => onDateChange(addDays(date, 1))}
+          />
         </View>
       </View>
 

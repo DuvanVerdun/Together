@@ -66,7 +66,9 @@ function KeyForm({ expired, onLink }: { expired: boolean; onLink: Props['onLink'
 
   return (
     <View style={{ gap: 12 }}>
-      <Note error={problem !== null && !checking}>{checking ? t.work.slow : t.work[problem ?? 'invite']}</Note>
+      <Note error={problem !== null && !checking}>
+        {checking ? t.work.slow : t.work[problem ?? 'invite']}
+      </Note>
       <View style={{ flexDirection: 'row', gap: 8 }}>
         <Field
           style={{ flex: 1 }}

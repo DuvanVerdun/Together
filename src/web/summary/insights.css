@@ -378,11 +378,7 @@
   position: relative;
   height: 26px;
   border-radius: 7px;
-  background: repeating-linear-gradient(
-      to right,
-      var(--line) 0 1px,
-      transparent 1px 25%
-    )
+  background: repeating-linear-gradient(to right, var(--line) 0 1px, transparent 1px 25%)
     var(--sunken);
 }
 .timeline li > div span {

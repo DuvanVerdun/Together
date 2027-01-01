@@ -1,10 +1,5 @@
 import { addDays } from './dates'
-import {
-  JOURNAL_ITEM_MAX_LENGTH,
-  JOURNAL_MAX_ITEMS,
-  type Day,
-  type Journal,
-} from './day'
+import { JOURNAL_ITEM_MAX_LENGTH, JOURNAL_MAX_ITEMS, type Day, type Journal } from './day'
 
 /** Trims every entry and drops the blank ones, as they are saved. */
 export function cleanEntries(list: readonly string[]): string[] {

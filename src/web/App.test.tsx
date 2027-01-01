@@ -451,7 +451,9 @@ describe('accountability pal', () => {
     useDesktopScreen()
     installFakeApi({
       signedInAs: duvanos,
-      days: { [rulitos.id]: [{ ...emptyDay(today), gratitude: ['Her sister'], wins: ['Got promoted'] }] },
+      days: {
+        [rulitos.id]: [{ ...emptyDay(today), gratitude: ['Her sister'], wins: ['Got promoted'] }],
+      },
     })
     const { user } = renderUI(<App />)
     await workCard()

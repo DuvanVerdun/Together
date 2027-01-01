@@ -85,7 +85,14 @@ describe('PlanCard', () => {
 
   it("shows the partner's plan without letting you change it", async () => {
     await renderUI(
-      <PlanCard plan="Study" done={false} past={false} readOnly onWrite={jest.fn()} onToggle={jest.fn()} />,
+      <PlanCard
+        plan="Study"
+        done={false}
+        past={false}
+        readOnly
+        onWrite={jest.fn()}
+        onToggle={jest.fn()}
+      />,
     )
     expect(screen.getByText('Study')).toBeTruthy()
     expect(screen.getByText('Not checked yet')).toBeTruthy()

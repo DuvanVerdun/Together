@@ -49,9 +49,7 @@ export function PrefsProvider({ children }: { children: ReactNode }) {
   const [chosenColor, setColor] = useState(() => saved(COLOR_KEY, COLORS))
   const [defaultColor, setDefaultColor] = useState(() => saved(DEFAULT_COLOR_KEY, COLORS) ?? 'blue')
   const [language, setLanguage] = useState<Language>(
-    () =>
-      saved(LANGUAGE_KEY, LANGUAGES) ??
-      (navigator.language.startsWith('es') ? 'es' : 'en'),
+    () => saved(LANGUAGE_KEY, LANGUAGES) ?? (navigator.language.startsWith('es') ? 'es' : 'en'),
   )
   const mode = chosenMode ?? systemMode()
   const color = chosenColor ?? defaultColor
@@ -61,7 +59,9 @@ export function PrefsProvider({ children }: { children: ReactNode }) {
     document
       .querySelector('meta[name="theme-color"]')
       ?.setAttribute('content', BAR_COLORS[color][mode])
-    document.querySelector('link[rel="icon"]')?.setAttribute('href', `/icons/${color}-${mode}.svg?v=2`)
+    document
+      .querySelector('link[rel="icon"]')
+      ?.setAttribute('href', `/icons/${color}-${mode}.svg?v=2`)
   }, [mode, color])
 
   useEffect(() => {

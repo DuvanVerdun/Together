@@ -191,9 +191,7 @@ export function topActivities(days: Day[], limit: number): { name: string; times
 /** Every day from the first one with anything on it until today. */
 export function history(all: DaysByDate, today: string): Day[] {
   const first = [...all.values()]
-    .filter(
-      (day) => doneCount(day) > 0 || day.plan || hasEntries(day) || hasFood(day),
-    )
+    .filter((day) => doneCount(day) > 0 || day.plan || hasEntries(day) || hasFood(day))
     .reduce((min, day) => (day.date < min ? day.date : min), today)
   const days: Day[] = []
   for (let date = first; date <= today; date = addDays(date, 1)) days.push(dayOn(all, date))
@@ -309,11 +307,7 @@ export interface Bucket {
 }
 
 /** One bar per day for short periods, one per month for long ones. */
-export function buckets(
-  days: Day[],
-  value: (day: Day) => number,
-  byMonth: boolean,
-): Bucket[] {
+export function buckets(days: Day[], value: (day: Day) => number, byMonth: boolean): Bucket[] {
   if (!byMonth) return days.map((day) => ({ date: day.date, value: value(day) }))
   const months = new Map<string, number>()
   for (const day of days) {

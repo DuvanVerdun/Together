@@ -24,9 +24,7 @@ const watch = (days = history()) =>
 
 describe('useCelebration', () => {
   it('starts when today reaches five out of five', () => {
-    const { result, rerender } = watch(
-      history({ ...full('2026-03-10'), meditationMin: 0 }),
-    )
+    const { result, rerender } = watch(history({ ...full('2026-03-10'), meditationMin: 0 }))
     expect(result.current.celebrating).toBe(false)
 
     rerender({ days: history(full('2026-03-10')) })

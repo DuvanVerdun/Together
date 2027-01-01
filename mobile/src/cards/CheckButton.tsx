@@ -17,7 +17,13 @@ export function CheckButton({ checked, question, locked, style, onChange }: Prop
   const { t, theme } = usePrefs()
   const text = checked ? t.done : question
   return (
-    <Chip on={checked} locked={locked} label={text} style={style} onPress={() => onChange(!checked)}>
+    <Chip
+      on={checked}
+      locked={locked}
+      label={text}
+      style={style}
+      onPress={() => onChange(!checked)}
+    >
       {checked && <Icon name="check" size={18} color={theme.accentInk} />}
       <Text weight={500} tone={checked ? 'ink' : 'text'}>
         {text}

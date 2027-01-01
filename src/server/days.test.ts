@@ -45,7 +45,7 @@ describe('daily log', () => {
     }
     const response = await save(duvanos, '2026-01-10', changes)
     expect(response.status).toBe(200)
-    const { workMin, ...logged } = emptyDay('2026-01-10')
+    const { workMin: _, ...logged } = emptyDay('2026-01-10')
     expect(await list(duvanos, 'pal1')).toEqual([{ ...logged, ...changes, proofs: [] }])
   })
 
@@ -158,7 +158,9 @@ describe('daily log', () => {
   })
 
   it('starts every day with empty lists, also for days saved before the journal existed', async () => {
-    await server.env.DB.prepare("INSERT INTO days (user_id, date, activity) VALUES ('pal1', '2026-01-04', 1)").run()
+    await server.env.DB.prepare(
+      "INSERT INTO days (user_id, date, activity) VALUES ('pal1', '2026-01-04', 1)",
+    ).run()
     expect(await list(duvanos, 'pal1')).toMatchObject([{ activity: true, gratitude: [], wins: [] }])
   })
 

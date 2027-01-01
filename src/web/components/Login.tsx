@@ -14,7 +14,9 @@ export function Login({ onSignedIn }: { onSignedIn: () => void }) {
   const [users, setUsers] = useState<PublicUser[]>([])
   const [userId, setUserId] = useState(() => localStorage.getItem(LAST_USER_KEY))
   const [password, setPassword] = useState('')
-  const [error, setError] = useState<'wrongPassword' | 'tooManyAttempts' | 'noConnection' | null>(null)
+  const [error, setError] = useState<'wrongPassword' | 'tooManyAttempts' | 'noConnection' | null>(
+    null,
+  )
   const [busy, setBusy] = useState(false)
 
   useEffect(() => {
@@ -32,7 +34,9 @@ export function Login({ onSignedIn }: { onSignedIn: () => void }) {
       onSignedIn()
     } catch (cause) {
       const status = cause instanceof ApiError ? cause.status : 0
-      setError(status === 401 ? 'wrongPassword' : status === 429 ? 'tooManyAttempts' : 'noConnection')
+      setError(
+        status === 401 ? 'wrongPassword' : status === 429 ? 'tooManyAttempts' : 'noConnection',
+      )
       setBusy(false)
     }
   }
@@ -63,7 +67,14 @@ export function Login({ onSignedIn }: { onSignedIn: () => void }) {
             </button>
           ))}
         </div>
-        <input type="text" name="username" autoComplete="username" value={userId ?? ''} readOnly hidden />
+        <input
+          type="text"
+          name="username"
+          autoComplete="username"
+          value={userId ?? ''}
+          readOnly
+          hidden
+        />
         <input
           type="password"
           className="field"

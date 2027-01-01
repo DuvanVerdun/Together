@@ -4,24 +4,21 @@ Tests let us change code without fear. Test what the app promises, not how the c
 
 ## Run them
 
-| Command                       | What it runs                                    |
-| ----------------------------- | ----------------------------------------------- |
-| `npm run check`               | Typecheck and tests: shared, server and web     |
-| `cd mobile; npm run check`    | Typecheck and tests: Android                    |
-| `npm run test:watch`          | Tests again as you edit                         |
-| `npx vitest run src/server`   | Only one folder or file                         |
-
-Run both checks when you touch `src/shared`, `src/web/i18n.ts` or `src/web/format.ts`: Android uses
-them too.
+| Command                     | What it runs                                             |
+| --------------------------- | -------------------------------------------------------- |
+| `npm run check`             | Everything: format, lint, types, all tests and the build |
+| `npm test`                  | All tests, web and Android                               |
+| `npm run test:watch`        | Tests again as you edit                                  |
+| `npx vitest run src/server` | Only one folder or file                                  |
 
 ## What to test, and how
 
-| Part       | How we test it                                                        | Always cover                                          |
-| ---------- | --------------------------------------------------------------------- | ----------------------------------------------------- |
-| `shared`   | Call the function, compare the result                                 | Empty data, limits, midnight, month and year ends     |
-| `server`   | Real requests to the real app, on a throwaway database (`testing.ts`) | Not signed in, bad input, the other person's data     |
-| `web`      | Use the screen as a person would, with `test/fakeApi.ts`              | What people see and press, and a save that fails      |
-| `mobile`   | The same, with React Native Testing Library                           | What differs from web: keyboard, back button, leaving |
+| Part     | How we test it                                                        | Always cover                                          |
+| -------- | --------------------------------------------------------------------- | ----------------------------------------------------- |
+| `shared` | Call the function, compare the result                                 | Empty data, limits, midnight, month and year ends     |
+| `server` | Real requests to the real app, on a throwaway database (`testing.ts`) | Not signed in, bad input, the other person's data     |
+| `web`    | Use the screen as a person would, with `test/fakeApi.ts`              | What people see and press, and a save that fails      |
+| `mobile` | The same, with React Native Testing Library                           | What differs from web: keyboard, back button, leaving |
 
 ## Rules
 
@@ -39,7 +36,7 @@ Root tests run at UTC-3, where Together is used, so days match on every computer
 
 ## Before a merge
 
-1. Both checks pass.
+1. The checks pass.
 2. New behavior has tests.
 3. A visual change was seen in light and dark, blue and pink, English and Spanish, phone and computer.
 4. A migration was run on a local database that already had data.

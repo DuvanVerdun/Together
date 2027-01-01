@@ -3,7 +3,12 @@ import { act, fireEvent, screen } from '@testing-library/react-native'
 import { renderUI } from '../../test/render'
 import { JournalCard } from './JournalCard'
 
-function Stateful({ onChange = jest.fn(), initial = [] as string[], readOnly = false, past = false }) {
+function Stateful({
+  onChange = jest.fn(),
+  initial = [] as string[],
+  readOnly = false,
+  past = false,
+}) {
   const [entries, setEntries] = useState(initial)
   return (
     <JournalCard
@@ -19,7 +24,10 @@ function Stateful({ onChange = jest.fn(), initial = [] as string[], readOnly = f
   )
 }
 
-const fields = () => screen.queryAllByLabelText("I'm grateful for...", { exact: true }).filter((node) => node.props.placeholder)
+const fields = () =>
+  screen
+    .queryAllByLabelText("I'm grateful for...", { exact: true })
+    .filter((node) => node.props.placeholder)
 const values = () => fields().map((field) => field.props.value)
 const query = (name: string) => screen.queryByRole('button', { name })
 

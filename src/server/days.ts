@@ -2,11 +2,7 @@ import type { D1Database } from '@cloudflare/workers-types'
 import { Hono } from 'hono'
 import { addDays, isISODate } from '../shared/dates'
 import { cleanEntries, isWritableDate } from '../shared/journal'
-import {
-  dayPatchSchema,
-  emptyDay,
-  type DayPatch,
-} from '../shared/day'
+import { dayPatchSchema, emptyDay, type DayPatch } from '../shared/day'
 import { requireUser } from './auth'
 import type { AppContext } from './env'
 import { dayChanged, later, notifyOnce } from './notify'
@@ -36,7 +32,8 @@ async function saveDay(db: D1Database, userId: string, date: string, patch: DayP
     columns.plan = patch.plan.trim()
     if (!columns.plan) columns.plan_done = 0
   }
-  if (patch.gratitude !== undefined) columns.gratitude = JSON.stringify(cleanEntries(patch.gratitude))
+  if (patch.gratitude !== undefined)
+    columns.gratitude = JSON.stringify(cleanEntries(patch.gratitude))
   if (patch.wins !== undefined) columns.wins = JSON.stringify(cleanEntries(patch.wins))
 
   const names = Object.keys(columns)
@@ -78,14 +75,17 @@ const DAY_ONLY_FIELDS = ['plan', 'planDone', 'gratitude', 'wins'] as const
  */
 function touchesPastDay(date: string, patch: DayPatch): boolean {
   const utcToday = new Date().toISOString().slice(0, 10)
-  return DAY_ONLY_FIELDS.some((field) => patch[field] !== undefined) && !isWritableDate(date, utcToday)
+  return (
+    DAY_ONLY_FIELDS.some((field) => patch[field] !== undefined) && !isWritableDate(date, utcToday)
+  )
 }
 
 export const days = new Hono<AppContext>()
   .use(requireUser)
   .get('/', async (c) => {
     const { user = c.var.userId, from = '', to = '' } = c.req.query()
-    if (!getAccounts(c.env).some((a) => a.id === user)) return c.json({ error: 'Unknown user' }, 404)
+    if (!getAccounts(c.env).some((a) => a.id === user))
+      return c.json({ error: 'Unknown user' }, 404)
     if (!isISODate(from) || !isISODate(to)) return c.json({ error: 'Invalid dates' }, 400)
     return c.json({ days: await listDays(c.env.DB, user, from, to) })
   })

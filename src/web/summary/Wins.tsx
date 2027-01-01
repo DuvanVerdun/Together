@@ -58,7 +58,12 @@ export function Wins({ days, today, period, partner }: Props) {
     { name: t.insights.plansKept, icon: 'plan', value: all.plansKept, steps: PLAN_STEPS },
     { name: t.insights.teamDays, icon: 'flame', value: team.days, steps: TEAM_STEPS },
     { name: t.insights.perfectDays, icon: 'star', value: all.perfectDays, steps: PERFECT_STEPS },
-    { name: t.insights.gratitudeEntries, icon: journalIcon('gratitude'), value: all.gratitude, steps: ENTRY_STEPS },
+    {
+      name: t.insights.gratitudeEntries,
+      icon: journalIcon('gratitude'),
+      value: all.gratitude,
+      steps: ENTRY_STEPS,
+    },
     { name: t.insights.winsLogged, icon: journalIcon('wins'), value: all.wins, steps: ENTRY_STEPS },
   ]
   const progress = tracks.map((track) => ({ ...track, ...milestone(track.value, track.steps) }))
@@ -66,7 +71,12 @@ export function Wins({ days, today, period, partner }: Props) {
   const possible = progress.reduce((total, track) => total + track.steps.length, 0)
 
   const tiles: [IconName, string, string, string][] = [
-    ['work', t.insights.hoursWorked, hours(all.workMin), t.insights.since(date(period.history[0]!.date))],
+    [
+      'work',
+      t.insights.hoursWorked,
+      hours(all.workMin),
+      t.insights.since(date(period.history[0]!.date)),
+    ],
     ['check', t.insights.habitsDone, count(all.habits), t.insights.perfect(all.perfectDays)],
     [
       'flame',

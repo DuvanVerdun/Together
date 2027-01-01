@@ -65,5 +65,4 @@ describe('api', () => {
 
     expect(signedOut).not.toHaveBeenCalled()
   })
-
 })

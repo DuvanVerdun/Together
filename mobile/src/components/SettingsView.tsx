@@ -13,7 +13,15 @@ import { Tap, Text } from '../ui'
 function Panel({ children }: { children: ReactNode }) {
   const { theme } = usePrefs()
   return (
-    <View style={{ padding: 16, borderRadius: RADIUS, borderWidth: 1, borderColor: theme.line, backgroundColor: theme.surface }}>
+    <View
+      style={{
+        padding: 16,
+        borderRadius: RADIUS,
+        borderWidth: 1,
+        borderColor: theme.line,
+        backgroundColor: theme.surface,
+      }}
+    >
       {children}
     </View>
   )
@@ -32,7 +40,15 @@ interface ChoiceProps<T extends string> {
 }
 
 /** One setting as a card, with both options in sight. */
-function Choice<T extends string>({ icon, title, options, current, name, onToggle, preview }: ChoiceProps<T>) {
+function Choice<T extends string>({
+  icon,
+  title,
+  options,
+  current,
+  name,
+  onToggle,
+  preview,
+}: ChoiceProps<T>) {
   const { theme } = usePrefs()
   return (
     <Panel>
@@ -85,7 +101,16 @@ function ModePreview({ mode }: { mode: Mode }) {
     <View style={{ width, height: 9, borderRadius: 5, backgroundColor: background }} />
   )
   return (
-    <View style={{ alignSelf: 'stretch', height: 74, padding: 12, gap: 7, borderRadius: 10, backgroundColor: theme.bg }}>
+    <View
+      style={{
+        alignSelf: 'stretch',
+        height: 74,
+        padding: 12,
+        gap: 7,
+        borderRadius: 10,
+        backgroundColor: theme.bg,
+      }}
+    >
       {line('46%', theme.accent)}
       {line('100%', theme.line)}
       {line('70%', theme.line)}
@@ -133,7 +158,15 @@ export function SettingsView({ me, onSignOut }: { me: PublicUser; onSignOut: () 
           <Tap
             accessibilityRole="button"
             onPress={onSignOut}
-            style={{ flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44, paddingHorizontal: 14, borderRadius: 14, backgroundColor: theme.sunken }}
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              gap: 8,
+              minHeight: 44,
+              paddingHorizontal: 14,
+              borderRadius: 14,
+              backgroundColor: theme.sunken,
+            }}
           >
             <Icon name="signOut" size={18} color={theme.text} />
             <Text weight={500}>{t.signOut}</Text>

@@ -131,7 +131,8 @@ describe('linking ExecutionOS', () => {
     ['answers nonsense', async () => Response.json({ hello: 'there' })],
     [
       'limits sign-ins',
-      async () => Response.json({ error: { message: 'TOO_MANY_ATTEMPTS_TRY_LATER' } }, { status: 400 }),
+      async () =>
+        Response.json({ error: { message: 'TOO_MANY_ATTEMPTS_TRY_LATER' } }, { status: 400 }),
     ],
   ])('saves nothing when ExecutionOS %s', async (_, answer) => {
     executionOS.mockImplementation(answer)

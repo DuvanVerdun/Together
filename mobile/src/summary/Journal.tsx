@@ -35,14 +35,28 @@ const measured = (days: Day[], kind: Journal, allTime: boolean) =>
 export function JournalOverview({ days, today, period }: ViewProps) {
   const { t, theme, language } = usePrefs()
   const dots = period.allTime ? lastWeeks(days, today, WEEKS) : period.stats.days
-  const weeks = Array.from({ length: Math.ceil(dots.length / 7) }, (_, week) => dots.slice(week * 7, week * 7 + 7))
+  const weeks = Array.from({ length: Math.ceil(dots.length / 7) }, (_, week) =>
+    dots.slice(week * 7, week * 7 + 7),
+  )
 
   return (
     <View
       accessibilityLabel={t.insights.journal}
-      style={{ gap: 6, padding: 16, borderRadius: RADIUS, borderWidth: 1, borderColor: theme.line, backgroundColor: theme.surface }}
+      style={{
+        gap: 6,
+        padding: 16,
+        borderRadius: RADIUS,
+        borderWidth: 1,
+        borderColor: theme.line,
+        backgroundColor: theme.surface,
+      }}
     >
-      <Text size={13} weight={600} tone="muted" style={{ textTransform: 'uppercase', letterSpacing: 0.8, marginBottom: 4 }}>
+      <Text
+        size={13}
+        weight={600}
+        tone="muted"
+        style={{ textTransform: 'uppercase', letterSpacing: 0.8, marginBottom: 4 }}
+      >
         {t.insights.journal}
       </Text>
       {JOURNALS.map((kind, index) => {
@@ -69,12 +83,21 @@ export function JournalOverview({ days, today, period }: ViewProps) {
         return (
           <View key={kind}>
             {index > 0 && <Rule />}
-            <View accessibilityLabel={name} style={{ gap: 10, paddingTop: index === 0 ? 0 : 14, paddingBottom: index === 0 ? 14 : 0 }}>
+            <View
+              accessibilityLabel={name}
+              style={{
+                gap: 10,
+                paddingTop: index === 0 ? 0 : 14,
+                paddingBottom: index === 0 ? 14 : 0,
+              }}
+            >
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
                 <Badge icon={journalIcon(kind)} done={tally.entries > 0} />
                 <View style={{ flex: 1, minWidth: 0 }}>
                   <Text weight={600}>{name}</Text>
-                  <Text size={13}>{tally.entries ? t.entries.count[kind](tally.entries) : t.noData}</Text>
+                  <Text size={13}>
+                    {tally.entries ? t.entries.count[kind](tally.entries) : t.noData}
+                  </Text>
                   {tally.entries > 0 && (
                     <Text size={12} tone="muted">
                       {t.daysOf(tally.days, total)}
@@ -98,7 +121,13 @@ export function JournalOverview({ days, today, period }: ViewProps) {
                   : dots.map((day) => dot(day, { flex: 1, maxWidth: 20 }))}
               </View>
               {latest && (
-                <View style={{ paddingLeft: 12, borderLeftWidth: 3, borderLeftColor: tint(theme.accent, 0.45) }}>
+                <View
+                  style={{
+                    paddingLeft: 12,
+                    borderLeftWidth: 3,
+                    borderLeftColor: tint(theme.accent, 0.45),
+                  }}
+                >
                   <Text size={12} tone="muted">
                     {`${t.insights.latest} · ${formatDate(latest.date, language, { weekday: 'short', month: 'short', day: 'numeric' })}`}
                   </Text>
@@ -200,7 +229,8 @@ export function JournalRhythm({
         const total = measured(period.days, kind, period.allTime)
         const before = period.allTime
           ? null
-          : tally.entries - tallyJournal(previousDays(days, today, period.days.length), kind).entries
+          : tally.entries -
+            tallyJournal(previousDays(days, today, period.days.length), kind).entries
         return (
           <Panel key={kind} title={t.entries.names[kind]} icon={journalIcon(kind)}>
             <Hero>{tally.entries.toLocaleString(language)}</Hero>
@@ -224,7 +254,8 @@ export function JournalRhythm({
 /** Wins: your totals so far, and your busiest day in each list. */
 export function JournalTiles({ period }: Pick<ViewProps, 'period'>) {
   const { t, language } = usePrefs()
-  const date = (iso: string) => formatDate(iso, language, { month: 'short', day: 'numeric', year: 'numeric' })
+  const date = (iso: string) =>
+    formatDate(iso, language, { month: 'short', day: 'numeric', year: 'numeric' })
 
   return (
     <View style={{ flexDirection: 'row', gap: 12 }}>

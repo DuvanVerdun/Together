@@ -36,7 +36,9 @@ async function notify(env: Env, actorId: string, notice: Notice) {
   const accounts = getAccounts(env)
   const actor = accounts.find((account) => account.id === actorId)!
   const partner = accounts.find((account) => account.id !== actorId)!
-  const { results } = await env.DB.prepare('SELECT token, language FROM push_tokens WHERE user_id = ?')
+  const { results } = await env.DB.prepare(
+    'SELECT token, language FROM push_tokens WHERE user_id = ?',
+  )
     .bind(partner.id)
     .all<{ token: string; language: NoticeLanguage }>()
   if (results.length === 0) return
@@ -60,7 +62,9 @@ async function notify(env: Env, actorId: string, notice: Notice) {
   const reply = (await response.json()) as { data?: { details?: { error?: string } }[] }
   for (const [index, ticket] of (reply.data ?? []).entries()) {
     if (ticket.details?.error !== 'DeviceNotRegistered') continue
-    await env.DB.prepare('DELETE FROM push_tokens WHERE token = ?').bind(results[index]!.token).run()
+    await env.DB.prepare('DELETE FROM push_tokens WHERE token = ?')
+      .bind(results[index]!.token)
+      .run()
   }
 }
 
@@ -74,7 +78,13 @@ async function claim(env: Env, userId: string, date: string, kind: string): Prom
   return meta.changes > 0
 }
 
-export async function notifyOnce(env: Env, userId: string, date: string, kind: string, notice: Notice) {
+export async function notifyOnce(
+  env: Env,
+  userId: string,
+  date: string,
+  kind: string,
+  notice: Notice,
+) {
   if (await claim(env, userId, date, kind)) await notify(env, userId, notice)
 }
 
@@ -161,7 +171,12 @@ export async function dayChanged(
 
   const was = await withWork(env, userId, before)
   const is = await withWork(env, userId, after)
-  await habitsDone(env, userId, is, HABITS.filter((habit) => isDone(is, habit) && !isDone(was, habit)))
+  await habitsDone(
+    env,
+    userId,
+    is,
+    HABITS.filter((habit) => isDone(is, habit) && !isDone(was, habit)),
+  )
 }
 
 /** Work arrives from ExecutionOS rather than from a save, so it is looked for. */
@@ -176,7 +191,9 @@ export async function checkWork(env: Env, now = new Date()) {
 
 /** Sends the journal notices that have been quiet long enough. */
 export async function sendJournalNotices(env: Env, now = Date.now()) {
-  const { results } = await env.DB.prepare('DELETE FROM journal_pending WHERE due_at <= ? RETURNING *')
+  const { results } = await env.DB.prepare(
+    'DELETE FROM journal_pending WHERE due_at <= ? RETURNING *',
+  )
     .bind(now)
     .all<{ user_id: string; date: string; kind: Journal; added: number }>()
 
@@ -184,6 +201,7 @@ export async function sendJournalNotices(env: Env, now = Date.now()) {
     const [day] = await listDays(env.DB, user_id, date, date)
     const total = day?.[kind].length ?? 0
     const count = Math.min(added, total)
-    if (count > 0) await notify(env, user_id, { kind: 'journal', journal: kind, added: count, total })
+    if (count > 0)
+      await notify(env, user_id, { kind: 'journal', journal: kind, added: count, total })
   }
 }

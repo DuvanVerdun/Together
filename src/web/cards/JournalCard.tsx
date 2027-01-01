@@ -19,7 +19,8 @@ interface Props {
   onChange: (entries: string[]) => void
 }
 
-const same = (a: string[], b: string[]) => a.length === b.length && a.every((item, i) => item === b[i])
+const same = (a: string[], b: string[]) =>
+  a.length === b.length && a.every((item, i) => item === b[i])
 const start = (entries: string[]) => (entries.length ? entries : [''])
 
 /** One list of short entries for the day: it always has a line to write on, and grows as you add. */
@@ -46,7 +47,8 @@ export function JournalCard({ kind, entries, readOnly, past, onChange }: Props) 
 
   // Follow the saved list when it changes somewhere else, but never while you are typing.
   useEffect(() => {
-    if (!editing.current && !same(cleanEntries(latest.current.rows), entries)) setRows(start(entries))
+    if (!editing.current && !same(cleanEntries(latest.current.rows), entries))
+      setRows(start(entries))
   }, [entries])
 
   useEffect(() => {

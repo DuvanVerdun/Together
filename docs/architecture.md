@@ -15,13 +15,13 @@ server; the rest is the web app.
 
 ## The parts
 
-| Folder         | Its job                                               | It must not                          |
-| -------------- | ----------------------------------------------------- | ------------------------------------ |
-| `src/shared`   | Data model, input rules, all the math                 | Use React, the database or the clock |
-| `src/server`   | Sign-in, saving and reading, work time, notifications | Know about screens                   |
-| `src/web`      | The web app                                           | Import from `src/server`             |
-| `mobile/src`   | The Android app, with the same file names             | Copy logic that could be shared      |
-| `migrations`   | Changes to the database, in order                     | Edit or remove an old one            |
+| Folder       | Its job                                               | It must not                          |
+| ------------ | ----------------------------------------------------- | ------------------------------------ |
+| `src/shared` | Data model, input rules, all the math                 | Use React, the database or the clock |
+| `src/server` | Sign-in, saving and reading, work time, notifications | Know about screens                   |
+| `src/web`    | The web app                                           | Import from `src/server`             |
+| `mobile/src` | The Android app, with the same file names             | Copy logic that could be shared      |
+| `migrations` | Changes to the database, in order                     | Edit or remove an old one            |
 
 Android also reuses `src/web/i18n.ts` (texts) and `src/web/format.ts` (dates and times).
 
@@ -61,11 +61,11 @@ Web colors live in `src/web/styles.css`, Android colors in `mobile/src/theme.ts`
 
 ## Where new code goes
 
-| You are adding           | Put it in                                                               |
-| ------------------------ | ----------------------------------------------------------------------- |
-| A rule or a calculation  | `src/shared`, as a pure function with a test                            |
+| You are adding           | Put it in                                                                |
+| ------------------------ | ------------------------------------------------------------------------ |
+| A rule or a calculation  | `src/shared`, as a pure function with a test                             |
 | A field on a day         | A new migration, `shared/day.ts`, `server/store.ts` and `server/days.ts` |
-| A new address in the API | `src/server`, then `api.ts` in both apps                                |
-| A text                   | `src/web/i18n.ts`, in both languages                                    |
-| A screen or a card       | The same file name in `src/web` and `mobile/src`                        |
-| Another outside service  | Its own file in `src/server`, as `executionos.ts` does                  |
+| A new address in the API | `src/server`, then `api.ts` in both apps                                 |
+| A text                   | `src/web/i18n.ts`, in both languages                                     |
+| A screen or a card       | The same file name in `src/web` and `mobile/src`                         |
+| Another outside service  | Its own file in `src/server`, as `executionos.ts` does                   |

@@ -50,7 +50,11 @@ export function useDays(userId: string, today: string, sessions = NO_SESSIONS): 
   const update = (date: string, apply: (day: LoggedDay) => LoggedDay) =>
     setLogged((current) => new Map(current).set(date, apply(current.get(date) ?? emptyDay(date))))
 
-  function change(date: string, apply: (day: LoggedDay) => LoggedDay, send: () => Promise<unknown>) {
+  function change(
+    date: string,
+    apply: (day: LoggedDay) => LoggedDay,
+    send: () => Promise<unknown>,
+  ) {
     edits.current++
     setFailed(false)
     update(date, apply)

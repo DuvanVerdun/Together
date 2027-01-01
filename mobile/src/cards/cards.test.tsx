@@ -8,7 +8,9 @@ import { EatCard } from './EatCard'
 import { MeditationCard } from './MeditationCard'
 import { SleepCard } from './SleepCard'
 
-jest.mock('@react-native-community/datetimepicker', () => ({ DateTimePickerAndroid: { open: jest.fn() } }))
+jest.mock('@react-native-community/datetimepicker', () => ({
+  DateTimePickerAndroid: { open: jest.fn() },
+}))
 
 function Stateful<T>(props: {
   initial: T
@@ -22,7 +24,8 @@ function Stateful<T>(props: {
   })
 }
 
-const meditationField = () => screen.getAllByLabelText('Meditation').find((node) => 'value' in node.props)!
+const meditationField = () =>
+  screen.getAllByLabelText('Meditation').find((node) => 'value' in node.props)!
 
 /** Replaces the whole text, like a person does after the field selects it on focus. */
 async function enter(text: string, leave = true) {
@@ -103,7 +106,10 @@ describe('SleepCard', () => {
     const open = jest.mocked(DateTimePickerAndroid.open)
     const props = open.mock.calls.at(-1)![0]
     await act(async () => {
-      props.onValueChange?.({ nativeEvent: { timestamp: 0, utcOffset: 0 } }, new Date(2026, 11, 15, hours, minutes))
+      props.onValueChange?.(
+        { nativeEvent: { timestamp: 0, utcOffset: 0 } },
+        new Date(2026, 11, 15, hours, minutes),
+      )
     })
   }
 
@@ -135,10 +141,14 @@ describe('SleepCard', () => {
   })
 
   it("only shows the partner's night", async () => {
-    await renderUI(<SleepCard sleep={{ start: '23:00', end: '07:00' }} readOnly onChange={jest.fn()} />)
+    await renderUI(
+      <SleepCard sleep={{ start: '23:00', end: '07:00' }} readOnly onChange={jest.fn()} />,
+    )
     expect(screen.getByText('8h')).toBeTruthy()
     expect(screen.queryByRole('button', { name: 'Clear' })).toBeNull()
-    expect(screen.getByRole('button', { name: 'Bedtime' }).props.accessibilityState.disabled).toBe(true)
+    expect(screen.getByRole('button', { name: 'Bedtime' }).props.accessibilityState.disabled).toBe(
+      true,
+    )
   })
 })
 
@@ -147,13 +157,15 @@ describe('EatCard', () => {
     const onChange = jest.fn()
     const { user } = await renderUI(
       <Stateful<Meals> initial={{ breakfast: null, lunch: null, dinner: null }} onChange={onChange}>
-        {(meals, change) => <EatCard
-          meals={meals}
-          snacks={{ morningSnack: null, snack: null }}
-          readOnly={false}
-          onChange={change}
-          onSnacks={() => {}}
-        />}
+        {(meals, change) => (
+          <EatCard
+            meals={meals}
+            snacks={{ morningSnack: null, snack: null }}
+            readOnly={false}
+            onChange={change}
+            onSnacks={() => {}}
+          />
+        )}
       </Stateful>,
     )
 
@@ -186,8 +198,12 @@ describe('ActivityCard', () => {
   })
 
   it('cannot be changed when read only', async () => {
-    await renderUI(<ActivityCard done readOnly note="Run" onToggle={jest.fn()} onNote={jest.fn()} />)
-    expect(screen.getByRole('button', { name: 'Done' }).props.accessibilityState.disabled).toBe(true)
+    await renderUI(
+      <ActivityCard done readOnly note="Run" onToggle={jest.fn()} onNote={jest.fn()} />,
+    )
+    expect(screen.getByRole('button', { name: 'Done' }).props.accessibilityState.disabled).toBe(
+      true,
+    )
     expect(screen.getByLabelText('What? (Gym, Run…)').props.editable).toBe(false)
   })
 })

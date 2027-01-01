@@ -24,7 +24,9 @@ interface DayRow {
 function readEntries(json: string | null | undefined): string[] {
   try {
     const list: unknown = JSON.parse(json ?? '[]')
-    return Array.isArray(list) ? list.filter((item): item is string => typeof item === 'string') : []
+    return Array.isArray(list)
+      ? list.filter((item): item is string => typeof item === 'string')
+      : []
   } catch {
     return []
   }

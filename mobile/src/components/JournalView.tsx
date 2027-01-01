@@ -28,14 +28,34 @@ export function JournalView({ owner, history, readOnly, date, today, onDateChang
 
   return (
     <View style={{ gap: 12 }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginBottom: 4, paddingHorizontal: 4 }}>
+      <View
+        style={{
+          flexDirection: 'row',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: 12,
+          marginBottom: 4,
+          paddingHorizontal: 4,
+        }}
+      >
         <View style={{ flex: 1 }}>
           <DateTitle date={date} onPress={() => onDateChange(today)} />
           {(readOnly || past) && <Text tone="muted">{upper(t.readOnly)}</Text>}
         </View>
         <View style={{ flexDirection: 'row' }}>
-          <GhostIcon icon="left" label={t.previousDay} size={20} onPress={() => onDateChange(addDays(date, -1))} />
-          <GhostIcon icon="right" label={t.nextDay} size={20} disabled={date >= today} onPress={() => onDateChange(addDays(date, 1))} />
+          <GhostIcon
+            icon="left"
+            label={t.previousDay}
+            size={20}
+            onPress={() => onDateChange(addDays(date, -1))}
+          />
+          <GhostIcon
+            icon="right"
+            label={t.nextDay}
+            size={20}
+            disabled={date >= today}
+            onPress={() => onDateChange(addDays(date, 1))}
+          />
         </View>
       </View>
 

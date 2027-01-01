@@ -6,14 +6,14 @@
   "triggers": { "crons": ["* * * * *"] },
   "assets": {
     "not_found_handling": "single-page-application",
-    "run_worker_first": ["/api/*"]
+    "run_worker_first": ["/api/*"],
   },
   "d1_databases": [
     {
       "binding": "DB",
       "database_name": "accpal",
       "database_id": "2d5c983f-257d-4b4d-9706-2789366fc75a",
-      "migrations_dir": "migrations"
-    }
-  ]
+      "migrations_dir": "migrations",
+    },
+  ],
 }

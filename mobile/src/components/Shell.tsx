@@ -133,7 +133,11 @@ export function Shell({ session, covered, onSignedOut }: Props) {
           key={screen}
           style={{ flex: 1 }}
           keyboardShouldPersistTaps="handled"
-          contentContainerStyle={{ paddingHorizontal: 14, paddingTop: insets.top + HEADER_HEIGHT + 10, paddingBottom: barTop + 20 }}
+          contentContainerStyle={{
+            paddingHorizontal: 14,
+            paddingTop: insets.top + HEADER_HEIGHT + 10,
+            paddingBottom: barTop + 20,
+          }}
         >
           {content}
         </ScrollView>
@@ -150,7 +154,16 @@ export function Shell({ session, covered, onSignedOut }: Props) {
         onSelect={setViewing}
       />
       {!keyboardOpen && (
-        <View pointerEvents="box-none" style={{ position: 'absolute', left: 0, right: 0, bottom: barBottom, alignItems: 'center' }}>
+        <View
+          pointerEvents="box-none"
+          style={{
+            position: 'absolute',
+            left: 0,
+            right: 0,
+            bottom: barBottom,
+            alignItems: 'center',
+          }}
+        >
           <BlurView
             blurTarget={blurTarget}
             blurMethod="dimezisBlurView"
@@ -170,7 +183,10 @@ export function Shell({ session, covered, onSignedOut }: Props) {
             <View
               style={[
                 StyleSheet.absoluteFill,
-                { backgroundColor: theme.mode === 'dark' ? tint('#302e32', 0.35) : tint(theme.bg, 0.35) },
+                {
+                  backgroundColor:
+                    theme.mode === 'dark' ? tint('#302e32', 0.35) : tint(theme.bg, 0.35),
+                },
               ]}
             />
             {SCREENS.map((name) => {
@@ -200,9 +216,23 @@ export function Shell({ session, covered, onSignedOut }: Props) {
       {(mine.failed || theirs.failed) && (
         <View
           pointerEvents="none"
-          style={{ position: 'absolute', left: 0, right: 0, bottom: barTop + 12, alignItems: 'center' }}
+          style={{
+            position: 'absolute',
+            left: 0,
+            right: 0,
+            bottom: barTop + 12,
+            alignItems: 'center',
+          }}
         >
-          <View accessibilityRole="alert" style={{ paddingHorizontal: 18, paddingVertical: 10, borderRadius: 999, backgroundColor: theme.error }}>
+          <View
+            accessibilityRole="alert"
+            style={{
+              paddingHorizontal: 18,
+              paddingVertical: 10,
+              borderRadius: 999,
+              backgroundColor: theme.error,
+            }}
+          >
             <Text size={13} weight={600} style={{ color: theme.bg }}>
               {t.saveError}
             </Text>

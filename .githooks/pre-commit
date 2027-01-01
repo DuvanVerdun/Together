@@ -1,0 +1,3 @@
+#!/bin/sh
+# Every commit: format, lint and types.
+npm run lint && npm run typecheck

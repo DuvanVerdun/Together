@@ -61,7 +61,12 @@ export function Wins({ days, today, period, partner }: Props) {
     { name: t.insights.plansKept, icon: 'plan', value: all.plansKept, steps: PLAN_STEPS },
     { name: t.insights.teamDays, icon: 'flame', value: team.days, steps: TEAM_STEPS },
     { name: t.insights.perfectDays, icon: 'star', value: all.perfectDays, steps: PERFECT_STEPS },
-    { name: t.insights.gratitudeEntries, icon: journalIcon('gratitude'), value: all.gratitude, steps: ENTRY_STEPS },
+    {
+      name: t.insights.gratitudeEntries,
+      icon: journalIcon('gratitude'),
+      value: all.gratitude,
+      steps: ENTRY_STEPS,
+    },
     { name: t.insights.winsLogged, icon: journalIcon('wins'), value: all.wins, steps: ENTRY_STEPS },
   ]
   const progress = tracks.map((track) => ({ ...track, ...milestone(track.value, track.steps) }))
@@ -69,7 +74,12 @@ export function Wins({ days, today, period, partner }: Props) {
   const possible = progress.reduce((total, track) => total + track.steps.length, 0)
 
   const tiles: [IconName, string, string, string][] = [
-    ['work', t.insights.hoursWorked, hours(all.workMin), t.insights.since(date(period.history[0]!.date))],
+    [
+      'work',
+      t.insights.hoursWorked,
+      hours(all.workMin),
+      t.insights.since(date(period.history[0]!.date)),
+    ],
     ['check', t.insights.habitsDone, count(all.habits), t.insights.perfect(all.perfectDays)],
     [
       'flame',
@@ -123,10 +133,21 @@ export function Wins({ days, today, period, partner }: Props) {
           {progress.map((track) => {
             const format = track.format ?? count
             return (
-              <View key={track.name} accessibilityLabel={track.name} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+              <View
+                key={track.name}
+                accessibilityLabel={track.name}
+                style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}
+              >
                 <Badge icon={track.icon} done={false} earned={track.earned > 0} />
                 <View style={{ flex: 1, gap: 5 }}>
-                  <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: 8 }}>
+                  <View
+                    style={{
+                      flexDirection: 'row',
+                      alignItems: 'baseline',
+                      justifyContent: 'space-between',
+                      gap: 8,
+                    }}
+                  >
                     <Text>{track.name}</Text>
                     <Text size={17} weight={700}>
                       {format(track.value)}
@@ -151,7 +172,9 @@ export function Wins({ days, today, period, partner }: Props) {
                       ))}
                     </View>
                     <Text size={12} tone="muted" style={{ flex: 1 }}>
-                      {track.next === null ? t.insights.allEarned : t.insights.next(format(track.next))}
+                      {track.next === null
+                        ? t.insights.allEarned
+                        : t.insights.next(format(track.next))}
                     </Text>
                   </View>
                 </View>
@@ -166,7 +189,15 @@ export function Wins({ days, today, period, partner }: Props) {
           {list.map(([name, value, detail], index) => (
             <View key={name}>
               {index > 0 && <Rule />}
-              <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, paddingVertical: 6 }}>
+              <View
+                style={{
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: 12,
+                  paddingVertical: 6,
+                }}
+              >
                 <View style={{ flex: 1 }}>
                   <Text>{name}</Text>
                   {detail ? (
@@ -192,7 +223,14 @@ export function Wins({ days, today, period, partner }: Props) {
               <View
                 key={habit}
                 accessibilityLabel={`${t.insights.bestHabit(t.habits[habit])}: ${t.insights.dayCount(streak)}`}
-                style={{ flex: 1, alignItems: 'center', gap: 2, paddingVertical: 8, borderRadius: 12, backgroundColor: theme.sunken }}
+                style={{
+                  flex: 1,
+                  alignItems: 'center',
+                  gap: 2,
+                  paddingVertical: 8,
+                  borderRadius: 12,
+                  backgroundColor: theme.sunken,
+                }}
               >
                 <Icon name={habit} size={18} color={theme.accent} />
                 <Text style={{ fontFamily: SERIF_MEDIUM, lineHeight: 26 }} size={22}>
@@ -206,4 +244,3 @@ export function Wins({ days, today, period, partner }: Props) {
     </View>
   )
 }
-

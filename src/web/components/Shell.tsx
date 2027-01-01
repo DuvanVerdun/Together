@@ -19,7 +19,6 @@ import { People } from './People'
 import { SettingsView } from './SettingsView'
 import './layout.css'
 
-
 interface Props {
   session: Session
   /** The loading screen is still on top: a celebration waits for it. */
@@ -45,13 +44,10 @@ export function Shell({ session, covered, onSignedOut }: Props) {
   const owner = readOnly ? session.partner : session.me
   const history = readOnly ? theirs : mine
   const celebration = useCelebration(session.me.id, mine.days, today)
-  const meditation = useMeditation(
-    session.me.id,
-    mine.state === 'ready',
-    (day, minutes) =>
-      mine.save(day, {
-        meditationMin: Math.min(MINUTES_PER_DAY, dayOn(mine.days, day).meditationMin + minutes),
-      }),
+  const meditation = useMeditation(session.me.id, mine.state === 'ready', (day, minutes) =>
+    mine.save(day, {
+      meditationMin: Math.min(MINUTES_PER_DAY, dayOn(mine.days, day).meditationMin + minutes),
+    }),
   )
 
   async function signOut() {

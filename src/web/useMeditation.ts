@@ -64,7 +64,10 @@ export function useMeditation(
   useEffect(() => {
     if (!countdown || !ready || now < countdown.endsAt) return
     clear()
-    if (now - countdown.endsAt < TOO_LATE_MS) audio().play()?.catch(() => {})
+    if (now - countdown.endsAt < TOO_LATE_MS)
+      audio()
+        .play()
+        ?.catch(() => {})
     onSat(countdown.date, minutesSat(countdown, now))
   })
 

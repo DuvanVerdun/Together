@@ -11,7 +11,14 @@ export function SettingsMenu() {
     <Tap
       accessibilityRole="button"
       onPress={onPress}
-      style={{ minHeight: 42, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, borderRadius: 14 }}
+      style={{
+        minHeight: 42,
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 12,
+        paddingHorizontal: 14,
+        borderRadius: 14,
+      }}
     >
       <Icon name={icon} size={18} color={theme.text} />
       <Text>{label}</Text>

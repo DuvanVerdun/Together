@@ -24,9 +24,7 @@ function renderMeditation(initial = 0) {
   const onChange = vi.fn()
   const view = renderUI(
     <Stateful initial={initial} onChange={onChange}>
-      {(minutes, change) => (
-        <MeditationCard minutes={minutes} readOnly={false} onChange={change} />
-      )}
+      {(minutes, change) => <MeditationCard minutes={minutes} readOnly={false} onChange={change} />}
     </Stateful>,
   )
   return { ...view, onChange, input: screen.getByRole<HTMLInputElement>('textbox') }
@@ -105,7 +103,11 @@ describe('meditation countdown', () => {
       timer={{
         date: '2026-03-10',
         meditation: running
-          ? { ...meditation, countdown: { date: '2026-03-10', startedAt: 0, endsAt: 1 }, secondsLeft: 65 }
+          ? {
+              ...meditation,
+              countdown: { date: '2026-03-10', startedAt: 0, endsAt: 1 },
+              secondsLeft: 65,
+            }
           : meditation,
       }}
     />
@@ -134,13 +136,15 @@ describe('EatCard', () => {
     const onChange = vi.fn()
     const { user } = renderUI(
       <Stateful<Meals> initial={{ breakfast: null, lunch: null, dinner: null }} onChange={onChange}>
-        {(meals, change) => <EatCard
-          meals={meals}
-          snacks={{ morningSnack: null, snack: null }}
-          readOnly={false}
-          onChange={change}
-          onSnacks={() => {}}
-        />}
+        {(meals, change) => (
+          <EatCard
+            meals={meals}
+            snacks={{ morningSnack: null, snack: null }}
+            readOnly={false}
+            onChange={change}
+            onSnacks={() => {}}
+          />
+        )}
       </Stateful>,
     )
     const healthy = screen.getAllByRole('button', { name: 'Healthy' })[2]!
@@ -173,11 +177,8 @@ describe('ActivityCard', () => {
   })
 
   it('cannot be changed when read only', () => {
-    renderUI(
-      <ActivityCard done readOnly note="Run" onToggle={vi.fn()} onNote={vi.fn()} />,
-    )
+    renderUI(<ActivityCard done readOnly note="Run" onToggle={vi.fn()} onNote={vi.fn()} />)
     expect(screen.getByRole('button', { name: 'Done' })).toBeDisabled()
     expect(screen.getByRole('textbox')).toBeDisabled()
   })
 })
-

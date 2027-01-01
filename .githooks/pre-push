@@ -1,0 +1,11 @@
+#!/bin/sh
+# Every push: everything GitHub checks, except the scan for leaked keys.
+# Deleting a branch has nothing to check.
+if ! grep -qv '^(delete)'; then exit 0; fi
+
+# It checks the files on disk, so what you push must be what you have.
+if [ -n "$(git status --porcelain)" ]; then
+  echo 'Commit or stash your changes first, so the checks see what you push.' >&2
+  exit 1
+fi
+npm run check

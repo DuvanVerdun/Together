@@ -106,7 +106,9 @@ export function Celebration({ onDone }: { onDone: () => void }) {
   })
   const half = BURST / 2
   const medal = track(clock, STAR_MS, 700, Easing.bezier(0.3, 1.7, 0.5, 1), (p) => 0.2 + 0.8 * p)
-  const medalOpacity = track(clock, STAR_MS, 700, Easing.bezier(0.3, 1.7, 0.5, 1), (p) => Math.min(p, 1))
+  const medalOpacity = track(clock, STAR_MS, 700, Easing.bezier(0.3, 1.7, 0.5, 1), (p) =>
+    Math.min(p, 1),
+  )
   const spin = trackDegrees(clock, STAR_MS, 900, swoop, (p) => between(-216, 0, p))
   const spinScale = track(clock, STAR_MS, 900, swoop, (p) => between(0.4, 1, p))
 
@@ -118,7 +120,12 @@ export function Celebration({ onDone }: { onDone: () => void }) {
         onPress={onDone}
         style={[
           StyleSheet.absoluteFill,
-          { alignItems: 'center', justifyContent: 'center', gap: 12, backgroundColor: tint(theme.bg, 0.92) },
+          {
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: 12,
+            backgroundColor: tint(theme.bg, 0.92),
+          },
         ]}
       >
         <View style={{ width: BURST, height: BURST }}>
@@ -161,9 +168,15 @@ export function Celebration({ onDone }: { onDone: () => void }) {
                 borderRadius: 64,
                 borderWidth: index === 0 ? 3 : 1.5,
                 borderColor: theme.accent,
-                opacity: track(clock, start, 900, Easing.bezier(0.1, 0.7, 0.3, 1), (p) => between(0.8, 0, p)),
+                opacity: track(clock, start, 900, Easing.bezier(0.1, 0.7, 0.3, 1), (p) =>
+                  between(0.8, 0, p),
+                ),
                 transform: [
-                  { scale: track(clock, start, 900, Easing.bezier(0.1, 0.7, 0.3, 1), (p) => between(1, 2.4, p)) },
+                  {
+                    scale: track(clock, start, 900, Easing.bezier(0.1, 0.7, 0.3, 1), (p) =>
+                      between(1, 2.4, p),
+                    ),
+                  },
                 ],
               }}
             />
@@ -183,7 +196,9 @@ export function Celebration({ onDone }: { onDone: () => void }) {
                   position: 'absolute',
                   left: half - (star ? 8 : 4),
                   top: half - (star ? 8 : 4),
-                  opacity: track(clock, 1150, 1300, linear, (p) => (p < 0.55 ? 1 : 1 - (p - 0.55) / 0.45)),
+                  opacity: track(clock, 1150, 1300, linear, (p) =>
+                    p < 0.55 ? 1 : 1 - (p - 0.55) / 0.45,
+                  ),
                   transform: [
                     { translateX: place('x') },
                     { translateY: place('y') },
@@ -194,7 +209,9 @@ export function Celebration({ onDone }: { onDone: () => void }) {
                 {star ? (
                   <Icon name="star" size={16} color={theme.accent} filled />
                 ) : (
-                  <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: theme.accent }} />
+                  <View
+                    style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: theme.accent }}
+                  />
                 )}
               </Animated.View>
             )
@@ -215,9 +232,7 @@ export function Celebration({ onDone }: { onDone: () => void }) {
               transform: [{ scale: medal }],
             }}
           >
-            <Animated.View
-              style={{ transform: [{ rotate: spin }, { scale: spinScale }] }}
-            >
+            <Animated.View style={{ transform: [{ rotate: spin }, { scale: spinScale }] }}>
               <Icon name="star" size={72} color={theme.accentInk} filled />
             </Animated.View>
           </Animated.View>

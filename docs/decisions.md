@@ -12,21 +12,21 @@ undo or would surprise a newcomer. If a choice changes, update it here: Git keep
 ## One set of logic, two apps
 
 - **Choice:** The data model and the math live once, in `src/shared`. Web and Android have their own
-screens, with the same file names.
+  screens, with the same file names.
 - **Why:** Both must show the same numbers, and each should feel right on its device.
 - **Cost:** A change to a screen is made twice.
 
 ## A copy of the work time
 
 - **Choice:** The server keeps a copy of the ExecutionOS sessions, and downloads them again only when
-their count or total time changes.
+  their count or total time changes.
 - **Why:** The time shows at once, even if ExecutionOS doesn't answer, and each session read there has a cost.
 - **Cost:** An edit that leaves both totals the same is not noticed.
 
 ## A day is a local date
 
 - **Choice:** The app decides which day it is, as `YYYY-MM-DD`. For what can only be written today, the
-server accepts yesterday to tomorrow in UTC.
+  server accepts yesterday to tomorrow in UTC.
 - **Why:** "Today" is the day where the person is, and the server doesn't know where that is.
 - **Cost:** The server's limit is loose by a day on each side.
 

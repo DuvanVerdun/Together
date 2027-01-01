@@ -1,0 +1,9 @@
+# These two Google keys only name a Firebase project, so they are public: see docs/security.md.
+[extend]
+useDefault = true
+
+[allowlist]
+regexes = [
+  '''AIzaSyApxtoJ_BPDepMBSRmclkYbuBUqcF9SNaQ''',
+  '''AIzaSyBWTgIw5mP5dvJXA-fI6G4k4HqrgzBl1AI''',
+]

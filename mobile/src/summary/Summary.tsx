@@ -56,7 +56,12 @@ export function Summary({ days, partner, sessions, today }: Props) {
           accessibilityLabel={t.view}
           showsHorizontalScrollIndicator={false}
           style={{ flex: 1, borderBottomWidth: 1, borderBottomColor: theme.line }}
-          contentContainerStyle={{ flexGrow: 1, justifyContent: 'space-between', gap: 12, paddingHorizontal: 4 }}
+          contentContainerStyle={{
+            flexGrow: 1,
+            justifyContent: 'space-between',
+            gap: 12,
+            paddingHorizontal: 4,
+          }}
         >
           {VIEWS.map((option) => {
             const on = view === option
@@ -97,7 +102,13 @@ export function Summary({ days, partner, sessions, today }: Props) {
                   setRange(option)
                   close()
                 }}
-                style={{ minHeight: 42, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 14 }}
+                style={{
+                  minHeight: 42,
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  paddingHorizontal: 14,
+                }}
               >
                 <Text>{rangeName(option)}</Text>
                 {range === option && <Icon name="check" size={18} color={theme.accent} />}
@@ -108,7 +119,12 @@ export function Summary({ days, partner, sessions, today }: Props) {
       </View>
       {view === 'overview' && (
         <View style={{ gap: 12 }}>
-          <PlansCard days={period.days} tally={period.stats.plans} today={today} byMonth={period.allTime} />
+          <PlansCard
+            days={period.days}
+            tally={period.stats.plans}
+            today={today}
+            byMonth={period.allTime}
+          />
           <HabitList stats={period.stats} days={days} today={today} allTime={period.allTime} />
           <JournalOverview {...shared} />
         </View>
@@ -160,12 +176,20 @@ interface HabitListProps {
 function HabitList({ stats, days, today, allTime }: HabitListProps) {
   const { t, theme, language } = usePrefs()
   const dots = allTime ? lastWeeks(days, today, WEEKS) : stats.days
-  const weeks = Array.from({ length: Math.ceil(dots.length / 7) }, (_, week) => dots.slice(week * 7, week * 7 + 7))
+  const weeks = Array.from({ length: Math.ceil(dots.length / 7) }, (_, week) =>
+    dots.slice(week * 7, week * 7 + 7),
+  )
 
   return (
     <View
       accessibilityLabel={t.habitsTitle}
-      style={{ padding: 16, borderRadius: RADIUS, borderWidth: 1, borderColor: theme.line, backgroundColor: theme.surface }}
+      style={{
+        padding: 16,
+        borderRadius: RADIUS,
+        borderWidth: 1,
+        borderColor: theme.line,
+        backgroundColor: theme.surface,
+      }}
     >
       {HABITS.map((habit, index) => {
         const total = allTime ? daysSinceFirst(stats.days, habit) : stats.dates.length
@@ -176,7 +200,11 @@ function HabitList({ stats, days, today, allTime }: HabitListProps) {
           <View
             key={day.date}
             style={[
-              { aspectRatio: 1, borderRadius: 99, backgroundColor: isDone(day, habit) ? theme.accent : theme.line },
+              {
+                aspectRatio: 1,
+                borderRadius: 99,
+                backgroundColor: isDone(day, habit) ? theme.accent : theme.line,
+              },
               style,
             ]}
           />
@@ -184,7 +212,10 @@ function HabitList({ stats, days, today, allTime }: HabitListProps) {
         return (
           <View key={habit}>
             {index > 0 && <Rule />}
-            <View accessibilityLabel={t.habits[habit]} style={{ gap: 10, paddingTop: index === 0 ? 0 : 14, paddingBottom: 14 }}>
+            <View
+              accessibilityLabel={t.habits[habit]}
+              style={{ gap: 10, paddingTop: index === 0 ? 0 : 14, paddingBottom: 14 }}
+            >
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
                 <Badge icon={habit} done={false} />
                 <View style={{ flex: 1, minWidth: 0 }}>
@@ -198,7 +229,13 @@ function HabitList({ stats, days, today, allTime }: HabitListProps) {
                 </View>
                 <View
                   accessibilityLabel={t.streak(current)}
-                  style={{ flexDirection: 'row', alignItems: 'center', gap: 4, minWidth: 44, justifyContent: 'flex-end' }}
+                  style={{
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    gap: 4,
+                    minWidth: 44,
+                    justifyContent: 'flex-end',
+                  }}
                 >
                   <Icon name="flame" size={18} color={current > 0 ? theme.accent : theme.muted} />
                   <Text size={18} weight={600} tone={current > 0 ? 'text' : 'muted'}>
@@ -206,7 +243,10 @@ function HabitList({ stats, days, today, allTime }: HabitListProps) {
                   </Text>
                 </View>
               </View>
-              <View accessibilityLabel={t.achievedDays(achieved, total)} style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 2 }}>
+              <View
+                accessibilityLabel={t.achievedDays(achieved, total)}
+                style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 2 }}
+              >
                 {allTime
                   ? weeks.map((week, at) => (
                       <View key={at} style={{ flex: 1, gap: 2 }}>
@@ -219,7 +259,16 @@ function HabitList({ stats, days, today, allTime }: HabitListProps) {
           </View>
         )
       })}
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingTop: 14, borderTopWidth: 1, borderTopColor: theme.line }}>
+      <View
+        style={{
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: 8,
+          paddingTop: 14,
+          borderTopWidth: 1,
+          borderTopColor: theme.line,
+        }}
+      >
         <Icon name="star" size={18} color={theme.accent} />
         <Text weight={500}>{t.perfectDays(stats.perfectDays)}</Text>
       </View>
