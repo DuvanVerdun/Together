@@ -73,7 +73,7 @@ export function Header({ blurTarget, top, people, selected, today, onSelect, onS
         gap: 14,
       }}
     >
-      <View accessibilityLabel="AccPal" style={{ flex: 1 }}>
+      <View accessibilityLabel="Together" style={{ flex: 1 }}>
         <Logo color={theme.accent} size={30} />
       </View>
       <TeamFlame days={[first.history.days, second.history.days]} today={today} />

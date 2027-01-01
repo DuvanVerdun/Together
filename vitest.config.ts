@@ -1,6 +1,6 @@
 import { defineConfig } from 'vitest/config'
 
-/** Tests run at UTC-3, where AccPal is used, so days match on every machine. */
+/** Tests run at UTC-3, where Together is used, so days match on every machine. */
 process.env.TZ = 'Etc/GMT+3'
 
 export default defineConfig({

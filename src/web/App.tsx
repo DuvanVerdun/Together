@@ -38,7 +38,7 @@ export function App() {
     <div className="splash">
       <h1 className="brand">
         <Logo className="logo" />
-        AccPal
+        Together
       </h1>
       {offline ? (
         <>

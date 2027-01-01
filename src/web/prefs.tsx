@@ -6,9 +6,9 @@ const COLORS = ['blue', 'pink'] as const
 export type Mode = (typeof MODES)[number]
 export type Color = (typeof COLORS)[number]
 
-const MODE_KEY = 'accpal.mode'
-const COLOR_KEY = 'accpal.color'
-const LANGUAGE_KEY = 'accpal.language'
+const MODE_KEY = 'together.mode'
+const COLOR_KEY = 'together.color'
+const LANGUAGE_KEY = 'together.language'
 /** Phone status bar colors. Match `--bg` in styles.css. */
 const BAR_COLORS: Record<Color, Record<Mode, string>> = {
   blue: { light: '#f7f7f5', dark: '#0e0e10' },

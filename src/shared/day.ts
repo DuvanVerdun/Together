@@ -61,7 +61,7 @@ export const dayPatchSchema = z
 
 export type DayPatch = z.infer<typeof dayPatchSchema>
 
-/** A day as AccPal saves it: what you enter, plus your partner's cheer. */
+/** A day as Together saves it: what you enter, plus your partner's cheer. */
 export interface LoggedDay extends Required<DayPatch> {
   date: string
   /** Only your partner can set this. */

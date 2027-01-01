@@ -10,7 +10,7 @@
         "buildType": "apk"
       },
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://accpal.duvanos.workers.dev"
+        "EXPO_PUBLIC_API_URL": "https://together.duvanos.workers.dev"
       }
     }
   }

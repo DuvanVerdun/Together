@@ -5,7 +5,7 @@ export interface Account extends PublicUser {
   password: string
 }
 
-/** AccPal has exactly two people. They are configuration, not database rows. */
+/** Together has exactly two people. They are configuration, not database rows. */
 export function getAccounts(env: Env): Account[] {
   return [
     {

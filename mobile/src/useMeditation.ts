@@ -27,7 +27,7 @@ export function useMeditation(
   title: string,
   onSat: (date: string, minutes: number) => void,
 ): Meditation {
-  const key = `accpal.meditation.${userId}`
+  const key = `together.meditation.${userId}`
   const [countdown, setCountdown] = useState<Countdown | null>(null)
   const [now, setNow] = useState(Date.now)
 

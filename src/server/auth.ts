@@ -5,7 +5,7 @@ import { z } from 'zod'
 import type { AppContext } from './env'
 import { getAccounts, toPublic } from './users'
 
-const COOKIE = 'accpal_session'
+const COOKIE = 'together_session'
 const SESSION_SECONDS = 60 * 60 * 24 * 365
 export const MAX_FAILURES = 10
 const FAILURE_WINDOW_MS = 15 * 60 * 1000

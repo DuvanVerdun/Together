@@ -8,9 +8,9 @@ const MODES = ['light', 'dark'] as const
 const COLORS = ['blue', 'pink'] as const
 const LANGUAGES = ['en', 'es'] as const
 
-const MODE_KEY = 'accpal.mode'
-const COLOR_KEY = 'accpal.color'
-const LANGUAGE_KEY = 'accpal.language'
+const MODE_KEY = 'together.mode'
+const COLOR_KEY = 'together.color'
+const LANGUAGE_KEY = 'together.language'
 
 interface Prefs {
   mode: Mode

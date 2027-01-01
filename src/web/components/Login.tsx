@@ -7,7 +7,7 @@ import { usePrefs } from '../prefs'
 import { SettingsMenu } from './Settings'
 import './layout.css'
 
-const LAST_USER_KEY = 'accpal.user'
+const LAST_USER_KEY = 'together.user'
 
 export function Login({ onSignedIn }: { onSignedIn: () => void }) {
   const { t } = usePrefs()
@@ -45,7 +45,7 @@ export function Login({ onSignedIn }: { onSignedIn: () => void }) {
       <form className="login-box" onSubmit={submit}>
         <h1 className="brand">
           <Logo className="logo" />
-          AccPal
+          Together
         </h1>
         <div className="who" role="group" aria-label={t.whoAreYou}>
           {users.map((user) => (

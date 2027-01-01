@@ -5,13 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#f7f7f5" />
     <meta name="robots" content="noindex" />
-    <title>AccPal</title>
+    <title>Together</title>
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="icon" type="image/svg+xml" href="/icons/blue-light.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <script>
       for (const key of ['mode', 'color']) {
-        const value = localStorage.getItem('accpal.' + key)
+        const value = localStorage.getItem('together.' + key)
         if (value) document.documentElement.dataset[key] = value
       }
     </script>

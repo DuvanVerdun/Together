@@ -5,7 +5,7 @@ import { api } from './api'
 import { storage } from './storage'
 
 const BELL_ID = 'meditation'
-const TOKEN_KEY = 'accpal.pushToken'
+const TOKEN_KEY = 'together.pushToken'
 
 Notifications.setNotificationHandler({
   handleNotification: async () => ({

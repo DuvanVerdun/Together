@@ -13,7 +13,7 @@ export function useCelebration(userId: string, days: DaysByDate, today: string) 
     .join()
 
   useEffect(() => {
-    const key = `accpal.celebrated.${userId}`
+    const key = `together.celebrated.${userId}`
     const seen: string[] = JSON.parse(localStorage.getItem(key) ?? '[]')
     const fresh = complete.split(',').filter((date) => date && !seen.includes(date))
     if (fresh.length === 0) return

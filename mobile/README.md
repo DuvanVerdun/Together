@@ -1,6 +1,6 @@
-# AccPal mobile
+# Together mobile
 
-Android app for AccPal, built with Expo. It talks to the same server and the same database as the web app, so both of you see the same data.
+Android app for Together, built with Expo. It talks to the same server and the same database as the web app, so both of you see the same data.
 
 It reuses the web app's shared code from `../src/shared`, plus `../src/web/i18n.ts` and `../src/web/format.ts`.
 
@@ -12,7 +12,7 @@ cannot save a journal.
 
 ## Before the first build
 
-1. Open `eas.json` and put the real AccPal address in `EXPO_PUBLIC_API_URL`, with no trailing slash.
+1. Open `eas.json` and put the real Together address in `EXPO_PUBLIC_API_URL`, with no trailing slash.
 2. Create a free account at expo.dev.
 
 ## Build the APK
@@ -31,7 +31,7 @@ The first build asks to create the project and an Android signing key. Say yes t
 
 Your partner's cheers, finished habits, plan and journal reach the phone once Firebase is set up. It is free, and needed only once.
 
-1. At console.firebase.google.com create a project and add an Android app with the package `app.accpal`.
+1. At console.firebase.google.com create a project and add an Android app with the package `app.together`.
 2. Download its `google-services.json` into this folder and commit it.
 3. In Project settings, Service accounts, generate a new private key. Keep that file out of the repo.
 4. Run `npx eas-cli@latest credentials`, pick Android, then Google Service Account, and upload the key for push notifications (FCM V1).

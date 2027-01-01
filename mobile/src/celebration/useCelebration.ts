@@ -16,7 +16,7 @@ export function useCelebration(userId: string, days: DaysByDate, today: string) 
   useEffect(() => {
     if (!complete) return
     let cancelled = false
-    const key = `accpal.celebrated.${userId}`
+    const key = `together.celebrated.${userId}`
     storage.get(key).then(async (saved) => {
       const seen: string[] = JSON.parse(saved ?? '[]')
       const fresh = complete.split(',').filter((date) => date && !seen.includes(date))

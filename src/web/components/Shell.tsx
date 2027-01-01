@@ -141,7 +141,7 @@ export function Shell({ session, onSignedOut }: { session: Session; onSignedOut:
         <aside className="sidebar">
           <p className="brand">
             <Logo className="logo" />
-            AccPal
+            Together
           </p>
           <nav className="side-nav">{navigation}</nav>
           {people}

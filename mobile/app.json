@@ -1,14 +1,14 @@
 {
   "expo": {
-    "name": "AccPal",
-    "slug": "accpal",
+    "name": "Together",
+    "slug": "together",
     "version": "0.1.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
     "backgroundColor": "#f9f8f3",
     "android": {
-      "package": "app.accpal",
+      "package": "app.together",
       "adaptiveIcon": {
         "backgroundColor": "#1a4fd6",
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -39,11 +39,6 @@
           "sounds": ["../src/shared/sounds/bell.wav"]
         }
       ]
-    ],
-    "extra": {
-      "eas": {
-        "projectId": "133fc0a7-e9bd-414b-9410-15068e87a042"
-      }
-    }
+    ]
   }
 }

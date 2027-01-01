@@ -1,4 +1,4 @@
-# AccPal
+# Together
 
 A tiny accountability tracker for Duvanos and Rulitos: **work**, **sleep**, **meals**, **physical
 activity** and **meditation**. Web and Android from one codebase.
@@ -81,10 +81,10 @@ data has no work time: that only comes from ExecutionOS.
 
 Each person pastes their key in the Work card and taps **Link**. From then on:
 
-- Opening AccPal, or coming back to it, updates **both** people (also once a minute while open).
+- Opening Together, or coming back to it, updates **both** people (also once a minute while open).
 - Each day shows the total of the sessions that ended that day, in your local time. A session from
   23:00 to 02:00 counts on the second day. Running timers don't count.
-- AccPal keeps a copy, so the time shows at once even while ExecutionOS is waking up. Each update
+- Together keeps a copy, so the time shows at once even while ExecutionOS is waking up. Each update
   replaces it, so deleted sessions disappear too.
 - Keys are stored encrypted and never sent back to a phone or browser. The encryption comes from
   `SESSION_SECRET`: if you change it, paste the keys again.

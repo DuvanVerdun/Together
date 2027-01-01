@@ -31,7 +31,7 @@ export function minutesPerDay(sessions: WorkSession[]): Map<string, number> {
   return new Map([...seconds].map(([date, total]) => [date, Math.floor(total / 60)]))
 }
 
-/** Joins what was logged in AccPal with the work time of each day. */
+/** Joins what was logged in Together with the work time of each day. */
 export function addWork(
   logged: ReadonlyMap<string, LoggedDay>,
   sessions: WorkSession[],

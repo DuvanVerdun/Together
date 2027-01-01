@@ -54,7 +54,7 @@ describe('session', () => {
 
   it('requires a valid cookie', async () => {
     expect((await server.request('/api/session')).status).toBe(401)
-    const forged = 'accpal_session=pal1.9999999999999.forged'
+    const forged = 'together_session=pal1.9999999999999.forged'
     expect((await server.request('/api/session', { headers: { Cookie: forged } })).status).toBe(401)
   })
 

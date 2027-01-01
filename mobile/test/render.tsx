@@ -5,7 +5,7 @@ import { PrefsProvider } from '../src/prefs'
 
 /** Renders inside the preferences, which load before anything shows. */
 export async function renderUI(ui: ReactElement, language: 'en' | 'es' = 'en') {
-  await AsyncStorage.setItem('accpal.language', language)
+  await AsyncStorage.setItem('together.language', language)
   const user = userEvent.setup()
   const view = await render(<PrefsProvider>{ui}</PrefsProvider>)
   await waitFor(() => expect(screen.toJSON()).not.toBeNull())

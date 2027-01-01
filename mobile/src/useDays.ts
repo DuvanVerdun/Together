@@ -5,7 +5,7 @@ import { addWork, type WorkSession } from '@shared/work'
 import { api } from './api'
 import { useRefresh } from './hooks'
 
-/** Predates AccPal, so everything loads and Summary can show all time. */
+/** Predates Together, so everything loads and Summary can show all time. */
 const FIRST_DAY = '2000-01-01'
 const NO_SESSIONS: WorkSession[] = []
 

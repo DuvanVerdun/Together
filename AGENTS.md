@@ -1,4 +1,4 @@
-# AccPal
+# Together
 
 ## Branches
 

@@ -5,7 +5,7 @@ const bytes = (text: string) => new TextEncoder().encode(text)
 async function cipherKey(secret: string) {
   const material = await crypto.subtle.importKey('raw', bytes(secret), 'HKDF', false, ['deriveKey'])
   return crypto.subtle.deriveKey(
-    { name: 'HKDF', hash: 'SHA-256', salt: new Uint8Array(), info: bytes('accpal saved keys') },
+    { name: 'HKDF', hash: 'SHA-256', salt: new Uint8Array(), info: bytes('together saved keys') },
     material,
     { name: 'AES-GCM', length: 256 },
     false,

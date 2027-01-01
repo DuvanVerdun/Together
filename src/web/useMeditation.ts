@@ -28,7 +28,7 @@ export function useMeditation(
   ready: boolean,
   onSat: (date: string, minutes: number) => void,
 ): Meditation {
-  const key = `accpal.meditation.${userId}`
+  const key = `together.meditation.${userId}`
   const [countdown, setCountdown] = useState(() => readCountdown(localStorage.getItem(key)))
   const [now, setNow] = useState(Date.now)
   const sound = useRef<HTMLAudioElement>(null)

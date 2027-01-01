@@ -471,7 +471,7 @@ describe('preferences', () => {
 
     await user.click(button(/Language/))
     expect(screen.getByRole('region', { name: 'Trabajo' })).toBeInTheDocument()
-    expect(localStorage.getItem('accpal.language')).toBe('es')
+    expect(localStorage.getItem('together.language')).toBe('es')
 
     const html = document.documentElement.dataset
     expect(html).toMatchObject({ mode: 'light', color: 'blue' })
@@ -479,8 +479,8 @@ describe('preferences', () => {
     await user.click(button(/Color/))
     await user.click(button(/Modo/))
     expect(html).toMatchObject({ mode: 'dark', color: 'pink' })
-    expect(localStorage.getItem('accpal.mode')).toBe('dark')
-    expect(localStorage.getItem('accpal.color')).toBe('pink')
+    expect(localStorage.getItem('together.mode')).toBe('dark')
+    expect(localStorage.getItem('together.color')).toBe('pink')
 
     await user.click(button(/Modo/))
     expect(html).toMatchObject({ mode: 'light', color: 'pink' })

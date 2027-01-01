@@ -10,7 +10,7 @@ import { Field, Primary, Tap, Text } from '../ui'
 import { Brand } from './Brand'
 import { SettingsMenu } from './Settings'
 
-const LAST_USER_KEY = 'accpal.user'
+const LAST_USER_KEY = 'together.user'
 
 type Problem = 'wrongPassword' | 'tooManyAttempts' | 'noConnection'
 
