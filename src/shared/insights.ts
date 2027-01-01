@@ -327,3 +327,33 @@ export function buckets(
 export function previousDays(all: DaysByDate, today: string, length: number): Day[] {
   return lastDays(addDays(today, -length), length).map((date) => dayOn(all, date))
 }
+
+/** How many finished days the long-run share of each habit looks back. */
+export const LONG_RUN_DAYS = 30
+
+export interface Consistency {
+  /** Good days in a row. */
+  goodDays: Run
+  /** The last seven days, today included. */
+  week: Day[]
+  /** Finished days behind each share: fewer than 30 when you just started. */
+  finished: number
+  /** Share of those days each habit was done, from 0 to 100. Null before the first day is over. */
+  shares: Record<Habit, number | null>
+}
+
+/** Everything the Summary shows. Today only counts for what is already done, never against you. */
+export function consistency(all: DaysByDate, today: string): Consistency {
+  const days = history(all, today)
+  const finished = days.slice(0, -1).slice(-LONG_RUN_DAYS)
+  const share = (habit: Habit) =>
+    finished.length
+      ? Math.round((finished.filter((day) => isDone(day, habit)).length / finished.length) * 100)
+      : null
+  return {
+    goodDays: runs(days.map(isGoodDay)),
+    week: lastDays(today, 7).map((date) => dayOn(all, date)),
+    finished: finished.length,
+    shares: Object.fromEntries(HABITS.map((habit) => [habit, share(habit)])) as Consistency['shares'],
+  }
+}

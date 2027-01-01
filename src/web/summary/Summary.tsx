@@ -1,192 +1,72 @@
-import { useState } from 'react'
-import { HABITS, isDone, type Habit } from '../../shared/day'
-import {
-  daysSinceFirst,
-  lastWeeks,
-  streak,
-  type DaysByDate,
-  type Summary as Stats,
-} from '../../shared/stats'
-import { formatDuration } from '../../shared/time'
-import type { WorkSession } from '../../shared/work'
-import { formatClock, formatDate } from '../format'
-import { Icon } from '../Icon'
-import type { Dictionary, Language } from '../i18n'
+import { HABITS, isDone } from '../../shared/day'
+import { consistency, LONG_RUN_DAYS } from '../../shared/insights'
+import { TEAM_GOAL, type DaysByDate } from '../../shared/stats'
+import { formatDate } from '../format'
 import { usePrefs } from '../prefs'
-import { Consistency } from './Consistency'
-import { JournalOverview } from './Journal'
-import { periodOf, type Range } from './period'
-import { PlansCard } from './PlansCard'
-import { Rhythm } from './Rhythm'
 import './summary.css'
-import './insights.css'
-import { Wins } from './Wins'
-
-const RANGES: Range[] = [7, 30, 'all']
-const VIEWS = ['overview', 'consistency', 'rhythm', 'wins'] as const
-/** Week columns for all time, as many as the 30 day view has dots. */
-const WEEKS = 30
 
 interface Props {
   name: string
   days: DaysByDate
-  partner: DaysByDate
-  sessions: WorkSession[]
   today: string
 }
 
-/** The second screen: how it went, seen four ways. */
-export function Summary({ name, days, partner, sessions, today }: Props) {
-  const { t } = usePrefs()
-  const [view, setView] = useState<(typeof VIEWS)[number]>('overview')
-  const [range, setRange] = useState<Range>(7)
-  const period = periodOf(days, today, range)
-  const shared = { days, today, period }
-  /** Wins always count everything. */
-  const shown = view === 'wins' ? 'all' : range
+/** One person's consistency at a glance: good days in a row, this week and the last 30 days. */
+export function Summary({ name, days, today }: Props) {
+  const { t, language } = usePrefs()
+  const { goodDays, week, finished, shares } = consistency(days, today)
 
   return (
-    <div className="summary" data-view={view}>
+    <div className="summary">
       <header className="page-header">
         <div>
           <h1>{t.summary}</h1>
           <p>{name}</p>
         </div>
-        <div className="segmented" role="group" aria-label={t.range}>
-          {RANGES.map((option) => (
-            <button
-              key={option}
-              aria-pressed={shown === option}
-              disabled={view === 'wins' && option !== 'all'}
-              onClick={() => setRange(option)}
-            >
-              {option === 'all' ? t.allTime : t.days(option)}
-            </button>
-          ))}
-        </div>
       </header>
-      <nav className="views" aria-label={t.view}>
-        {VIEWS.map((option) => (
-          <button
-            key={option}
-            aria-current={view === option ? 'page' : undefined}
-            onClick={() => setView(option)}
-          >
-            {t.views[option]}
-          </button>
-        ))}
-      </nav>
-      {view === 'overview' && (
-        <>
-          <div className="summary-grid">
-            <PlansCard
-              days={period.days}
-              tally={period.stats.plans}
-              today={today}
-              byMonth={period.allTime}
-            />
-            <HabitList stats={period.stats} days={days} today={today} allTime={period.allTime} />
-          </div>
-          <JournalOverview {...shared} />
-        </>
-      )}
-      {view === 'consistency' && <Consistency {...shared} />}
-      {view === 'rhythm' && <Rhythm {...shared} sessions={sessions} />}
-      {view === 'wins' && <Wins {...shared} partner={partner} />}
-    </div>
-  )
-}
 
-/** The one number that matters for each habit, plus a quieter second line. */
-function describe(
-  habit: Habit,
-  stats: Stats,
-  /** The days this habit is measured against. */
-  total: number,
-  t: Dictionary,
-  language: Language,
-): [string, string?] {
-  const { work, sleep, eat, activity, meditation } = stats
-  switch (habit) {
-    case 'work':
-      return [total ? t.daysOf(work.days, total) : t.noData]
-    case 'sleep':
-      if (sleep.average === null || !sleep.bedtime || !sleep.wakeTime) return [t.noData]
-      return [
-        t.onAverage(formatDuration(sleep.average)),
-        `${formatClock(sleep.bedtime, language)} → ${formatClock(sleep.wakeTime, language)}`,
-      ]
-    case 'eat':
-      if (eat.goodPercent === null) return [t.noData]
-      return [t.healthyShare(eat.goodPercent), t.junkAndSkipped(eat.bad, eat.skipped)]
-    case 'activity':
-      return [total ? t.daysOf(activity.days, total) : t.noData]
-    case 'meditation':
-      if (!total) return [t.noData]
-      return [t.inTotal(formatDuration(meditation.total)), t.daysOf(meditation.days, total)]
-  }
-}
+      <section className="card good-days" aria-label={t.insights.goodStreak}>
+        <strong>{goodDays.current}</strong>
+        <div>
+          <h2>{t.insights.goodDaysInARow(goodDays.current)}</h2>
+          <p>{t.insights.longest(goodDays.longest)}</p>
+          <p>{t.insights.goodRule(TEAM_GOAL)}</p>
+        </div>
+      </section>
 
-interface HabitListProps {
-  stats: Stats
-  days: DaysByDate
-  today: string
-  allTime: boolean
-}
-
-function HabitList({ stats, days, today, allTime }: HabitListProps) {
-  const { t, language } = usePrefs()
-  const dots = allTime ? lastWeeks(days, today, WEEKS) : stats.days
-
-  return (
-    <section className="card" aria-label={t.habitsTitle}>
-      <ul className="habits slim-scroll">
-        {HABITS.map((habit) => {
-          const total = allTime ? daysSinceFirst(stats.days, habit) : stats.dates.length
-          const [main, detail] = describe(habit, stats, total, t, language)
-          const current = streak(days, habit, today)
-          const achieved = stats.days.filter((day) => isDone(day, habit)).length
-          return (
-            <li key={habit} aria-label={t.habits[habit]}>
-              <span className="badge">
-                <Icon name={habit} />
-              </span>
-              <div className="habit-text">
+      <section className="card" aria-label={t.habitsTitle}>
+        <div className="habit-row habit-heads" aria-hidden>
+          <span />
+          {week.map(({ date }) => (
+            <span key={date} data-today={date === today}>
+              {formatDate(date, language, { weekday: 'narrow' })}
+            </span>
+          ))}
+          <span>{t.days(finished || LONG_RUN_DAYS)}</span>
+        </div>
+        <ul className="habit-rows">
+          {HABITS.map((habit) => {
+            const share = shares[habit]
+            const done = week.filter((day) => isDone(day, habit)).length
+            return (
+              <li key={habit} className="habit-row" aria-label={t.habits[habit]}>
                 <h2>{t.habits[habit]}</h2>
-                <p>{main}</p>
-                {detail && <small>{detail}</small>}
-              </div>
-              <div
-                className={allTime ? 'dots weeks' : 'dots'}
-                role="img"
-                aria-label={t.achievedDays(achieved, total)}
-              >
-                {dots.map((day) => (
-                  <span
-                    key={day.date}
-                    data-on={isDone(day, habit)}
-                    title={formatDate(day.date, language, { month: 'short', day: 'numeric' })}
-                  />
-                ))}
-              </div>
-              <span
-                className="streak"
-                data-live={current > 0}
-                role="img"
-                aria-label={t.streak(current)}
-                title={t.streak(current)}
-              >
-                <Icon name="flame" size={18} />
-                {current}
-              </span>
-            </li>
-          )
-        })}
-      </ul>
-      <p className="perfect-count">
-        <Icon name="star" size={18} />
-        {t.perfectDays(stats.perfectDays)}
-      </p>
-    </section>
+                <div className="week" role="img" aria-label={t.achievedDays(done, week.length)}>
+                  {week.map((day) => (
+                    <span
+                      key={day.date}
+                      data-on={isDone(day, habit)}
+                      data-today={day.date === today}
+                      title={formatDate(day.date, language, { month: 'short', day: 'numeric' })}
+                    />
+                  ))}
+                </div>
+                <strong>{share === null ? '—' : `${share}%`}</strong>
+              </li>
+            )
+          })}
+        </ul>
+      </section>
+    </div>
   )
 }

@@ -202,7 +202,6 @@ button:disabled {
   .side-nav button:not([aria-current='page']):hover,
   .tabs button:not([aria-current='page']):hover,
   .people button[aria-pressed='false']:hover,
-  .segmented button[aria-pressed='false']:hover,
   .who button[aria-pressed='false']:hover,
   .row:hover:enabled {
     background: var(--sunken);

@@ -41,18 +41,11 @@ data has no work time: that only comes from ExecutionOS.
 - **Past days are read only**: you can write the plan and the journal for today only. Earlier days
   stay as they were (the habits of a past day can still be fixed). Your partner sees your plan and
   journal read only.
-- **Summary**: how it went, over 7 days, 30 days or all time, in four tabs:
-  - **Overview**: the plans you wrote and how many you did, then one row per habit (key number, a
-    dot per day, streak). All time groups plans by month and shows the latest 30 weeks, one column
-    each with Monday on top; each habit counts from the first day you did it. Below, the Journal:
-    for each list, the total, a shaded dot per day and the last thing you wrote.
-  - **Consistency**: a habit score against the period before, your run of good days (3 habits or
-    more), your strongest weekday (last 12 weeks), each habit's strength and a 26 week calendar.
-    Then how often you wrote (each list, and both) and a calendar of the days you wrote.
-  - **Rhythm**: your last 7 days hour by hour (sleep and work), time worked, the hours you work
-    most, sleep, meals, activity and meditation. Then how much you wrote each day, per list.
-  - **Wins**: everything since the start: totals (journal too), the next milestone of each kind
-    (including 10, 50, 100... entries) and your personal bests (most gratitude and wins in a day).
+- **Summary**: one screen that shows how consistent you are, made to open every day:
+  - **Good days in a row** on top, with your longest run. A good day has 3 habits or more, and an
+    unfinished today doesn't break the run.
+  - **One row per habit**: a dot for each of the last 7 days (an empty ring is today, not done yet)
+    and the share of the last 30 finished days you did it. The share starts on your first day.
 - **You two**: tap a name to see that person's screens (read only). The ring and numbers show their
   progress without leaving yours.
 - **Settings**: light or dark, blue or pink, English or Spanish. Saved on each device. Rulitos

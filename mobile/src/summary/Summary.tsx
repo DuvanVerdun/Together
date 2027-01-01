@@ -1,240 +1,148 @@
-import { useState } from 'react'
-import { ScrollView, View } from 'react-native'
-import { HABITS, isDone, type Habit } from '@shared/day'
-import {
-  daysSinceFirst,
-  lastWeeks,
-  streak,
-  type DaysByDate,
-  type Summary as Stats,
-} from '@shared/stats'
-import { formatDuration } from '@shared/time'
-import type { WorkSession } from '@shared/work'
-import type { Dictionary, Language } from '@web/i18n'
-import { formatClock } from '@web/format'
-import { Icon } from '../Icon'
+import type { ReactNode } from 'react'
+import { View } from 'react-native'
+import { HABITS, isDone } from '@shared/day'
+import { consistency, LONG_RUN_DAYS } from '@shared/insights'
+import { TEAM_GOAL, type DaysByDate } from '@shared/stats'
+import { formatDate } from '@web/format'
 import { usePrefs } from '../prefs'
-import { RADIUS } from '../theme'
-import { Rule, Tap, Text } from '../ui'
-import { Badge } from '../cards/Card'
-import { Consistency } from './Consistency'
-import { JournalOverview } from './Journal'
-import { periodOf, type Range } from './period'
-import { PlansCard } from './PlansCard'
-import { Rhythm } from './Rhythm'
-import { Wins } from './Wins'
+import { RADIUS, tint } from '../theme'
+import { Text } from '../ui'
 
-const RANGES: Range[] = [7, 30, 'all']
-const VIEWS = ['overview', 'consistency', 'rhythm', 'wins'] as const
-/** Week columns for all time, as many as the 30 day view has dots. */
-const WEEKS = 30
+const DOT = 24
 
 interface Props {
   name: string
   days: DaysByDate
-  partner: DaysByDate
-  sessions: WorkSession[]
   today: string
 }
 
-/** The second screen: how it went, seen four ways. */
-export function Summary({ name, days, partner, sessions, today }: Props) {
-  const { t, theme } = usePrefs()
-  const [view, setView] = useState<(typeof VIEWS)[number]>('overview')
-  const [range, setRange] = useState<Range>(7)
-  const period = periodOf(days, today, range)
-  const shared = { days, today, period }
-  /** Wins always count everything. */
-  const shown = view === 'wins' ? 'all' : range
+/** One person's consistency at a glance: good days in a row, this week and the last 30 days. */
+export function Summary({ name, days, today }: Props) {
+  const { t, theme, language } = usePrefs()
+  const { goodDays, week, finished, shares } = consistency(days, today)
+  const card = {
+    padding: 16,
+    borderRadius: RADIUS,
+    borderWidth: 1,
+    borderColor: theme.line,
+    backgroundColor: theme.surface,
+  }
 
   return (
     <View style={{ gap: 12 }}>
-      <View style={{ gap: 12, paddingHorizontal: 4 }}>
-        <View>
-          <Text display size={44} style={{ lineHeight: 48 }}>
-            {t.summary}
+      <View style={{ paddingHorizontal: 4 }}>
+        <Text display size={44} style={{ lineHeight: 48 }}>
+          {t.summary}
+        </Text>
+        <Text tone="muted">{name}</Text>
+      </View>
+
+      <View
+        accessibilityLabel={t.insights.goodStreak}
+        style={[card, { flexDirection: 'row', alignItems: 'center', gap: 16 }]}
+      >
+        <Text display size={68} style={{ lineHeight: 76, fontVariant: ['lining-nums'] }}>
+          {String(goodDays.current)}
+        </Text>
+        <View style={{ flex: 1, minWidth: 0 }}>
+          <Text size={18} weight={600}>
+            {t.insights.goodDaysInARow(goodDays.current)}
           </Text>
-          <Text tone="muted">{name}</Text>
-        </View>
-        <View
-          accessibilityLabel={t.range}
-          style={{ flexDirection: 'row', gap: 2, padding: 3, borderRadius: 12, backgroundColor: theme.line }}
-        >
-          {RANGES.map((option) => {
-            const on = shown === option
-            const off = view === 'wins' && option !== 'all'
-            return (
-              <Tap
-                key={option}
-                accessibilityRole="button"
-                accessibilityState={{ selected: on, disabled: off }}
-                disabled={off}
-                onPress={() => setRange(option)}
-                style={{
-                  flex: 1,
-                  minHeight: 32,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  borderRadius: 9,
-                  backgroundColor: on ? theme.surface : 'transparent',
-                  opacity: off ? 0.4 : 1,
-                }}
-              >
-                <Text size={13} weight={500} tone={on ? 'text' : 'muted'} numberOfLines={1}>
-                  {option === 'all' ? t.allTime : t.days(option)}
-                </Text>
-              </Tap>
-            )
-          })}
+          <Text size={13} tone="muted">
+            {t.insights.longest(goodDays.longest)}
+          </Text>
+          <Text size={13} tone="muted">
+            {t.insights.goodRule(TEAM_GOAL)}
+          </Text>
         </View>
       </View>
-      <ScrollView
-        horizontal
-        accessibilityLabel={t.view}
-        showsHorizontalScrollIndicator={false}
-        style={{ flexGrow: 0, borderBottomWidth: 1, borderBottomColor: theme.line }}
-        contentContainerStyle={{ gap: 22, paddingHorizontal: 4 }}
-      >
-        {VIEWS.map((option) => {
-          const on = view === option
-          return (
-            <Tap
-              key={option}
-              accessibilityRole="tab"
-              accessibilityState={{ selected: on }}
-              onPress={() => setView(option)}
-              style={{
-                minHeight: 34,
-                justifyContent: 'center',
-                paddingBottom: 4,
-                borderBottomWidth: 2,
-                borderBottomColor: on ? theme.accent : 'transparent',
-              }}
+
+      <View accessibilityLabel={t.habitsTitle} style={card}>
+        <Row
+          name={null}
+          share={
+            <Text size={12} tone="muted" align="right" numberOfLines={1}>
+              {t.days(finished || LONG_RUN_DAYS)}
+            </Text>
+          }
+        >
+          {week.map(({ date }) => (
+            <Text
+              key={date}
+              size={12}
+              weight={date === today ? 700 : 400}
+              tone={date === today ? 'text' : 'muted'}
+              align="center"
+              style={{ flex: 1 }}
             >
-              <Text weight={500} tone={on ? 'text' : 'muted'}>
-                {t.views[option]}
-              </Text>
-            </Tap>
+              {formatDate(date, language, { weekday: 'narrow' })}
+            </Text>
+          ))}
+        </Row>
+        {HABITS.map((habit) => {
+          const share = shares[habit]
+          const done = week.filter((day) => isDone(day, habit)).length
+          return (
+            <Row
+              key={habit}
+              height={68}
+              label={t.achievedDays(done, week.length)}
+              name={
+                <Text weight={600} numberOfLines={1}>
+                  {t.habits[habit]}
+                </Text>
+              }
+              share={
+                <Text size={17} weight={600} align="right" numberOfLines={1}>
+                  {share === null ? '—' : `${share}%`}
+                </Text>
+              }
+            >
+              {week.map((day) => {
+                const on = isDone(day, habit)
+                const pending = !on && day.date === today
+                return (
+                  <View key={day.date} style={{ flex: 1, alignItems: 'center' }}>
+                    <View
+                      style={{
+                        width: '84%',
+                        maxWidth: DOT,
+                        aspectRatio: 1,
+                        borderRadius: DOT / 2,
+                        backgroundColor: on ? theme.accent : pending ? 'transparent' : theme.line,
+                        borderWidth: pending ? 2 : 0,
+                        borderColor: tint(theme.muted, 0.55),
+                      }}
+                    />
+                  </View>
+                )
+              })}
+            </Row>
           )
         })}
-      </ScrollView>
-      {view === 'overview' && (
-        <View style={{ gap: 12 }}>
-          <PlansCard days={period.days} tally={period.stats.plans} today={today} byMonth={period.allTime} />
-          <HabitList stats={period.stats} days={days} today={today} allTime={period.allTime} />
-          <JournalOverview {...shared} />
-        </View>
-      )}
-      {view === 'consistency' && <Consistency {...shared} />}
-      {view === 'rhythm' && <Rhythm {...shared} sessions={sessions} />}
-      {view === 'wins' && <Wins {...shared} partner={partner} />}
+      </View>
     </View>
   )
 }
 
-/** The one number that matters for each habit, plus a quieter second line. */
-function describe(
-  habit: Habit,
-  stats: Stats,
-  /** The days this habit is measured against. */
-  total: number,
-  t: Dictionary,
-  language: Language,
-): [string, string?] {
-  const { work, sleep, eat, activity, meditation } = stats
-  switch (habit) {
-    case 'work':
-      return [total ? t.daysOf(work.days, total) : t.noData]
-    case 'sleep':
-      if (sleep.average === null || !sleep.bedtime || !sleep.wakeTime) return [t.noData]
-      return [
-        t.onAverage(formatDuration(sleep.average)),
-        `${formatClock(sleep.bedtime, language)} → ${formatClock(sleep.wakeTime, language)}`,
-      ]
-    case 'eat':
-      if (eat.goodPercent === null) return [t.noData]
-      return [t.healthyShare(eat.goodPercent), t.junkAndSkipped(eat.bad, eat.skipped)]
-    case 'activity':
-      return [total ? t.daysOf(activity.days, total) : t.noData]
-    case 'meditation':
-      if (!total) return [t.noData]
-      return [t.inTotal(formatDuration(meditation.total)), t.daysOf(meditation.days, total)]
-  }
+interface RowProps {
+  name: ReactNode
+  share: ReactNode
+  height?: number
+  /** Describes the dots. */
+  label?: string
+  children: ReactNode
 }
 
-interface HabitListProps {
-  stats: Stats
-  days: DaysByDate
-  today: string
-  allTime: boolean
-}
-
-function HabitList({ stats, days, today, allTime }: HabitListProps) {
-  const { t, theme, language } = usePrefs()
-  const dots = allTime ? lastWeeks(days, today, WEEKS) : stats.days
-  const weeks = Array.from({ length: Math.ceil(dots.length / 7) }, (_, week) => dots.slice(week * 7, week * 7 + 7))
-
+/** The heads and every habit share these columns, so each day lines up from top to bottom. */
+function Row({ name, share, height, label, children }: RowProps) {
   return (
-    <View
-      accessibilityLabel={t.habitsTitle}
-      style={{ padding: 16, borderRadius: RADIUS, borderWidth: 1, borderColor: theme.line, backgroundColor: theme.surface }}
-    >
-      {HABITS.map((habit, index) => {
-        const total = allTime ? daysSinceFirst(stats.days, habit) : stats.dates.length
-        const [main, detail] = describe(habit, stats, total, t, language)
-        const current = streak(days, habit, today)
-        const achieved = stats.days.filter((day) => isDone(day, habit)).length
-        const dot = (day: (typeof dots)[number], style: object) => (
-          <View
-            key={day.date}
-            style={[
-              { aspectRatio: 1, borderRadius: 99, backgroundColor: isDone(day, habit) ? theme.accent : theme.line },
-              style,
-            ]}
-          />
-        )
-        return (
-          <View key={habit}>
-            {index > 0 && <Rule />}
-            <View accessibilityLabel={t.habits[habit]} style={{ gap: 10, paddingTop: index === 0 ? 0 : 14, paddingBottom: 14 }}>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-                <Badge icon={habit} done={false} />
-                <View style={{ flex: 1, minWidth: 0 }}>
-                  <Text weight={600}>{t.habits[habit]}</Text>
-                  <Text size={13}>{main}</Text>
-                  {detail ? (
-                    <Text size={12} tone="muted">
-                      {detail}
-                    </Text>
-                  ) : null}
-                </View>
-                <View
-                  accessibilityLabel={t.streak(current)}
-                  style={{ flexDirection: 'row', alignItems: 'center', gap: 4, minWidth: 44, justifyContent: 'flex-end' }}
-                >
-                  <Icon name="flame" size={18} color={current > 0 ? theme.accent : theme.muted} />
-                  <Text size={18} weight={600} tone={current > 0 ? 'text' : 'muted'}>
-                    {String(current)}
-                  </Text>
-                </View>
-              </View>
-              <View accessibilityLabel={t.achievedDays(achieved, total)} style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 2 }}>
-                {allTime
-                  ? weeks.map((week, at) => (
-                      <View key={at} style={{ flex: 1, gap: 2 }}>
-                        {week.map((day) => dot(day, { width: '100%' }))}
-                      </View>
-                    ))
-                  : dots.map((day) => dot(day, { flex: 1, maxWidth: 20 }))}
-              </View>
-            </View>
-          </View>
-        )
-      })}
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingTop: 14, borderTopWidth: 1, borderTopColor: theme.line }}>
-        <Icon name="star" size={18} color={theme.accent} />
-        <Text weight={500}>{t.perfectDays(stats.perfectDays)}</Text>
+    <View style={{ flexDirection: 'row', alignItems: 'center', minHeight: height }}>
+      <View style={{ width: 86 }}>{name}</View>
+      <View accessibilityLabel={label} style={{ flex: 1, flexDirection: 'row' }}>
+        {children}
       </View>
+      <View style={{ width: 50 }}>{share}</View>
     </View>
   )
 }

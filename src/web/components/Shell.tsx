@@ -117,8 +117,6 @@ export function Shell({ session, onSignedOut }: { session: Session; onSignedOut:
       <Summary
         name={owner.name}
         days={history.days}
-        partner={(readOnly ? mine : theirs).days}
-        sessions={work.links?.[owner.id]?.sessions ?? []}
         today={today}
       />
     )

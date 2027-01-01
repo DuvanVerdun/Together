@@ -439,8 +439,9 @@ describe('accountability pal', () => {
     expect(screen.queryByRole('button', { name: '+5m' })).not.toBeInTheDocument()
 
     await user.click(button('Summary'))
-    await screen.findByRole('region', { name: 'Plans done' })
-    expect(screen.getByRole('listitem', { name: 'Work' })).toHaveTextContent('1 of 7 days')
+    await screen.findByRole('region', { name: 'Habits' })
+    const row = within(screen.getByRole('listitem', { name: 'Work' }))
+    expect(row.getByRole('img', { name: '1 of 7 days done' })).toBeInTheDocument()
   })
 
   it("shows the partner's journal without letting you write in it", async () => {
@@ -509,31 +510,33 @@ describe('navigation', () => {
       'Summary',
     ])
     expect(menu.getByRole('button', { name: 'Today' })).toHaveAttribute('aria-current', 'page')
-    expect(screen.queryByRole('region', { name: 'Plans done' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: 'Habits' })).not.toBeInTheDocument()
     expect(button(/Mode/)).toBeInTheDocument()
 
     await user.click(button('Summary'))
-    expect(await screen.findByRole('region', { name: 'Plans done' })).toBeInTheDocument()
+    expect(await screen.findByRole('region', { name: 'Habits' })).toBeInTheDocument()
     expect(screen.queryByRole('region', { name: 'Work' })).not.toBeInTheDocument()
     expect(window.location.hash).toBe('#summary')
   })
 
-  it('counts years back in All time', async () => {
+  it('remembers your longest run from years back', async () => {
     window.location.hash = 'summary'
-    const old = { ...emptyDay('2020-05-04'), plan: 'Start', planDone: true }
+    const old = {
+      ...emptyDay('2020-05-04'),
+      sleep: { start: '23:00', end: '07:00' },
+      activity: true,
+      meditationMin: 5,
+    }
     installFakeApi({ signedInAs: duvanos, days: { [duvanos.id]: [old] } })
-    const { user } = renderUI(<App />)
-    await screen.findByRole('region', { name: 'Plans done' })
+    renderUI(<App />)
 
-    await user.click(button('All time'))
-
-    expect(card('Plans done').getByText('May 2020')).toBeInTheDocument()
+    expect(await screen.findByText('Longest: 1 day')).toBeInTheDocument()
   })
 
   it('opens the screen named in the address', async () => {
     window.location.hash = 'summary'
     installFakeApi({ signedInAs: duvanos })
     renderUI(<App />)
-    expect(await screen.findByRole('region', { name: 'Plans done' })).toBeInTheDocument()
+    expect(await screen.findByRole('region', { name: 'Habits' })).toBeInTheDocument()
   })
 })

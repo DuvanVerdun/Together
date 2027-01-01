@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { emptyDay, type Day } from './day'
 import {
   buckets,
+  consistency,
   habitRates,
   history,
   mealMix,
@@ -187,5 +188,51 @@ describe('milestone', () => {
     expect(milestone(0, [10, 20])).toEqual({ earned: 0, next: 10, progress: 0 })
     expect(milestone(15, [10, 20])).toEqual({ earned: 1, next: 20, progress: 0.5 })
     expect(milestone(25, [10, 20])).toEqual({ earned: 2, next: null, progress: 1 })
+  })
+})
+
+describe('consistency', () => {
+  const days = indexDays<Day>([
+    day('2026-03-01', three),
+    day('2026-03-02', three),
+    day('2026-03-03', { activity: true }),
+    day('2026-03-04', three),
+    day('2026-03-05', { workMin: 30 }),
+  ])
+
+  it('counts good days in a row, without an unfinished today breaking them', () => {
+    expect(consistency(days, '2026-03-05').goodDays).toEqual({ current: 1, longest: 2 })
+  })
+
+  it('shows the last seven days, oldest first', () => {
+    const { week } = consistency(days, '2026-03-05')
+    expect(week.map(({ date }) => date)).toEqual([
+      '2026-02-27',
+      '2026-02-28',
+      '2026-03-01',
+      '2026-03-02',
+      '2026-03-03',
+      '2026-03-04',
+      '2026-03-05',
+    ])
+  })
+
+  it('measures each habit over the finished days since you started', () => {
+    const { finished, shares } = consistency(days, '2026-03-05')
+    expect(finished).toBe(4)
+    expect(shares).toEqual({ work: 75, sleep: 0, eat: 0, activity: 100, meditation: 75 })
+  })
+
+  it('looks back 30 finished days at most', () => {
+    const { finished, shares } = consistency(days, '2026-04-03')
+    expect(finished).toBe(30)
+    expect(shares.activity).toBe(3)
+  })
+
+  it('has no shares before the first day is over', () => {
+    const { finished, shares, goodDays } = consistency(new Map(), '2026-03-05')
+    expect(finished).toBe(0)
+    expect(shares.work).toBeNull()
+    expect(goodDays).toEqual({ current: 0, longest: 0 })
   })
 })
