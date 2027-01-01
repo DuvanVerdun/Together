@@ -7,9 +7,9 @@
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:526557508753:android:93f52aa2583fb138aabb30",
+        "mobilesdk_app_id": "1:526557508753:android:5b0889520e52ec1faabb30",
         "android_client_info": {
-          "package_name": "app.accpal"
+          "package_name": "app.together"
         }
       },
       "oauth_client": [],

@@ -16,7 +16,9 @@
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "permissions": ["android.permission.USE_EXACT_ALARM"]
+      "permissions": [
+        "android.permission.USE_EXACT_ALARM"
+      ]
     },
     "plugins": [
       "expo-font",
@@ -36,9 +38,17 @@
       [
         "expo-notifications",
         {
-          "sounds": ["../src/shared/sounds/bell.wav"]
+          "sounds": [
+            "../src/shared/sounds/bell.wav"
+          ]
         }
       ]
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "ee812e24-44c2-46e4-981c-fb63a33a8c97"
+      }
+    },
+    "owner": "duvanverdun"
   }
 }
