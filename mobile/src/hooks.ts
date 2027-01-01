@@ -37,10 +37,10 @@ export function useRefresh(refresh: () => void) {
   }, [refresh])
 }
 
-export const SCREENS = ['today', 'journal', 'summary'] as const
+export const SCREENS = ['today', 'journal', 'summary', 'settings'] as const
 export type Screen = (typeof SCREENS)[number]
 
-/** The open screen. Android's back button leaves Summary before it leaves the app. */
+/** The open screen. Android's back button returns to Today before it leaves the app. */
 export function useScreen(): [Screen, (screen: Screen) => void] {
   const [screen, setScreen] = useState<Screen>('today')
   useEffect(() => {

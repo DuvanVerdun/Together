@@ -211,10 +211,6 @@
   color: var(--muted);
 }
 
-.settings {
-  display: flex;
-  flex-direction: column;
-}
 .row {
   display: flex;
   align-items: center;
@@ -287,14 +283,6 @@
 }
 .sidebar .people {
   flex-direction: column;
-}
-.sidebar .settings {
-  margin-top: auto;
-  color: var(--muted);
-  font-size: 14px;
-}
-.sidebar .row {
-  min-height: 38px;
 }
 .desktop .screen {
   min-width: 0;
@@ -551,9 +539,6 @@
   z-index: 3;
   pointer-events: none;
 }
-.topbar .menu-anchor {
-  margin-right: -8px;
-}
 .tabs {
   position: fixed;
   bottom: calc(14px + env(safe-area-inset-bottom));
@@ -575,7 +560,7 @@
 .tabs button {
   display: grid;
   place-items: center;
-  width: 76px;
+  width: 72px;
   min-height: 0;
   padding: 0;
   border-radius: 999px;
@@ -589,4 +574,93 @@
 .tabs button[aria-current='page'] {
   background: var(--line);
   color: var(--accent);
+}
+
+.settings-view {
+  display: grid;
+  gap: 12px;
+}
+.desktop .screen > .settings-view {
+  max-width: 560px;
+}
+.options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.options button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 10px;
+  border: 2px solid transparent;
+  border-radius: 16px;
+  color: var(--muted);
+  font-weight: 500;
+}
+.options button[aria-pressed='true'] {
+  border-color: var(--accent);
+  color: var(--text);
+}
+.mode-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  width: 100%;
+  height: 74px;
+  padding: 12px;
+  border-radius: 10px;
+  background: #f3f1ea;
+}
+.mode-preview i {
+  height: 9px;
+  border-radius: 5px;
+  background: #dcdad4;
+}
+.mode-preview[data-preview='dark'] {
+  background: #17171a;
+}
+.mode-preview[data-preview='dark'] i {
+  background: #36363b;
+}
+.mode-preview i:first-child {
+  width: 46%;
+  background: var(--accent);
+}
+.mode-preview i:last-child {
+  width: 70%;
+}
+.color-preview {
+  display: flex;
+  color: #1a62ff;
+}
+.color-preview[data-preview='pink'] {
+  color: #e8206c;
+}
+.color-preview svg {
+  width: 52px;
+  height: 52px;
+}
+.card.account {
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+}
+.account img {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.account strong {
+  font-weight: 600;
+}
+.account button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
 }

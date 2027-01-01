@@ -20,14 +20,15 @@ import { useMeditation } from '../useMeditation'
 import { useWork } from '../useWork'
 import { DayView } from './DayView'
 import { JournalView } from './JournalView'
+import { SettingsView } from './SettingsView'
 import { Header, HEADER_HEIGHT } from './Header'
 
 /** The floating bar: how tall it is, how wide each icon is and how far it sits from the bottom. */
 const BAR_HEIGHT = 56
-const BAR_ITEM = 76
+const BAR_ITEM = 72
 const BAR_GAP = 12
 
-/** The signed-in app: three screens, the two of you on top and a floating bar below. */
+/** The signed-in app: four screens, the two of you on top and a floating bar below. */
 export function Shell({ session, onSignedOut }: { session: Session; onSignedOut: () => void }) {
   const { t, theme, language } = usePrefs()
   const insets = useSafeAreaInsets()
@@ -70,7 +71,9 @@ export function Shell({ session, onSignedOut }: { session: Session; onSignedOut:
   }
 
   let content: ReactNode
-  if (history.state === 'loading') {
+  if (screen === 'settings') {
+    content = <SettingsView me={session.me} onSignOut={signOut} />
+  } else if (history.state === 'loading') {
     content = <Text tone="muted">{t.loading}</Text>
   } else if (history.state === 'error') {
     content = (
@@ -138,7 +141,6 @@ export function Shell({ session, onSignedOut }: { session: Session; onSignedOut:
         selected={viewing}
         today={today}
         onSelect={setViewing}
-        onSignOut={signOut}
       />
       {!keyboardOpen && (
         <View pointerEvents="box-none" style={{ position: 'absolute', left: 0, right: 0, bottom: barBottom, alignItems: 'center' }}>

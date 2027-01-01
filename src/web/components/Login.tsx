@@ -4,7 +4,7 @@ import { api, ApiError } from '../api'
 import { AVATARS } from '../avatars'
 import { Logo } from '../Logo'
 import { usePrefs } from '../prefs'
-import { SettingsMenu } from './Settings'
+import { SettingsMenu } from './SettingsMenu'
 import './layout.css'
 
 const LAST_USER_KEY = 'together.user'

@@ -8,7 +8,7 @@ import { usePrefs } from '../prefs'
 import { storage } from '../storage'
 import { Field, Primary, Tap, Text } from '../ui'
 import { Brand } from './Brand'
-import { SettingsMenu } from './Settings'
+import { SettingsMenu } from './SettingsMenu'
 
 const LAST_USER_KEY = 'together.user'
 

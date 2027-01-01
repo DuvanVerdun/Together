@@ -46,7 +46,7 @@ describe('signing in', () => {
     expect(await heading(dateTitle(today))).toBeInTheDocument()
   })
 
-  it('signs out from the settings menu', async () => {
+  it('signs out from the settings screen', async () => {
     installFakeApi({ signedInAs: duvanos })
     const { user } = renderUI(<App />)
     await workCard()
@@ -471,20 +471,21 @@ describe('preferences', () => {
     await workCard()
     await user.click(button('Settings'))
 
-    await user.click(button(/Language/))
-    expect(screen.getByRole('region', { name: 'Trabajo' })).toBeInTheDocument()
+    await user.click(button('Español'))
+    expect(screen.getByRole('region', { name: 'Idioma' })).toBeInTheDocument()
     expect(localStorage.getItem('together.language')).toBe('es')
 
     const html = document.documentElement.dataset
     expect(html).toMatchObject({ mode: 'light', color: 'blue' })
 
-    await user.click(button(/Color/))
-    await user.click(button(/Modo/))
+    await user.click(button('Rosa'))
+    await user.click(button('Oscuro'))
     expect(html).toMatchObject({ mode: 'dark', color: 'pink' })
     expect(localStorage.getItem('together.mode')).toBe('dark')
     expect(localStorage.getItem('together.color')).toBe('pink')
 
-    await user.click(button(/Modo/))
+    await user.click(button('Claro'))
+    await user.click(button('Claro'))
     expect(html).toMatchObject({ mode: 'light', color: 'pink' })
   })
 
@@ -503,7 +504,7 @@ describe('navigation', () => {
     await workCard()
 
     const bar = within(screen.getByRole('navigation'))
-    expect(bar.getAllByRole('button').map((item) => item.textContent)).toEqual(['', '', ''])
+    expect(bar.getAllByRole('button').map((item) => item.textContent)).toEqual(['', '', '', ''])
 
     await user.click(bar.getByRole('button', { name: 'Journal' }))
     expect(await heading(dateTitle(today))).toBeInTheDocument()
@@ -521,10 +522,10 @@ describe('navigation', () => {
       'Today',
       'Journal',
       'Summary',
+      'Settings',
     ])
     expect(menu.getByRole('button', { name: 'Today' })).toHaveAttribute('aria-current', 'page')
     expect(screen.queryByRole('region', { name: 'Plans done' })).not.toBeInTheDocument()
-    expect(button(/Mode/)).toBeInTheDocument()
 
     await user.click(button('Summary'))
     expect(await screen.findByRole('region', { name: 'Plans done' })).toBeInTheDocument()
