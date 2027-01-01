@@ -21,6 +21,7 @@ const en = {
   color: 'Color',
   blue: 'Blue',
   pink: 'Pink',
+  appIcon: 'App icon',
   language: 'Language',
   languageName: 'English',
 
@@ -235,6 +236,7 @@ const es: Dictionary = {
   color: 'Color',
   blue: 'Azul',
   pink: 'Rosa',
+  appIcon: 'Icono de la app',
   language: 'Idioma',
   languageName: 'Español',
 

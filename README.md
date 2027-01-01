@@ -59,7 +59,7 @@ data has no work time: that only comes from ExecutionOS.
   progress without leaving yours.
 - **Getting around**: on a phone, a floating bar with one icon per screen. On a computer, the sidebar.
 - **Settings**: its own screen, with light or dark, blue or pink, English or Spanish, and sign out.
-  Saved on each device. Rulitos
+  On Android, also a blue or pink app icon for the home screen. Saved on each device. Rulitos
   starts in pink.
 
 ## Playing together
