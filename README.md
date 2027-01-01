@@ -141,35 +141,14 @@ them. From then on, `npm run deploy` is the only step.
 Open the published address in Chrome, then menu (⋮) → **Add to Home screen** → **Install**.
 It opens full screen like any app and updates itself after each deploy.
 
-## Where things are
+## Docs
 
-```
-src/shared        The data model and all the math (used by both sides)
-src/server        The API: login, daily logs, work time
-src/web           The React app
-  cards/          The plan, the journal lists and the five habits
-  summary/        The summary screen
-  celebration/    The perfect day animation
-  components/     Layout, navigation, login, settings
-  Icon.tsx        The icon set
-  styles.css      Colors for the four themes, and the soft color wash behind everything
-migrations        Database tables
-```
-
-Tests sit next to the code they check (`*.test.ts`).
-
-## Updating an app that is already in use
-
-Migrations only ever add: the Journal adds two columns to `days` with an empty default, so nothing
-that is saved changes. `npm run deploy` applies them before it ships the new code.
-
-- **Order matters**: deploy the web app and server first, then build the Android app. A new Android
-  build talking to an old server would be refused when it saves a journal.
-- **Old Android builds keep working** with the new server for everything they know. The only
-  differences: they still let you edit a past day's plan or take back a cheer, but the server now
-  refuses it and the app shows its save error. Update the phone app to get the new screens.
-
-## Branches
-
-Give branches a short, descriptive name of the work or its purpose, for example `journal` or
-`fix-sleep-times`. Never use a `claude/` prefix or any similar tool or author prefix.
+- [Standards](docs/standards.md): how we write code, and the checks it must pass
+- [Architecture](docs/architecture.md): the parts, how data flows and where new code goes
+- [Testing](docs/testing.md): what to test, and how
+- [Operations](docs/operations.md): releasing, undoing a release, backups and fixing failures
+- [Security and privacy](docs/security.md): who can see what, sign-in and secrets
+- [Decisions](docs/decisions/README.md): the big choices, and why
+- [Gaps](docs/gaps.md): where we don't meet the standards yet
+- [Android app](mobile/README.md): building and testing it
+- [AGENTS.md](AGENTS.md): branches, pull requests and how agents work here

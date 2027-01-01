@@ -1,5 +1,7 @@
 # Together
 
+Before you change code, read [docs/standards.md](docs/standards.md). The README lists the other docs.
+
 ## Branches
 
 Give branches a short, descriptive name of the work or its purpose, for example `journal` or
