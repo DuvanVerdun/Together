@@ -49,14 +49,14 @@ export async function sync(env: Env, userId: string) {
   const now = Date.now()
   const claimed = await env.DB.prepare(
     `UPDATE executionos_links SET checked_at = ?1
-     WHERE user_id = ?2 AND checked_at <= ?3 RETURNING key`,
+     WHERE user_id = ?2 AND checked_at <= ?3 RETURNING key, sessions`,
   )
     .bind(now, userId, now - SYNC_EVERY_MS)
-    .first<{ key: string }>()
+    .first<{ key: string; sessions: string }>()
   if (!claimed) return
 
   const key = await unseal(env.SESSION_SECRET!, claimed.key)
-  const reply = key ? await readSessions(env, key) : ({ status: 'rejected' } as const)
+  const reply = key ? await readSessions(key, JSON.parse(claimed.sessions)) : ({ status: 'rejected' } as const)
 
   const update =
     reply.status === 'ok'
@@ -84,7 +84,7 @@ export const work = new Hono<AppContext>()
     const body = linkSchema.safeParse(await c.req.json().catch(() => null))
     if (!body.success) return rejected()
 
-    const reply = await readSessions(c.env, body.data.key)
+    const reply = await readSessions(body.data.key)
     if (reply.status === 'rejected') return rejected()
     if (reply.status !== 'ok') return c.json({ error: 'No answer from ExecutionOS' }, 502)
 

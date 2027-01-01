@@ -85,14 +85,16 @@ Each person pastes their key in the Work card and taps **Link**. From then on:
 - Opening Together, or coming back to it, updates **both** people (also once a minute while open).
 - Each day shows the total of the sessions that ended that day, in your local time. A session from
   23:00 to 02:00 counts on the second day. Running timers don't count.
-- Together keeps a copy, so the time shows at once even while ExecutionOS is waking up. Each update
-  replaces it, so deleted sessions disappear too.
+- Together keeps a copy, so the time shows at once. It is downloaded again only when the number
+  of sessions or their total time changes, so deleted sessions disappear too.
+- Together asks only for when each session ended and how long it was.
 - Keys are stored encrypted and never sent back to a phone or browser. The encryption comes from
   `SESSION_SECRET`: if you change it, paste the keys again.
 
-The keys are created in ExecutionOS: its `INTEGRATION_KEYS` setting on Render. Local development
-talks to the real ExecutionOS too (read only); set `EXECUTIONOS_URL` in `.dev.vars` to point
-somewhere else.
+A key is made in the ExecutionOS repository, from its `firebase` folder:
+`node together-key.mjs <email> <service-account-key.json>`. It can only read that person's
+sessions, and making a new one stops the old one. Local development talks to the real ExecutionOS
+too (read only).
 
 ## Put it online (one time, free Cloudflare account)
 
