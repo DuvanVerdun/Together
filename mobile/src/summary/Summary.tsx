@@ -1,34 +1,29 @@
+import { habitRows } from '@client/summary/overview'
+import {
+  DOT_WEEKS,
+  periodOf,
+  RANGES,
+  VIEWS,
+  type Range,
+  type View as SummaryView,
+  type ViewProps,
+} from '@client/summary/period'
+import { isDone } from '@shared/day'
+import { lastWeeks, type DaysByDate } from '@shared/stats'
+import type { WorkSession } from '@shared/work'
 import { useState } from 'react'
 import { ScrollView, View } from 'react-native'
-import { HABITS, isDone, type Habit } from '@shared/day'
-import {
-  daysSinceFirst,
-  lastWeeks,
-  streak,
-  type DaysByDate,
-  type Summary as Stats,
-} from '@shared/stats'
-import { formatDuration } from '@shared/time'
-import type { WorkSession } from '@shared/work'
-import type { Dictionary, Language } from '@web/i18n'
-import { formatClock } from '@web/format'
+import { Badge } from '../cards/Card'
+import { Menu } from '../components/Menu'
 import { Icon } from '../Icon'
 import { usePrefs } from '../prefs'
 import { RADIUS } from '../theme'
 import { Rule, Tap, Text } from '../ui'
-import { Badge } from '../cards/Card'
-import { Menu } from '../components/Menu'
 import { Consistency } from './Consistency'
 import { JournalOverview } from './Journal'
-import { periodOf, type Range } from './period'
 import { PlansCard } from './PlansCard'
 import { Rhythm } from './Rhythm'
 import { Wins } from './Wins'
-
-const RANGES: Range[] = [7, 30, 'all']
-const VIEWS = ['overview', 'consistency', 'rhythm', 'wins'] as const
-/** Week columns for all time, as many as the 30 day view has dots. */
-const WEEKS = 30
 
 interface Props {
   days: DaysByDate
@@ -40,7 +35,7 @@ interface Props {
 /** The third screen: how it went, seen four ways. */
 export function Summary({ days, partner, sessions, today }: Props) {
   const { t, theme } = usePrefs()
-  const [view, setView] = useState<(typeof VIEWS)[number]>('overview')
+  const [view, setView] = useState<SummaryView>('overview')
   const [range, setRange] = useState<Range>(7)
   const period = periodOf(days, today, range)
   const shared = { days, today, period }
@@ -119,13 +114,8 @@ export function Summary({ days, partner, sessions, today }: Props) {
       </View>
       {view === 'overview' && (
         <View style={{ gap: 12 }}>
-          <PlansCard
-            days={period.days}
-            tally={period.stats.plans}
-            today={today}
-            byMonth={period.allTime}
-          />
-          <HabitList stats={period.stats} days={days} today={today} allTime={period.allTime} />
+          <PlansCard {...shared} />
+          <HabitList {...shared} />
           <JournalOverview {...shared} />
         </View>
       )}
@@ -136,46 +126,9 @@ export function Summary({ days, partner, sessions, today }: Props) {
   )
 }
 
-/** The one number that matters for each habit, plus a quieter second line. */
-function describe(
-  habit: Habit,
-  stats: Stats,
-  /** The days this habit is measured against. */
-  total: number,
-  t: Dictionary,
-  language: Language,
-): [string, string?] {
-  const { work, sleep, eat, activity, meditation } = stats
-  switch (habit) {
-    case 'work':
-      return [total ? t.daysOf(work.days, total) : t.noData]
-    case 'sleep':
-      if (sleep.average === null || !sleep.bedtime || !sleep.wakeTime) return [t.noData]
-      return [
-        t.onAverage(formatDuration(sleep.average)),
-        `${formatClock(sleep.bedtime, language)} → ${formatClock(sleep.wakeTime, language)}`,
-      ]
-    case 'eat':
-      if (eat.goodPercent === null) return [t.noData]
-      return [t.healthyShare(eat.goodPercent), t.junkAndSkipped(eat.bad, eat.skipped)]
-    case 'activity':
-      return [total ? t.daysOf(activity.days, total) : t.noData]
-    case 'meditation':
-      if (!total) return [t.noData]
-      return [t.inTotal(formatDuration(meditation.total)), t.daysOf(meditation.days, total)]
-  }
-}
-
-interface HabitListProps {
-  stats: Stats
-  days: DaysByDate
-  today: string
-  allTime: boolean
-}
-
-function HabitList({ stats, days, today, allTime }: HabitListProps) {
+function HabitList({ days, today, period }: ViewProps) {
   const { t, theme, language } = usePrefs()
-  const dots = allTime ? lastWeeks(days, today, WEEKS) : stats.days
+  const dots = period.allTime ? lastWeeks(days, today, DOT_WEEKS) : period.days
   const weeks = Array.from({ length: Math.ceil(dots.length / 7) }, (_, week) =>
     dots.slice(week * 7, week * 7 + 7),
   )
@@ -191,11 +144,8 @@ function HabitList({ stats, days, today, allTime }: HabitListProps) {
         backgroundColor: theme.surface,
       }}
     >
-      {HABITS.map((habit, index) => {
-        const total = allTime ? daysSinceFirst(stats.days, habit) : stats.dates.length
-        const [main, detail] = describe(habit, stats, total, t, language)
-        const current = streak(days, habit, today)
-        const achieved = stats.days.filter((day) => isDone(day, habit)).length
+      {habitRows(days, today, period, t, language).map((row, index) => {
+        const { habit, main, detail, achieved, total } = row
         const dot = (day: (typeof dots)[number], style: object) => (
           <View
             key={day.date}
@@ -228,7 +178,7 @@ function HabitList({ stats, days, today, allTime }: HabitListProps) {
                   ) : null}
                 </View>
                 <View
-                  accessibilityLabel={t.streak(current)}
+                  accessibilityLabel={t.streak(row.streak)}
                   style={{
                     flexDirection: 'row',
                     alignItems: 'center',
@@ -237,9 +187,13 @@ function HabitList({ stats, days, today, allTime }: HabitListProps) {
                     justifyContent: 'flex-end',
                   }}
                 >
-                  <Icon name="flame" size={18} color={current > 0 ? theme.accent : theme.muted} />
-                  <Text size={18} weight={600} tone={current > 0 ? 'text' : 'muted'}>
-                    {String(current)}
+                  <Icon
+                    name="flame"
+                    size={18}
+                    color={row.streak > 0 ? theme.accent : theme.muted}
+                  />
+                  <Text size={18} weight={600} tone={row.streak > 0 ? 'text' : 'muted'}>
+                    {String(row.streak)}
                   </Text>
                 </View>
               </View>
@@ -247,7 +201,7 @@ function HabitList({ stats, days, today, allTime }: HabitListProps) {
                 accessibilityLabel={t.achievedDays(achieved, total)}
                 style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 2 }}
               >
-                {allTime
+                {period.allTime
                   ? weeks.map((week, at) => (
                       <View key={at} style={{ flex: 1, gap: 2 }}>
                         {week.map((day) => dot(day, { width: '100%' }))}
@@ -270,7 +224,7 @@ function HabitList({ stats, days, today, allTime }: HabitListProps) {
         }}
       >
         <Icon name="star" size={18} color={theme.accent} />
-        <Text weight={500}>{t.perfectDays(stats.perfectDays)}</Text>
+        <Text weight={500}>{t.perfectDays(period.stats.perfectDays)}</Text>
       </View>
     </View>
   )

@@ -125,6 +125,7 @@ const PATHS = {
 } satisfies Record<string, ReactNode>
 
 export type IconName = keyof typeof PATHS
+// oxlint-disable-next-line typescript/no-unsafe-type-assertion -- `Object.keys` forgets the names
 export const ICON_NAMES = Object.keys(PATHS) as IconName[]
 
 /** Decorative: the surrounding element provides the accessible name. */

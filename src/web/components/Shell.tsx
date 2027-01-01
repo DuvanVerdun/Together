@@ -1,20 +1,23 @@
 import { useState, type ReactNode } from 'react'
-import { api, type Session } from '../api'
-import { MINUTES_PER_DAY } from '../../shared/time'
+import type { Session } from '../../client/api'
+import { useToday } from '../../client/platform'
+import { SCREENS } from '../../client/screens'
+import type { Person } from '../../client/useDays'
+import { useHistories } from '../../client/useHistories'
 import { dayOn } from '../../shared/stats'
+import { MINUTES_PER_DAY } from '../../shared/time'
 import { Celebration } from '../celebration/Celebration'
 import { useCelebration } from '../celebration/useCelebration'
-import { DESKTOP_QUERY, SCREENS, useMediaQuery, useScreen, useToday } from '../hooks'
+import { DESKTOP_QUERY, useMediaQuery, useScreen } from '../hooks'
 import { Icon } from '../Icon'
 import { Logo } from '../Logo'
+import { api, platform } from '../platform'
 import { usePrefs } from '../prefs'
 import { Summary } from '../summary/Summary'
-import { useDays } from '../useDays'
 import { useMeditation } from '../useMeditation'
-import { useWork } from '../useWork'
 import { DayView } from './DayView'
-import { JournalView } from './JournalView'
 import { Duo } from './Duo'
+import { JournalView } from './JournalView'
 import { People } from './People'
 import { SettingsView } from './SettingsView'
 import './layout.css'
@@ -29,20 +32,16 @@ interface Props {
 /** The signed-in app: four screens, in a desktop or mobile layout. */
 export function Shell({ session, covered, onSignedOut }: Props) {
   const { t } = usePrefs()
-  const today = useToday()
+  const today = useToday(platform)
   const desktop = useMediaQuery(DESKTOP_QUERY)
   const [screen, setScreen] = useScreen()
-  const [viewing, setViewing] = useState(session.me.id)
-  /** `null` follows today, even when the day changes. */
-  const [picked, setPicked] = useState<string | null>(null)
-  const date = picked ?? today
-
-  const work = useWork()
-  const mine = useDays(session.me.id, today, work.links?.[session.me.id]?.sessions)
-  const theirs = useDays(session.partner.id, today, work.links?.[session.partner.id]?.sessions)
-  const readOnly = viewing === session.partner.id
-  const owner = readOnly ? session.partner : session.me
-  const history = readOnly ? theirs : mine
+  const [signOutFailed, setSignOutFailed] = useState(false)
+  const histories = useHistories(platform, session, today)
+  const { work, mine, theirs, readOnly, owner, shown, date } = histories
+  const people: [Person, Person] = [
+    { user: session.me, history: mine },
+    { user: session.partner, history: theirs },
+  ]
   const celebration = useCelebration(session.me.id, mine.days, today)
   const meditation = useMeditation(session.me.id, mine.state === 'ready', (day, minutes) =>
     mine.save(day, {
@@ -50,21 +49,25 @@ export function Shell({ session, covered, onSignedOut }: Props) {
     }),
   )
 
+  const problem = signOutFailed ? 'noConnection' : histories.problem
+
   async function signOut() {
-    await api.logout()
-    onSignedOut()
+    setSignOutFailed(false)
+    try {
+      await api.logout()
+      onSignedOut()
+    } catch {
+      setSignOutFailed(true)
+    }
   }
 
-  const people = (
+  const sidebarPeople = (
     <People
-      people={[
-        { user: session.me, history: mine },
-        { user: session.partner, history: theirs },
-      ]}
-      selected={viewing}
+      people={people}
+      selected={histories.viewing}
       date={screen === 'today' ? date : today}
       today={today}
-      onSelect={setViewing}
+      onSelect={histories.setViewing}
     />
   )
 
@@ -84,13 +87,13 @@ export function Shell({ session, covered, onSignedOut }: Props) {
   let content: ReactNode
   if (screen === 'settings') {
     content = <SettingsView me={session.me} onSignOut={signOut} />
-  } else if (history.state === 'loading') {
+  } else if (shown.state === 'loading') {
     content = <p className="muted">{t.loading}</p>
-  } else if (history.state === 'error') {
+  } else if (shown.state === 'error') {
     content = (
       <div>
         <p className="error">{t.noConnection}</p>
-        <button onClick={history.reload}>{t.retry}</button>
+        <button onClick={shown.reload}>{t.retry}</button>
       </div>
     )
   } else if (screen === 'today') {
@@ -98,31 +101,31 @@ export function Shell({ session, covered, onSignedOut }: Props) {
       <DayView
         owner={owner}
         partner={session.partner}
-        history={history}
+        history={shown}
         work={work}
         meditation={meditation}
         readOnly={readOnly}
         date={date}
         today={today}
-        onDateChange={(next) => setPicked(next === today ? null : next)}
+        onDateChange={histories.setDate}
       />
     )
   } else if (screen === 'journal') {
     content = (
       <JournalView
         owner={owner}
-        history={history}
+        history={shown}
         readOnly={readOnly}
         date={date}
         today={today}
-        onDateChange={(next) => setPicked(next === today ? null : next)}
+        onDateChange={histories.setDate}
       />
     )
   } else {
     content = (
       <Summary
-        days={history.days}
-        partner={(readOnly ? mine : theirs).days}
+        days={shown.days}
+        partner={histories.other.days}
         sessions={work.links?.[owner.id]?.sessions ?? []}
         today={today}
       />
@@ -131,9 +134,9 @@ export function Shell({ session, covered, onSignedOut }: Props) {
 
   const overlays = (
     <>
-      {(mine.failed || theirs.failed) && (
+      {problem && (
         <p className="toast" role="alert">
-          {t.saveError}
+          {t[problem]}
         </p>
       )}
       {celebration.celebrating && !covered && <Celebration onDone={celebration.finish} />}
@@ -149,7 +152,7 @@ export function Shell({ session, covered, onSignedOut }: Props) {
             Together
           </p>
           <nav className="side-nav">{navigation}</nav>
-          {people}
+          {sidebarPeople}
         </aside>
         <main
           className={screen === 'summary' ? 'screen slim-scroll' : 'screen'}
@@ -171,13 +174,10 @@ export function Shell({ session, covered, onSignedOut }: Props) {
           Together
         </p>
         <Duo
-          people={[
-            { user: session.me, history: mine },
-            { user: session.partner, history: theirs },
-          ]}
-          selected={viewing}
+          people={people}
+          selected={histories.viewing}
           today={today}
-          onSelect={setViewing}
+          onSelect={histories.setViewing}
         />
       </header>
       <main className="screen" data-screen={screen} aria-label={t[screen]}>

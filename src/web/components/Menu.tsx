@@ -22,7 +22,8 @@ export function Menu({ icon, label, className = '', disabled, active, children }
       if (event.key === 'Escape') setOpen(false)
     }
     const onPress = (event: PointerEvent) => {
-      if (!anchor.current?.contains(event.target as Node)) setOpen(false)
+      const inside = event.target instanceof Node && anchor.current?.contains(event.target)
+      if (!inside) setOpen(false)
     }
     document.addEventListener('keydown', onKey)
     document.addEventListener('pointerdown', onPress)

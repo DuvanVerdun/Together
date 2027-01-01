@@ -1,24 +1,29 @@
-import { act, renderHook, waitFor } from '@testing-library/react-native'
-import { api } from './api'
+import { act, renderHook, waitFor } from '@testing-library/react'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { createApi, type Api } from './api'
+import type { Platform } from './platform'
 import { useDays } from './useDays'
 
-jest.mock('./api', () => ({
-  api: { days: jest.fn(), saveDay: jest.fn(), cheer: jest.fn() },
-}))
-jest.mock('./hooks', () => ({ useRefresh: jest.fn() }))
-
-const server = jest.mocked(api)
+const server = {
+  days: vi.fn<Api['days']>(),
+  saveDay: vi.fn<Api['saveDay']>(),
+}
+const platform: Platform = {
+  api: { ...createApi(''), ...server },
+  isOpen: () => true,
+  onReturn: () => () => {},
+}
 const TODAY = '2026-12-15'
 
 describe('useDays', () => {
   beforeEach(() => {
-    jest.resetAllMocks()
+    vi.resetAllMocks()
     server.days.mockResolvedValue([])
     server.saveDay.mockResolvedValue(undefined)
   })
 
   it('shows a change at once and sends it to the server', async () => {
-    const { result } = await renderHook(() => useDays('pal1', TODAY))
+    const { result } = renderHook(() => useDays(platform, 'pal1', TODAY))
     await act(async () => result.current.reload())
     await waitFor(() => expect(result.current.state).toBe('ready'))
 
@@ -35,15 +40,15 @@ describe('useDays', () => {
       (_date, patch) =>
         new Promise<void>((resolve) => {
           release = () => {
-            order.push(patch.meditationMin as number)
+            order.push(patch.meditationMin ?? 0)
             resolve()
           }
         }),
     )
     server.saveDay.mockImplementation(async (_date, patch) => {
-      order.push(patch.meditationMin as number)
+      order.push(patch.meditationMin ?? 0)
     })
-    const { result } = await renderHook(() => useDays('pal1', TODAY))
+    const { result } = renderHook(() => useDays(platform, 'pal1', TODAY))
 
     await act(async () => {
       result.current.save(TODAY, { meditationMin: 5 })
@@ -58,7 +63,7 @@ describe('useDays', () => {
 
   it('says so and reloads when a change cannot be saved', async () => {
     server.saveDay.mockRejectedValueOnce(new Error('offline'))
-    const { result } = await renderHook(() => useDays('pal1', TODAY))
+    const { result } = renderHook(() => useDays(platform, 'pal1', TODAY))
 
     await act(async () => result.current.save(TODAY, { meditationMin: 10 }))
 
@@ -66,10 +71,23 @@ describe('useDays', () => {
     expect(server.days).toHaveBeenCalled()
   })
 
+  it('says when what you see may be old, until the server answers again', async () => {
+    const { result } = renderHook(() => useDays(platform, 'pal1', TODAY))
+    await waitFor(() => expect(result.current.state).toBe('ready'))
+
+    server.days.mockRejectedValueOnce(new Error('offline'))
+    act(() => result.current.reload())
+    await waitFor(() => expect(result.current.stale).toBe(true))
+    expect(result.current.state).toBe('ready')
+
+    act(() => result.current.reload())
+    await waitFor(() => expect(result.current.stale).toBe(false))
+  })
+
   it('keeps your newest change when an older load arrives late', async () => {
     let finishLoad: (days: never[]) => void = () => {}
     server.days.mockReturnValueOnce(new Promise((resolve) => (finishLoad = resolve)))
-    const { result } = await renderHook(() => useDays('pal1', TODAY))
+    const { result } = renderHook(() => useDays(platform, 'pal1', TODAY))
 
     await act(async () => result.current.reload())
     await act(async () => result.current.save(TODAY, { meditationMin: 10 }))

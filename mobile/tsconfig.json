@@ -9,15 +9,9 @@
     "types": ["jest"],
     "paths": {
       "@shared/*": ["../src/shared/*"],
-      "@web/*": ["../src/web/*"]
+      "@client/*": ["../src/client/*"]
     }
   },
-  "include": [
-    "**/*.ts",
-    "**/*.tsx",
-    "../src/shared/**/*.ts",
-    "../src/web/i18n.ts",
-    "../src/web/format.ts"
-  ],
+  "include": ["**/*.ts", "**/*.tsx", "../src/shared/**/*.ts", "../src/client/**/*.ts"],
   "exclude": ["node_modules", "../src/**/*.test.ts", "../src/**/*.test.tsx"]
 }

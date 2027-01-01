@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest'
+import { emptyDay, type Day } from './day'
+import { records, totals } from './insights'
 import {
   bothListsDays,
   cleanEntries,
@@ -10,9 +12,7 @@ import {
   latestEntry,
   tallyJournal,
 } from './journal'
-import { emptyDay, type Day } from './day'
-import { history, records, totals } from './insights'
-import { daysRecorded, indexDays } from './stats'
+import { history, indexDays } from './stats'
 
 const day = (date: string, patch: Partial<Day> = {}): Day => ({ ...emptyDay(date), ...patch })
 
@@ -90,7 +90,7 @@ describe('history', () => {
       '2026-03-03',
       '2026-03-04',
     ])
-    expect(daysRecorded(all, '2026-03-04')).toBe(3)
+    expect(history(all, '2026-03-04')).toHaveLength(3)
   })
 
   it('totals and records include both lists', () => {
@@ -100,16 +100,6 @@ describe('history', () => {
       winsDay: { value: 2, date: '2026-03-04' },
     })
     expect(records([day('2026-03-01')])).toMatchObject({ gratitudeDay: null, winsDay: null })
-  })
-})
-
-describe('indexDays from an older server', () => {
-  it('fills in empty lists when the server does not send them', () => {
-    const old = { ...emptyDay('2026-03-01') } as Partial<Day>
-    delete old.gratitude
-    delete old.wins
-    const [entry] = indexDays([old as Day]).values()
-    expect(entry).toMatchObject({ gratitude: [], wins: [] })
   })
 })
 

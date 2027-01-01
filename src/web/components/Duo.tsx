@@ -1,12 +1,9 @@
-import { type PublicUser } from '../../shared/day'
-import { recentHabits } from '../../shared/stats'
+import type { Person } from '../../client/useDays'
+import { hasCrown } from '../../shared/stats'
 import { AVATARS } from '../avatars'
 import { Icon } from '../Icon'
 import { usePrefs } from '../prefs'
-import type { DaysApi } from '../useDays'
 import { TeamFlame } from './People'
-
-type Person = { user: PublicUser; history: DaysApi }
 
 interface Props {
   people: [Person, Person]
@@ -20,13 +17,12 @@ export function Duo({ people, selected, today, onSelect }: Props) {
   const { t } = usePrefs()
   const [first, second] = people
   const ready = people.every(({ history }) => history.state === 'ready')
-  const scores = people.map(({ history }) => recentHabits(history.days, today))
   return (
     <div className="pair" role="group" aria-label={t.person}>
       <TeamFlame days={[first.history.days, second.history.days]} today={today} />
       <div className="pair-avatars">
-        {people.map(({ user }, index) => {
-          const crowned = ready && scores[index]! > scores[1 - index]!
+        {people.map(({ user, history }, index) => {
+          const crowned = ready && hasCrown(history.days, people[1 - index]!.history.days, today)
           return (
             <button
               key={user.id}

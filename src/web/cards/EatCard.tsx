@@ -2,12 +2,13 @@ import {
   emptyDay,
   FOODS,
   isDone,
+  isSnack,
   MEAL_RATINGS,
+  rateFood,
+  ratingOf,
   SNACK_RATINGS,
-  type Food,
-  type MealRating,
+  type DayPatch,
   type Meals,
-  type Snack,
   type Snacks,
 } from '../../shared/day'
 import { Icon } from '../Icon'
@@ -18,23 +19,15 @@ interface Props {
   meals: Meals
   snacks: Snacks
   readOnly: boolean
-  onChange: (meals: Meals) => void
-  onSnacks: (snacks: Snacks) => void
+  onChange: (patch: Pick<DayPatch, 'meals' | 'snacks'>) => void
 }
 
-const isSnack = (food: Food): food is Snack => food === 'morningSnack' || food === 'snack'
-
 /** One tap per meal: healthy, junk or skipped. Snacks are optional and cannot be skipped. */
-export function EatCard({ meals, snacks, readOnly, onChange, onSnacks }: Props) {
+export function EatCard({ meals, snacks, readOnly, onChange }: Props) {
   const { t } = usePrefs()
-  const rate = (food: Food, rating: MealRating) => {
-    if (isSnack(food)) {
-      const value = rating === 'skipped' || snacks[food] === rating ? null : rating
-      onSnacks({ ...snacks, [food]: value })
-    } else onChange({ ...meals, [food]: meals[food] === rating ? null : rating })
-  }
+  const day = { ...emptyDay(''), meals, snacks }
   return (
-    <Card habit="eat" done={isDone({ ...emptyDay(''), meals }, 'eat')} readOnly={readOnly}>
+    <Card habit="eat" done={isDone(day, 'eat')} readOnly={readOnly}>
       <div className="meal-row meal-head" aria-hidden>
         <span />
         {MEAL_RATINGS.map((rating) => (
@@ -50,8 +43,8 @@ export function EatCard({ meals, snacks, readOnly, onChange, onSnacks }: Props) 
               className="chip"
               aria-label={t.ratings[rating]}
               title={t.ratings[rating]}
-              aria-pressed={(isSnack(food) ? snacks[food] : meals[food]) === rating}
-              onClick={() => rate(food, rating)}
+              aria-pressed={ratingOf(day, food) === rating}
+              onClick={() => onChange(rateFood(day, food, rating))}
             >
               <Icon name={rating} />
             </button>

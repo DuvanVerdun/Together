@@ -3,7 +3,6 @@ import { emptyDay, type Day } from './day'
 import {
   buckets,
   habitRates,
-  history,
   mealMix,
   milestone,
   peakHour,
@@ -20,7 +19,7 @@ import {
   workByHour,
   workSpans,
 } from './insights'
-import { indexDays } from './stats'
+import { history, indexDays } from './stats'
 
 const day = (date: string, patch: Partial<Day> = {}): Day => ({ ...emptyDay(date), ...patch })
 const three = { activity: true, meditationMin: 5, workMin: 60 }

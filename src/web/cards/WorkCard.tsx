@@ -1,7 +1,8 @@
 import { useState, type FormEvent } from 'react'
+import { linkProblem } from '../../client/api'
+import type { Dictionary } from '../../client/i18n'
 import { formatDuration } from '../../shared/time'
 import type { WorkLink } from '../../shared/work'
-import { ApiError } from '../api'
 import { usePrefs } from '../prefs'
 import { Card } from './Card'
 
@@ -39,7 +40,7 @@ function KeyForm({ expired, onLink }: { expired: boolean; onLink: Props['onLink'
   const { t } = usePrefs()
   const [key, setKey] = useState('')
   const [checking, setChecking] = useState(false)
-  const [error, setError] = useState<'wrongKey' | 'noAnswer' | null>(null)
+  const [error, setError] = useState<ReturnType<typeof linkProblem> | null>(null)
 
   async function submit(event: FormEvent) {
     event.preventDefault()
@@ -48,7 +49,7 @@ function KeyForm({ expired, onLink }: { expired: boolean; onLink: Props['onLink'
     try {
       await onLink(key.trim())
     } catch (cause) {
-      setError(cause instanceof ApiError && cause.status === 422 ? 'wrongKey' : 'noAnswer')
+      setError(linkProblem(cause))
     }
     setChecking(false)
   }
@@ -79,19 +80,18 @@ function KeyForm({ expired, onLink }: { expired: boolean; onLink: Props['onLink'
   )
 }
 
+/** Why the time shown may be old, or null if it is not. */
+function linkState({ status }: WorkLink, t: Dictionary): string | null {
+  if (status === 'rejected') return t.work.partnerExpired
+  return status === 'unreachable' ? t.work.stale : null
+}
+
 type LinkedProps = Pick<Props, 'minutes' | 'readOnly' | 'onUnlink'> & { link: WorkLink }
 
 function Linked({ minutes, link, readOnly, onUnlink }: LinkedProps) {
   const { t } = usePrefs()
   const [failed, setFailed] = useState(false)
-  const problem =
-    link.status === 'rejected'
-      ? t.work.partnerExpired
-      : link.status === 'unreachable'
-        ? t.work.stale
-        : failed
-          ? t.saveError
-          : null
+  const problem = failed ? t.saveError : linkState(link, t)
 
   return (
     <>

@@ -1,10 +1,11 @@
 import type { ReactNode } from 'react'
+import { COLORS, LANGUAGES, MODES } from '../../client/choices'
+import { dictionaries } from '../../client/i18n'
 import type { PublicUser } from '../../shared/day'
 import { AVATARS } from '../avatars'
 import { Icon, type IconName } from '../Icon'
-import { dictionaries } from '../i18n'
 import { Logo } from '../Logo'
-import { COLORS, LANGUAGES, MODES, usePrefs } from '../prefs'
+import { usePrefs } from '../prefs'
 
 interface ChoiceProps<T extends string> {
   icon: IconName

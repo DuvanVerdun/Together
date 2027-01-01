@@ -1,5 +1,5 @@
-import { useState } from 'react'
 import { screen } from '@testing-library/react-native'
+import { useState } from 'react'
 import { renderUI } from '../../test/render'
 import { PlanCard } from './PlanCard'
 

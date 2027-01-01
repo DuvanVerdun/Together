@@ -1,11 +1,11 @@
-import { useState } from 'react'
-import { View } from 'react-native'
+import { formatClock } from '@client/format'
 import { DateTimePickerAndroid } from '@react-native-community/datetimepicker'
 import type { Day } from '@shared/day'
 import { clockToMinutes, formatDuration, sleepMinutes } from '@shared/time'
-import { formatClock } from '@web/format'
-import { GhostIcon, Tap, Text } from '../ui'
+import { useState } from 'react'
+import { View } from 'react-native'
 import { usePrefs } from '../prefs'
+import { GhostIcon, Tap, Text } from '../ui'
 import { Card } from './Card'
 
 type Sleep = NonNullable<Day['sleep']>

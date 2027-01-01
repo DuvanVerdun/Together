@@ -1,9 +1,9 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { formatDayTitle } from '../client/format'
 import { addDays, toISODate } from '../shared/dates'
 import { emptyDay } from '../shared/day'
 import { App } from './App'
-import { formatDayTitle } from './format'
 import { duvanos, GOOD_KEY, installFakeApi, linked, rulitos } from './test/fakeApi'
 import { renderUI } from './test/render'
 
@@ -57,6 +57,18 @@ describe('signing in', () => {
     await user.click(button('Settings'))
     await user.click(button('Sign out'))
     expect(await screen.findByRole('group', { name: 'Who are you?' })).toBeInTheDocument()
+  })
+
+  it('stays signed in and says so when signing out fails', async () => {
+    const server = installFakeApi({ signedInAs: duvanos })
+    const { user } = renderUI(<App />)
+    await workCard()
+    await user.click(button('Settings'))
+
+    server.offline = true
+    await user.click(button('Sign out'))
+    expect(await screen.findByRole('alert')).toHaveTextContent("Can't reach the server")
+    expect(button('Sign out')).toBeInTheDocument()
   })
 })
 

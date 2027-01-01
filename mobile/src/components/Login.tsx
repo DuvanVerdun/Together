@@ -1,9 +1,10 @@
+import { loginProblem } from '@client/api'
+import type { PublicUser } from '@shared/day'
 import { useEffect, useState } from 'react'
 import { Image, KeyboardAvoidingView, ScrollView, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import type { PublicUser } from '@shared/day'
-import { api, ApiError } from '../api'
 import { AVATARS } from '../avatars'
+import { api } from '../platform'
 import { usePrefs } from '../prefs'
 import { storage } from '../storage'
 import { Field, Primary, Tap, Text } from '../ui'
@@ -12,8 +13,6 @@ import { SettingsMenu } from './SettingsMenu'
 
 const LAST_USER_KEY = 'together.user'
 
-type Problem = 'wrongPassword' | 'tooManyAttempts' | 'noConnection'
-
 /** Pick who you are and enter the password. */
 export function Login({ onSignedIn }: { onSignedIn: () => void }) {
   const { t, theme } = usePrefs()
@@ -21,11 +20,11 @@ export function Login({ onSignedIn }: { onSignedIn: () => void }) {
   const [users, setUsers] = useState<PublicUser[]>([])
   const [userId, setUserId] = useState<string | null>(null)
   const [password, setPassword] = useState('')
-  const [error, setError] = useState<Problem | null>(null)
+  const [error, setError] = useState<ReturnType<typeof loginProblem> | null>(null)
   const [busy, setBusy] = useState(false)
 
   useEffect(() => {
-    storage.get(LAST_USER_KEY).then(setUserId)
+    void storage.get(LAST_USER_KEY).then(setUserId)
     api.users().then(setUsers, () => setError('noConnection'))
   }, [])
 
@@ -35,13 +34,10 @@ export function Login({ onSignedIn }: { onSignedIn: () => void }) {
     setError(null)
     try {
       await api.login(userId, password)
-      storage.set(LAST_USER_KEY, userId)
+      void storage.set(LAST_USER_KEY, userId)
       onSignedIn()
     } catch (cause) {
-      const status = cause instanceof ApiError ? cause.status : 0
-      setError(
-        status === 401 ? 'wrongPassword' : status === 429 ? 'tooManyAttempts' : 'noConnection',
-      )
+      setError(loginProblem(cause))
       setBusy(false)
     }
   }

@@ -26,7 +26,8 @@ How we write code and ship it. These are the rules we aim for, and some are not 
 - One job per function and per file. If its name needs "and", split it.
 - Names say what a thing means. Give loose numbers a name, with the unit: `SYNC_EVERY_MS`.
 - Return early instead of nesting.
-- No copied logic: what web and Android both need goes in `src/shared`. Code that only looks alike can
+- No copied logic: what web and Android both need goes in `src/shared`, or in `src/client` if the
+  server doesn't need it. Code that only looks alike can
   stay apart.
 - No dead code. Git remembers it.
 - Choose the simplest thing that works today. Add a dependency only if writing it ourselves is worse.
@@ -64,12 +65,12 @@ How we write code and ship it. These are the rules we aim for, and some are not 
 
 A rule that a machine can check should not depend on memory.
 
-| When                        | What is checked                                        | If it fails                |
-| --------------------------- | ------------------------------------------------------ | -------------------------- |
-| Every commit                | Format, lint, types and the message                    | The commit isn't made      |
-| Every push                  | The same, plus all tests and the web build             | Nothing is pushed          |
-| Every push and pull request | The same again on GitHub, plus no leaked keys          | It shows red on GitHub     |
-| Merging into `main`         | The GitHub check is green, on top of the latest `main` | The branch can't be merged |
+| When                        | What is checked                               | If it fails                |
+| --------------------------- | --------------------------------------------- | -------------------------- |
+| Every commit                | Format, lint, types and the message           | The commit isn't made      |
+| Every push                  | The same, plus all tests and the web build    | Nothing is pushed          |
+| Every push and pull request | The same again on GitHub, plus no leaked keys | It shows red on GitHub     |
+| Merging into `main`         | The GitHub check is green                     | The branch can't be merged |
 
 `npm run check` runs them all by hand, except the leaked keys. `npm run format` fixes the format.
 

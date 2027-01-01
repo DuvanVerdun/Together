@@ -1,13 +1,14 @@
+import { COLORS, LANGUAGES, MODES, type Mode } from '@client/choices'
+import { dictionaries } from '@client/i18n'
+import type { PublicUser } from '@shared/day'
 import type { ReactNode } from 'react'
 import { Image, View } from 'react-native'
-import type { PublicUser } from '@shared/day'
-import { dictionaries } from '@web/i18n'
 import { AVATARS } from '../avatars'
 import { Badge } from '../cards/Card'
 import { Icon, type IconName } from '../Icon'
 import { Logo } from '../Logo'
-import { COLORS, LANGUAGES, MODES, usePrefs } from '../prefs'
-import { RADIUS, themeFor, type Mode } from '../theme'
+import { usePrefs } from '../prefs'
+import { RADIUS, themeFor } from '../theme'
 import { Tap, Text } from '../ui'
 
 function Panel({ children }: { children: ReactNode }) {

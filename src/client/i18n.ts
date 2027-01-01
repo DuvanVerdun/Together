@@ -1,4 +1,5 @@
 import type { Food, Habit, Journal, MealRating } from '../shared/day'
+import type { Language } from './choices'
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
 
@@ -10,6 +11,7 @@ const en = {
   wrongPassword: 'Wrong password',
   tooManyAttempts: 'Too many attempts. Wait 15 minutes.',
   noConnection: "Can't reach the server",
+  stale: "Can't reach the server. Showing the last saved data.",
   retry: 'Retry',
   loading: 'Loading…',
   settings: 'Settings',
@@ -223,6 +225,7 @@ const es: Dictionary = {
   wrongPassword: 'Contraseña incorrecta',
   tooManyAttempts: 'Demasiados intentos. Espera 15 minutos.',
   noConnection: 'No se pudo conectar con el servidor',
+  stale: 'No se pudo conectar con el servidor. Se muestran los últimos datos guardados.',
   retry: 'Reintentar',
   loading: 'Cargando…',
   settings: 'Ajustes',
@@ -426,5 +429,4 @@ const es: Dictionary = {
   },
 }
 
-export const dictionaries = { en, es }
-export type Language = keyof typeof dictionaries
+export const dictionaries: Record<Language, Dictionary> = { en, es }

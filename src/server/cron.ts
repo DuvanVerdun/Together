@@ -13,6 +13,6 @@ export async function tick(env: Env, at: number) {
 
   const phones = await env.DB.prepare('SELECT 1 FROM push_tokens LIMIT 1').first()
   if (!phones) return
-  await Promise.all(getAccounts(env).map(({ id }) => sync(env, id)))
-  await checkWork(env, new Date(at))
+  await Promise.all(getAccounts(env).map(({ id }) => sync(env, id, at)))
+  await checkWork(env, at)
 }

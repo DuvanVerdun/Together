@@ -1,42 +1,25 @@
+import { formatDate } from '../../client/format'
+import { planScore, plansByMonth, planStatus, writtenPlans } from '../../client/summary/overview'
+import type { ViewProps } from '../../client/summary/period'
 import type { Day } from '../../shared/day'
-import { tallyPlans, type PlanTally } from '../../shared/stats'
-import { formatDate } from '../format'
+import type { PlanTally } from '../../shared/stats'
 import { Icon } from '../Icon'
 import { usePrefs } from '../prefs'
 
-interface Props {
-  days: Day[]
-  tally: PlanTally
-  today: string
-  /** One row per month instead of one per plan, for long periods. */
-  byMonth: boolean
-}
-
-export function PlansCard({ days, tally, today, byMonth }: Props) {
+export function PlansCard({ today, period }: ViewProps) {
   const { t } = usePrefs()
-  const score = useScore()
-  const written = days.filter((day) => day.plan).reverse()
-  const months = [...new Set(written.map((day) => day.date.slice(0, 7)))]
+  const written = writtenPlans(period.days)
 
   return (
     <section className="card plans-card" aria-label={t.plansDone}>
       <h2 className="muted">{t.plansDone}</h2>
-      <p className="hero-number">{score(tally)}</p>
+      <p className="hero-number">{planScore(period.stats.plans, t)}</p>
       {written.length === 0 ? (
         <p className="muted">{t.plan.nonePast}</p>
       ) : (
         <ul className="plan-list slim-scroll">
-          {byMonth
-            ? months.map((month) => (
-                <MonthRow
-                  key={month}
-                  month={month}
-                  tally={tallyPlans(
-                    written.filter((day) => day.date.startsWith(month)),
-                    today,
-                  )}
-                />
-              ))
+          {period.allTime
+            ? plansByMonth(written, today).map((row) => <MonthRow key={row.month} {...row} />)
             : written.map((day) => <PlanRow key={day.date} day={day} today={today} />)}
         </ul>
       )}
@@ -44,21 +27,14 @@ export function PlansCard({ days, tally, today, byMonth }: Props) {
   )
 }
 
-/** "4 of 6", or a dash while there is nothing to judge. */
-function useScore() {
-  const { t } = usePrefs()
-  return ({ done, total }: PlanTally) => (total ? t.outOf(done, total) : '—')
-}
-
 function MonthRow({ month, tally }: { month: string; tally: PlanTally }) {
-  const { language } = usePrefs()
-  const score = useScore()
+  const { t, language } = usePrefs()
   const share = tally.total ? tally.done / tally.total : 0
 
   return (
     <li className="month">
       <span>{formatDate(`${month}-01`, language, { month: 'long', year: 'numeric' })}</span>
-      <strong>{score(tally)}</strong>
+      <strong>{planScore(tally, t)}</strong>
       <span className="meter" aria-hidden>
         <span style={{ width: `${share * 100}%` }} />
       </span>
@@ -68,7 +44,7 @@ function MonthRow({ month, tally }: { month: string; tally: PlanTally }) {
 
 function PlanRow({ day, today }: { day: Day; today: string }) {
   const { t, language } = usePrefs()
-  const status = day.planDone ? 'done' : day.date < today ? 'missed' : 'pending'
+  const status = planStatus(day, today)
   const label = { done: t.done, missed: t.plan.missed, pending: t.plan.pending }[status]
 
   return (

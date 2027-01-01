@@ -1,6 +1,7 @@
 import { Hono } from 'hono'
 import { z } from 'zod'
 import { requireUser } from './auth'
+import { readBody } from './body'
 import type { AppContext } from './env'
 
 const token = z.string().regex(/^Expo(nent)?PushToken\[[^\]]{1,200}\]$/)
@@ -24,22 +25,22 @@ const registration = z.strictObject({
 export const push = new Hono<AppContext>()
   .use(requireUser)
   .put('/', async (c) => {
-    const body = registration.safeParse(await c.req.json().catch(() => null))
-    if (!body.success) return c.json({ error: 'Invalid request' }, 400)
+    const body = await readBody(c, registration)
+    if (!body) return c.json({ error: 'Invalid request' }, 400)
 
     await c.env.DB.prepare(
       'INSERT OR REPLACE INTO push_tokens (token, user_id, language, time_zone) VALUES (?, ?, ?, ?)',
     )
-      .bind(body.data.token, c.var.userId, body.data.language, body.data.timeZone)
+      .bind(body.token, c.var.userId, body.language, body.timeZone)
       .run()
     return c.body(null, 204)
   })
   .delete('/', async (c) => {
-    const body = z.strictObject({ token }).safeParse(await c.req.json().catch(() => null))
-    if (!body.success) return c.json({ error: 'Invalid request' }, 400)
+    const body = await readBody(c, z.strictObject({ token }))
+    if (!body) return c.json({ error: 'Invalid request' }, 400)
 
     await c.env.DB.prepare('DELETE FROM push_tokens WHERE token = ? AND user_id = ?')
-      .bind(body.data.token, c.var.userId)
+      .bind(body.token, c.var.userId)
       .run()
     return c.body(null, 204)
   })

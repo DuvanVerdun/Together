@@ -1,4 +1,5 @@
-import { addDays } from '../../shared/dates'
+import type { DaysApi } from '../../client/useDays'
+import type { WorkApi } from '../../client/useWork'
 import type { PublicUser } from '../../shared/day'
 import { dayOn, isPerfect } from '../../shared/stats'
 import { ActivityCard } from '../cards/ActivityCard'
@@ -9,10 +10,8 @@ import { SleepCard } from '../cards/SleepCard'
 import { WorkCard } from '../cards/WorkCard'
 import { Icon } from '../Icon'
 import { usePrefs } from '../prefs'
-import type { DaysApi } from '../useDays'
 import type { Meditation } from '../useMeditation'
-import type { WorkApi } from '../useWork'
-import { DateTitle } from './DateTitle'
+import { DayHeader } from './DayHeader'
 
 interface Props {
   owner: PublicUser
@@ -35,52 +34,32 @@ export function DayView(props: Props) {
 
   return (
     <div className="day">
-      <header className="page-header">
-        <div>
-          <DateTitle date={date} onPress={() => onDateChange(today)} />
-          {readOnly && <p>{t.readOnly}</p>}
-          {isPerfect(day) && (
-            <p className="perfect">
-              <Icon name="star" size={16} /> {t.perfectDay}
-            </p>
-          )}
-          {readOnly && (
-            <button
-              // A new button, so the browser drops the hand cursor without waiting for the mouse to move.
-              key={String(day.cheered)}
-              className="chip cheer"
-              aria-pressed={day.cheered}
-              disabled={day.cheered}
-              onClick={() => history.cheer(date)}
-            >
-              <Icon name="heart" size={18} />
-              {t.cheer(owner.name)}
-            </button>
-          )}
-          {!readOnly && day.cheered && (
-            <p className="cheered">
-              <Icon name="heart" size={16} /> {t.cheeredBy(partner.name)}
-            </p>
-          )}
-        </div>
-        <div className="stepper">
+      <DayHeader date={date} today={today} onDateChange={onDateChange}>
+        {readOnly && <p>{t.readOnly}</p>}
+        {isPerfect(day) && (
+          <p className="perfect">
+            <Icon name="star" size={16} /> {t.perfectDay}
+          </p>
+        )}
+        {readOnly && (
           <button
-            className="ghost-icon"
-            aria-label={t.previousDay}
-            onClick={() => onDateChange(addDays(date, -1))}
+            // A new button, so the browser drops the hand cursor without waiting for the mouse to move.
+            key={String(day.cheered)}
+            className="chip cheer"
+            aria-pressed={day.cheered}
+            disabled={day.cheered}
+            onClick={() => history.cheer(date)}
           >
-            <Icon name="left" />
+            <Icon name="heart" size={18} />
+            {t.cheer(owner.name)}
           </button>
-          <button
-            className="ghost-icon"
-            aria-label={t.nextDay}
-            disabled={date >= today}
-            onClick={() => onDateChange(addDays(date, 1))}
-          >
-            <Icon name="right" />
-          </button>
-        </div>
-      </header>
+        )}
+        {!readOnly && day.cheered && (
+          <p className="cheered">
+            <Icon name="heart" size={16} /> {t.cheeredBy(partner.name)}
+          </p>
+        )}
+      </DayHeader>
 
       <div className="cards" key={`${owner.id}-${date}`}>
         <PlanCard
@@ -107,8 +86,7 @@ export function DayView(props: Props) {
           meals={day.meals}
           snacks={day.snacks}
           readOnly={readOnly}
-          onChange={(meals) => history.save(date, { meals })}
-          onSnacks={(snacks) => history.save(date, { snacks })}
+          onChange={(patch) => history.save(date, patch)}
         />
         <ActivityCard
           done={day.activity}

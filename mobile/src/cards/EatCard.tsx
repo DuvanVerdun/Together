@@ -1,16 +1,17 @@
-import { View } from 'react-native'
 import {
   emptyDay,
   FOODS,
   isDone,
+  isSnack,
   MEAL_RATINGS,
+  rateFood,
+  ratingOf,
   SNACK_RATINGS,
-  type Food,
-  type MealRating,
+  type DayPatch,
   type Meals,
-  type Snack,
   type Snacks,
 } from '@shared/day'
+import { View } from 'react-native'
 import { Icon } from '../Icon'
 import { usePrefs } from '../prefs'
 import { Chip, Text } from '../ui'
@@ -20,25 +21,17 @@ interface Props {
   meals: Meals
   snacks: Snacks
   readOnly: boolean
-  onChange: (meals: Meals) => void
-  onSnacks: (snacks: Snacks) => void
+  onChange: (patch: Pick<DayPatch, 'meals' | 'snacks'>) => void
 }
-
-const isSnack = (food: Food): food is Snack => food === 'morningSnack' || food === 'snack'
 
 const CHIP_WIDTH = 62
 
 /** One tap per meal: healthy, junk or skipped. Snacks are optional and cannot be skipped. */
-export function EatCard({ meals, snacks, readOnly, onChange, onSnacks }: Props) {
+export function EatCard({ meals, snacks, readOnly, onChange }: Props) {
   const { t, theme } = usePrefs()
-  const rate = (food: Food, rating: MealRating) => {
-    if (isSnack(food)) {
-      const value = rating === 'skipped' || snacks[food] === rating ? null : rating
-      onSnacks({ ...snacks, [food]: value })
-    } else onChange({ ...meals, [food]: meals[food] === rating ? null : rating })
-  }
+  const day = { ...emptyDay(''), meals, snacks }
   return (
-    <Card habit="eat" done={isDone({ ...emptyDay(''), meals }, 'eat')}>
+    <Card habit="eat" done={isDone(day, 'eat')}>
       <View style={{ flexDirection: 'row', gap: 8, marginBottom: -4 }}>
         <View style={{ flex: 1 }} />
         {MEAL_RATINGS.map((rating) => (
@@ -60,7 +53,7 @@ export function EatCard({ meals, snacks, readOnly, onChange, onSnacks }: Props) 
             {t.meals[food]}
           </Text>
           {(isSnack(food) ? SNACK_RATINGS : MEAL_RATINGS).map((rating) => {
-            const on = (isSnack(food) ? snacks[food] : meals[food]) === rating
+            const on = ratingOf(day, food) === rating
             return (
               <Chip
                 key={rating}
@@ -68,7 +61,7 @@ export function EatCard({ meals, snacks, readOnly, onChange, onSnacks }: Props) 
                 locked={readOnly}
                 label={`${t.meals[food]}: ${t.ratings[rating]}`}
                 style={{ width: CHIP_WIDTH }}
-                onPress={() => rate(food, rating)}
+                onPress={() => onChange(rateFood(day, food, rating))}
               >
                 <Icon name={rating} color={on ? theme.accentInk : theme.muted} />
               </Chip>

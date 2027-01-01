@@ -17,6 +17,7 @@ Tests let us change code without fear. Test what the app promises, not how the c
 | -------- | --------------------------------------------------------------------- | ----------------------------------------------------- |
 | `shared` | Call the function, compare the result                                 | Empty data, limits, midnight, month and year ends     |
 | `server` | Real requests to the real app, on a throwaway database (`testing.ts`) | Not signed in, bad input, the other person's data     |
+| `client` | Run the hook or function with a fake `Platform`                       | Order of changes, and no connection                   |
 | `web`    | Use the screen as a person would, with `test/fakeApi.ts`              | What people see and press, and a save that fails      |
 | `mobile` | The same, with React Native Testing Library                           | What differs from web: keyboard, back button, leaving |
 

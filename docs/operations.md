@@ -29,6 +29,7 @@ saves a field the server doesn't know.
 
 - Migrations only add, with a default. They never rename or remove.
 - The API never removes a field or starts to require a new one.
+- An existing field never gets a new kind of value: the apps check each reply and would refuse it.
 
 Two differences are accepted: old apps still offer to edit a past day's plan or to take back a cheer.
 The server refuses, and the app shows its save error.

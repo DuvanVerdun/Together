@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
-import { addDays } from '../../shared/dates'
-import { dayOn, isPerfect, type DaysByDate } from '../../shared/stats'
+import { markCelebrated, recentPerfectDays } from '../../shared/celebrated'
+import type { DaysByDate } from '../../shared/stats'
 
 /**
  * Starts a celebration when your today or yesterday (days often end after midnight)
@@ -8,16 +8,16 @@ import { dayOn, isPerfect, type DaysByDate } from '../../shared/stats'
  */
 export function useCelebration(userId: string, days: DaysByDate, today: string) {
   const [celebrating, setCelebrating] = useState(false)
-  const complete = [addDays(today, -1), today].filter((date) => isPerfect(dayOn(days, date))).join()
+  const perfect = recentPerfectDays(days, today).join()
 
   useEffect(() => {
+    if (!perfect) return
     const key = `together.celebrated.${userId}`
-    const seen: string[] = JSON.parse(localStorage.getItem(key) ?? '[]')
-    const fresh = complete.split(',').filter((date) => date && !seen.includes(date))
-    if (fresh.length === 0) return
-    localStorage.setItem(key, JSON.stringify([...seen, ...fresh].slice(-2)))
+    const next = markCelebrated(localStorage.getItem(key), perfect.split(','))
+    if (next === null) return
+    localStorage.setItem(key, next)
     setCelebrating(true)
-  }, [userId, complete])
+  }, [userId, perfect])
 
   const finish = useCallback(() => setCelebrating(false), [])
   return { celebrating, finish }

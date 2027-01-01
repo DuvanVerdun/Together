@@ -1,25 +1,7 @@
 # Gaps
 
-Where the project doesn't meet [the standards](standards.md) yet, found on 2027-01-01. This is a
-first look, not the full code review. Remove a line when it is fixed, and this file when it is empty.
-
-## Code
-
-- **Copied logic:** `useDays.ts`, `useWork.ts`, `api.ts` and `summary/period.ts` are almost the same in
-  `src/web` and `mobile/src`.
-- **Shared code in the wrong place:** Android imports `i18n.ts` and `format.ts` from `src/web`.
-- **Clock inside the logic:** `auth.ts`, `days.ts`, `work.ts` and `notify.ts` in `src/server` read the
-  time themselves.
-- **Unchecked data:** both `api.ts` files trust the server's replies with casts. Saved JSON is trusted
-  in `server/work.ts`, `server/notify.ts` and `web/celebration/useCelebration.ts`.
-- **Hidden errors:** if Together's server doesn't answer, `useWork.ts` says nothing, and neither does
-  `useDays.ts` once days have loaded. Nobody can tell that the data is old.
-- **Animations on Android** ignore the phone's reduced motion setting.
-- **Long files that mix several jobs:** for example `mobile/src/summary/charts.tsx` (389 lines).
-
-## Tests
-
-- Android's Summary has no tests. The web one does.
+Where the project doesn't meet [the standards](standards.md) yet, found on 2027-01-01. Remove a
+line when it is fixed, and this file when it is empty.
 
 ## Running it
 

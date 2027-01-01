@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { emptyDay, type Day } from './day'
 import {
-  daysRecorded,
+  history,
   daysSinceFirst,
   indexDays,
   isTeamDay,
@@ -43,8 +43,8 @@ describe('all time', () => {
   ])
 
   it('starts on the first day with something recorded', () => {
-    expect(daysRecorded(days, '2026-03-10')).toBe(8)
-    expect(daysRecorded(new Map(), '2026-03-10')).toBe(1)
+    expect(history(days, '2026-03-10')).toHaveLength(8)
+    expect(history(new Map(), '2026-03-10')).toHaveLength(1)
   })
 
   it('lists the latest weeks from a Monday up to today', () => {

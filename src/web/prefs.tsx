@@ -1,17 +1,20 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react'
-import { dictionaries, type Dictionary, type Language } from './i18n'
+import {
+  COLORS,
+  COLOR_KEY,
+  DEFAULT_COLOR_KEY,
+  LANGUAGES,
+  LANGUAGE_KEY,
+  MODES,
+  MODE_KEY,
+  other,
+  pick,
+  type Color,
+  type Language,
+  type Mode,
+} from '../client/choices'
+import { dictionaries, type Dictionary } from '../client/i18n'
 
-export const MODES = ['light', 'dark'] as const
-export const COLORS = ['blue', 'pink'] as const
-export const LANGUAGES = ['en', 'es'] as const
-export type Mode = (typeof MODES)[number]
-export type Color = (typeof COLORS)[number]
-
-const MODE_KEY = 'together.mode'
-const COLOR_KEY = 'together.color'
-const LANGUAGE_KEY = 'together.language'
-/** The signed-in person's own color, so the next loading screen starts with it. */
-const DEFAULT_COLOR_KEY = 'together.defaultColor'
 /** Phone status bar colors. Match `--bg` in styles.css. */
 const BAR_COLORS: Record<Color, Record<Mode, string>> = {
   blue: { light: '#f7f7f5', dark: '#0e0e10' },
@@ -36,13 +39,8 @@ function systemMode(): Mode {
   return window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
 }
 
-function saved<T extends string>(key: string, allowed: readonly T[]): T | null {
-  const value = localStorage.getItem(key)
-  return allowed.find((option) => option === value) ?? null
-}
-
-const other = <T,>([first, second]: readonly [T, T], current: T) =>
-  current === first ? second : first
+const saved = <T extends string>(key: string, allowed: readonly T[]) =>
+  pick(localStorage.getItem(key), allowed)
 
 export function PrefsProvider({ children }: { children: ReactNode }) {
   const [chosenMode, setMode] = useState(() => saved(MODE_KEY, MODES))

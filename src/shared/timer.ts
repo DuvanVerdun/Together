@@ -1,10 +1,16 @@
+import { z } from 'zod'
+import { readJson } from './json'
+
 /** A meditation countdown, as saved on the device so it survives leaving the app. */
-export interface Countdown {
-  /** The day the minutes will be added to. */
-  date: string
-  startedAt: number
-  endsAt: number
-}
+const countdownSchema = z
+  .object({
+    /** The day the minutes will be added to. */
+    date: z.string(),
+    startedAt: z.number(),
+    endsAt: z.number(),
+  })
+  .refine(({ startedAt, endsAt }) => endsAt > startedAt)
+export type Countdown = z.infer<typeof countdownSchema>
 
 export function startCountdown(date: string, minutes: number, now: number): Countdown {
   return { date, startedAt: now, endsAt: now + minutes * 60_000 }
@@ -29,10 +35,5 @@ export function formatCountdown(seconds: number): string {
 }
 
 export function readCountdown(saved: string | null): Countdown | null {
-  try {
-    const value = JSON.parse(saved ?? 'null') as Countdown | null
-    return value && typeof value.date === 'string' && value.endsAt > value.startedAt ? value : null
-  } catch {
-    return null
-  }
+  return readJson(saved, countdownSchema)
 }

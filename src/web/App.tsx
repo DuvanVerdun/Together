@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState } from 'react'
-import { api, ApiError, setSignedOutHandler, type Session } from './api'
+import { ApiError, type Session } from '../client/api'
 import { Login } from './components/Login'
 import { Opening } from './components/Opening'
 import { Shell } from './components/Shell'
+import { api } from './platform'
 import { usePrefs } from './prefs'
 
 /** `undefined` while checking, `null` when signed out. */
@@ -30,7 +31,7 @@ export function App() {
   }, [setDefaultColor])
 
   useEffect(() => {
-    setSignedOutHandler(() => setSession(null))
+    api.setSignedOutHandler(() => setSession(null))
     check()
   }, [check])
 

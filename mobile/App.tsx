@@ -1,14 +1,15 @@
+import { ApiError, type Session } from '@client/api'
+import { useFonts } from 'expo-font'
+import * as SplashScreen from 'expo-splash-screen'
+import { StatusBar } from 'expo-status-bar'
+import * as SystemUI from 'expo-system-ui'
 import { useCallback, useEffect, useState } from 'react'
 import { View } from 'react-native'
 import { SafeAreaProvider } from 'react-native-safe-area-context'
-import { StatusBar } from 'expo-status-bar'
-import { useFonts } from 'expo-font'
-import * as SplashScreen from 'expo-splash-screen'
-import * as SystemUI from 'expo-system-ui'
-import { api, ApiError, setSignedOutHandler, type Session } from './src/api'
 import { Login } from './src/components/Login'
 import { Opening } from './src/components/Opening'
 import { Shell } from './src/components/Shell'
+import { api } from './src/platform'
 import { PrefsProvider, usePrefs } from './src/prefs'
 import { Wash } from './src/Wash'
 
@@ -23,7 +24,7 @@ const FONTS = {
 }
 
 /** The loading screen hides it, once it can draw the same logo. */
-SplashScreen.preventAutoHideAsync()
+void SplashScreen.preventAutoHideAsync()
 
 /** `undefined` while checking, `null` when signed out. */
 type SessionState = Session | null | undefined
@@ -50,12 +51,12 @@ function Root() {
   }, [setDefaultColor])
 
   useEffect(() => {
-    setSignedOutHandler(() => setSession(null))
+    api.setSignedOutHandler(() => setSession(null))
     check()
   }, [check])
 
   useEffect(() => {
-    SystemUI.setBackgroundColorAsync(theme.bg)
+    void SystemUI.setBackgroundColorAsync(theme.bg)
   }, [theme.bg])
 
   return (

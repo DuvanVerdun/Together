@@ -2,8 +2,9 @@ import { Hono, type Context } from 'hono'
 import { deleteCookie, getSignedCookie, setSignedCookie } from 'hono/cookie'
 import { createMiddleware } from 'hono/factory'
 import { z } from 'zod'
+import { readBody } from './body'
 import type { AppContext } from './env'
-import { getAccounts, toPublic } from './users'
+import { getAccounts, getPair, toPublic } from './users'
 
 const COOKIE = 'together_session'
 const SESSION_SECONDS = 60 * 60 * 24 * 365
@@ -12,8 +13,8 @@ const FAILURE_WINDOW_MS = 15 * 60 * 1000
 
 const loginSchema = z.object({ userId: z.string(), password: z.string().min(1).max(200) })
 
-async function startSession(c: Context<AppContext>, userId: string) {
-  const expires = Date.now() + SESSION_SECONDS * 1000
+async function startSession(c: Context<AppContext>, userId: string, now: number) {
+  const expires = now + SESSION_SECONDS * 1000
   await setSignedCookie(c, COOKIE, `${userId}.${expires}`, c.env.SESSION_SECRET!, {
     httpOnly: true,
     sameSite: 'Lax',
@@ -46,30 +47,31 @@ export const requireUser = createMiddleware<AppContext>(async (c, next) => {
 export const auth = new Hono<AppContext>()
   .get('/users', (c) => c.json({ users: getAccounts(c.env).map(toPublic) }))
   .post('/login', async (c) => {
-    const body = loginSchema.safeParse(await c.req.json().catch(() => null))
-    if (!body.success) return c.json({ error: 'Invalid request' }, 400)
+    const now = Date.now()
+    const body = await readBody(c, loginSchema)
+    if (!body) return c.json({ error: 'Invalid request' }, 400)
 
-    const account = getAccounts(c.env).find((a) => a.id === body.data.userId)
+    const account = getAccounts(c.env).find((a) => a.id === body.userId)
     if (!account) return c.json({ error: 'Wrong password' }, 401)
 
     const recent = await c.env.DB.prepare(
       'SELECT COUNT(*) AS total FROM login_failures WHERE user_id = ? AND at > ?',
     )
-      .bind(account.id, Date.now() - FAILURE_WINDOW_MS)
+      .bind(account.id, now - FAILURE_WINDOW_MS)
       .first<{ total: number }>()
     if ((recent?.total ?? 0) >= MAX_FAILURES) {
       return c.json({ error: 'Too many attempts' }, 429)
     }
 
-    if (!(await samePassword(body.data.password, account.password))) {
+    if (!(await samePassword(body.password, account.password))) {
       await c.env.DB.prepare('INSERT INTO login_failures (user_id, at) VALUES (?, ?)')
-        .bind(account.id, Date.now())
+        .bind(account.id, now)
         .run()
       return c.json({ error: 'Wrong password' }, 401)
     }
 
     await c.env.DB.prepare('DELETE FROM login_failures WHERE user_id = ?').bind(account.id).run()
-    await startSession(c, account.id)
+    await startSession(c, account.id, now)
     return c.body(null, 204)
   })
   .post('/logout', (c) => {
@@ -77,9 +79,7 @@ export const auth = new Hono<AppContext>()
     return c.body(null, 204)
   })
   .get('/session', requireUser, async (c) => {
-    const accounts = getAccounts(c.env).map(toPublic)
-    const me = accounts.find((a) => a.id === c.var.userId)!
-    const partner = accounts.find((a) => a.id !== c.var.userId)!
-    await startSession(c, me.id)
-    return c.json({ me, partner })
+    const { me, partner } = getPair(c.env, c.var.userId)
+    await startSession(c, me.id, Date.now())
+    return c.json({ me: toPublic(me), partner: toPublic(partner) })
   })

@@ -11,7 +11,8 @@ undo or would surprise a newcomer. If a choice changes, update it here: Git keep
 
 ## One set of logic, two apps
 
-- **Choice:** The data model and the math live once, in `src/shared`. Web and Android have their own
+- **Choice:** The data model and the math live once, in `src/shared`, and the state and texts of the apps in
+  `src/client`. Web and Android have their own
   screens, with the same file names.
 - **Why:** Both must show the same numbers, and each should feel right on its device.
 - **Cost:** A change to a screen is made twice.

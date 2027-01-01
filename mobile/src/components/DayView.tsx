@@ -1,7 +1,9 @@
-import { View } from 'react-native'
-import { addDays } from '@shared/dates'
+import { capitalize } from '@client/format'
+import type { DaysApi } from '@client/useDays'
+import type { WorkApi } from '@client/useWork'
 import type { PublicUser } from '@shared/day'
 import { dayOn, isPerfect } from '@shared/stats'
+import { View } from 'react-native'
 import { ActivityCard } from '../cards/ActivityCard'
 import { EatCard } from '../cards/EatCard'
 import { MeditationCard } from '../cards/MeditationCard'
@@ -10,11 +12,9 @@ import { SleepCard } from '../cards/SleepCard'
 import { WorkCard } from '../cards/WorkCard'
 import { Icon } from '../Icon'
 import { usePrefs } from '../prefs'
-import type { DaysApi } from '../useDays'
+import { Chip, Text } from '../ui'
 import type { Meditation } from '../useMeditation'
-import type { WorkApi } from '../useWork'
-import { Chip, GhostIcon, Text } from '../ui'
-import { DateTitle } from './DateTitle'
+import { DayHeader } from './DayHeader'
 
 interface Props {
   owner: PublicUser
@@ -29,8 +29,6 @@ interface Props {
   onDateChange: (date: string) => void
 }
 
-const upper = (text: string) => text.charAt(0).toUpperCase() + text.slice(1)
-
 /** One day: the plan and the five habits. */
 export function DayView(props: Props) {
   const { owner, partner, history, work, meditation, readOnly, date, today, onDateChange } = props
@@ -39,71 +37,44 @@ export function DayView(props: Props) {
 
   return (
     <View style={{ gap: 12 }}>
-      <View
-        style={{
-          flexDirection: 'row',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: 12,
-          marginBottom: 4,
-          paddingHorizontal: 4,
-        }}
-      >
-        <View style={{ flex: 1 }}>
-          <DateTitle date={date} onPress={() => onDateChange(today)} />
-          {readOnly && <Text tone="muted">{upper(t.readOnly)}</Text>}
-          {isPerfect(day) && (
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 4 }}>
-              <Icon name="star" size={16} color={theme.accent} />
-              <Text weight={600} tone="accent">
-                {t.perfectDay}
-              </Text>
-            </View>
-          )}
-          {readOnly && (
-            <Chip
-              on={day.cheered}
-              locked={day.cheered}
-              label={t.cheer(owner.name)}
-              style={{ alignSelf: 'flex-start', marginTop: 8, paddingHorizontal: 14, gap: 8 }}
-              onPress={() => history.cheer(date)}
-            >
-              <Icon
-                name="heart"
-                size={18}
-                color={day.cheered ? theme.accentInk : theme.muted}
-                filled={day.cheered}
-              />
-              <Text weight={500} tone={day.cheered ? 'ink' : 'text'}>
-                {t.cheer(owner.name)}
-              </Text>
-            </Chip>
-          )}
-          {!readOnly && day.cheered && (
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 4 }}>
-              <Icon name="heart" size={16} color={theme.accent} filled />
-              <Text weight={600} tone="accent">
-                {t.cheeredBy(partner.name)}
-              </Text>
-            </View>
-          )}
-        </View>
-        <View style={{ flexDirection: 'row' }}>
-          <GhostIcon
-            icon="left"
-            label={t.previousDay}
-            size={20}
-            onPress={() => onDateChange(addDays(date, -1))}
-          />
-          <GhostIcon
-            icon="right"
-            label={t.nextDay}
-            size={20}
-            disabled={date >= today}
-            onPress={() => onDateChange(addDays(date, 1))}
-          />
-        </View>
-      </View>
+      <DayHeader date={date} today={today} onDateChange={onDateChange}>
+        {readOnly && <Text tone="muted">{capitalize(t.readOnly)}</Text>}
+        {isPerfect(day) && (
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 4 }}>
+            <Icon name="star" size={16} color={theme.accent} />
+            <Text weight={600} tone="accent">
+              {t.perfectDay}
+            </Text>
+          </View>
+        )}
+        {readOnly && (
+          <Chip
+            on={day.cheered}
+            locked={day.cheered}
+            label={t.cheer(owner.name)}
+            style={{ alignSelf: 'flex-start', marginTop: 8, paddingHorizontal: 14, gap: 8 }}
+            onPress={() => history.cheer(date)}
+          >
+            <Icon
+              name="heart"
+              size={18}
+              color={day.cheered ? theme.accentInk : theme.muted}
+              filled={day.cheered}
+            />
+            <Text weight={500} tone={day.cheered ? 'ink' : 'text'}>
+              {t.cheer(owner.name)}
+            </Text>
+          </Chip>
+        )}
+        {!readOnly && day.cheered && (
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 4 }}>
+            <Icon name="heart" size={16} color={theme.accent} filled />
+            <Text weight={600} tone="accent">
+              {t.cheeredBy(partner.name)}
+            </Text>
+          </View>
+        )}
+      </DayHeader>
 
       <View key={`${owner.id}-${date}`} style={{ gap: 12 }}>
         <PlanCard
@@ -130,8 +101,7 @@ export function DayView(props: Props) {
           meals={day.meals}
           snacks={day.snacks}
           readOnly={readOnly}
-          onChange={(meals) => history.save(date, { meals })}
-          onSnacks={(snacks) => history.save(date, { snacks })}
+          onChange={(patch) => history.save(date, patch)}
         />
         <ActivityCard
           done={day.activity}

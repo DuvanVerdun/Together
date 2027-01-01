@@ -1,12 +1,11 @@
+import type { Person } from '@client/useDays'
+import { isTeamDay, hasCrown, TEAM_GOAL, teamStreak, type DaysByDate } from '@shared/stats'
+import { BlurView } from 'expo-blur'
 import type { RefObject } from 'react'
 import { Image, View, type HostInstance } from 'react-native'
-import { BlurView } from 'expo-blur'
-import type { PublicUser } from '@shared/day'
-import { isTeamDay, recentHabits, TEAM_GOAL, teamStreak, type DaysByDate } from '@shared/stats'
 import { AVATARS } from '../avatars'
 import { Icon } from '../Icon'
 import { usePrefs } from '../prefs'
-import type { DaysApi } from '../useDays'
 import { Tap, Text } from '../ui'
 import { Brand } from './Brand'
 
@@ -33,8 +32,6 @@ function TeamFlame({ days, today }: { days: [DaysByDate, DaysByDate]; today: str
   )
 }
 
-type Person = { user: PublicUser; history: DaysApi }
-
 interface Props {
   blurTarget: RefObject<HostInstance | null>
   top: number
@@ -49,7 +46,6 @@ export function Header({ blurTarget, top, people, selected, today, onSelect }: P
   const { t, theme } = usePrefs()
   const [first, second] = people
   const ready = people.every(({ history }) => history.state === 'ready')
-  const scores = people.map(({ history }) => recentHabits(history.days, today))
 
   return (
     <BlurView
@@ -76,9 +72,9 @@ export function Header({ blurTarget, top, people, selected, today, onSelect }: P
       </View>
       <TeamFlame days={[first.history.days, second.history.days]} today={today} />
       <View accessibilityLabel={t.person} style={{ flexDirection: 'row' }}>
-        {people.map(({ user }, index) => {
+        {people.map(({ user, history }, index) => {
           const picked = user.id === selected
-          const crowned = ready && scores[index]! > scores[1 - index]!
+          const crowned = ready && hasCrown(history.days, people[1 - index]!.history.days, today)
           return (
             <Tap
               key={user.id}

@@ -1,11 +1,11 @@
+import { formatDuration, MINUTES_PER_DAY, parseDuration } from '@shared/time'
+import { formatCountdown } from '@shared/timer'
 import { useCallback, useRef, useState } from 'react'
 import { View, type TextInputInstance } from 'react-native'
-import { formatDuration, MINUTES_PER_DAY, parseDuration } from '@shared/time'
 import { useBlurOnLeave } from '../hooks'
 import { usePrefs } from '../prefs'
-import type { Meditation } from '../useMeditation'
-import { formatCountdown } from '@shared/timer'
 import { Chip, Field, Text } from '../ui'
+import type { Meditation } from '../useMeditation'
 import { Card } from './Card'
 
 const STEPS = [-1, 1, 5, 10]

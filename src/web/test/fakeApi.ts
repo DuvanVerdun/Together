@@ -31,12 +31,15 @@ export function installFakeApi({
     syncs: 0,
     saved: [] as { date: string; patch: Partial<Day> }[],
     failSaves: false,
+    /** Nothing answers, as with no connection. */
+    offline: false,
   }
 
   const reply = (body?: unknown, status = body === undefined ? 204 : 200) =>
     new Response(body === undefined ? null : JSON.stringify(body), { status })
 
   vi.stubGlobal('fetch', async (input: string, init: RequestInit = {}) => {
+    if (state.offline) throw new TypeError('Failed to fetch')
     const url = new URL(input, 'http://app.test')
     const method = init.method ?? 'GET'
 

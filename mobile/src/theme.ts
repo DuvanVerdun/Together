@@ -1,5 +1,4 @@
-export type Mode = 'light' | 'dark'
-export type Color = 'blue' | 'pink'
+import type { Color, Mode } from '@client/choices'
 
 export interface Theme {
   mode: Mode

@@ -1,7 +1,7 @@
+import type { NoticeLanguage } from '@shared/notices'
 import Constants from 'expo-constants'
 import * as Notifications from 'expo-notifications'
-import type { NoticeLanguage } from '@shared/notices'
-import { api } from './api'
+import { api } from './platform'
 import { storage } from './storage'
 
 const BELL_ID = 'meditation'
@@ -60,6 +60,7 @@ export async function registerPush(language: NoticeLanguage) {
     const { granted } = await Notifications.requestPermissionsAsync()
     if (!granted) return
     const { data } = await Notifications.getExpoPushTokenAsync({
+      // oxlint-disable-next-line typescript/no-unsafe-assignment -- Expo leaves `extra` untyped
       projectId: Constants.expoConfig?.extra?.eas?.projectId,
     })
     await api.registerPush(data, language, Intl.DateTimeFormat().resolvedOptions().timeZone)
