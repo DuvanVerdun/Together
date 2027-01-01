@@ -10,10 +10,12 @@
     <link rel="icon" type="image/svg+xml" href="/icons/blue-light.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <script>
-      for (const key of ['mode', 'color']) {
-        const value = localStorage.getItem('together.' + key)
-        if (value) document.documentElement.dataset[key] = value
-      }
+      const saved = (key) => localStorage.getItem('together.' + key)
+      const dark = matchMedia('(prefers-color-scheme: dark)').matches
+      Object.assign(document.documentElement.dataset, {
+        mode: saved('mode') ?? (dark ? 'dark' : 'light'),
+        color: saved('color') ?? saved('defaultColor') ?? 'blue',
+      })
     </script>
   </head>
   <body>

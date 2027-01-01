@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react'
 import { dictionaries, type Dictionary, type Language } from './i18n'
 
 export const MODES = ['light', 'dark'] as const
@@ -10,6 +10,8 @@ export type Color = (typeof COLORS)[number]
 const MODE_KEY = 'together.mode'
 const COLOR_KEY = 'together.color'
 const LANGUAGE_KEY = 'together.language'
+/** The signed-in person's own color, so the next loading screen starts with it. */
+const DEFAULT_COLOR_KEY = 'together.defaultColor'
 /** Phone status bar colors. Match `--bg` in styles.css. */
 const BAR_COLORS: Record<Color, Record<Mode, string>> = {
   blue: { light: '#f7f7f5', dark: '#0e0e10' },
@@ -45,7 +47,7 @@ const other = <T,>([first, second]: readonly [T, T], current: T) =>
 export function PrefsProvider({ children }: { children: ReactNode }) {
   const [chosenMode, setMode] = useState(() => saved(MODE_KEY, MODES))
   const [chosenColor, setColor] = useState(() => saved(COLOR_KEY, COLORS))
-  const [defaultColor, setDefaultColor] = useState<Color>('blue')
+  const [defaultColor, setDefaultColor] = useState(() => saved(DEFAULT_COLOR_KEY, COLORS) ?? 'blue')
   const [language, setLanguage] = useState<Language>(
     () =>
       saved(LANGUAGE_KEY, LANGUAGES) ??
@@ -71,6 +73,11 @@ export function PrefsProvider({ children }: { children: ReactNode }) {
     set(value)
   }
 
+  const rememberDefaultColor = useCallback((next: Color) => {
+    localStorage.setItem(DEFAULT_COLOR_KEY, next)
+    setDefaultColor(next)
+  }, [])
+
   const value: Prefs = {
     mode,
     color,
@@ -79,7 +86,7 @@ export function PrefsProvider({ children }: { children: ReactNode }) {
     toggleMode: () => choose(MODE_KEY, setMode, other(MODES, mode)),
     toggleColor: () => choose(COLOR_KEY, setColor, other(COLORS, color)),
     toggleLanguage: () => choose(LANGUAGE_KEY, setLanguage, other(LANGUAGES, language)),
-    setDefaultColor,
+    setDefaultColor: rememberDefaultColor,
   }
   return <PrefsContext.Provider value={value}>{children}</PrefsContext.Provider>
 }

@@ -28,8 +28,15 @@ const BAR_HEIGHT = 56
 const BAR_ITEM = 72
 const BAR_GAP = 12
 
+interface Props {
+  session: Session
+  /** The loading screen is still on top: a celebration waits for it. */
+  covered: boolean
+  onSignedOut: () => void
+}
+
 /** The signed-in app: four screens, the two of you on top and a floating bar below. */
-export function Shell({ session, onSignedOut }: { session: Session; onSignedOut: () => void }) {
+export function Shell({ session, covered, onSignedOut }: Props) {
   const { t, theme, language } = usePrefs()
   const insets = useSafeAreaInsets()
   const keyboardOpen = useKeyboardOpen()
@@ -202,7 +209,7 @@ export function Shell({ session, onSignedOut }: { session: Session; onSignedOut:
           </View>
         </View>
       )}
-      {celebration.celebrating && <Celebration onDone={celebration.finish} />}
+      {celebration.celebrating && !covered && <Celebration onDone={celebration.finish} />}
     </KeyboardAvoidingView>
   )
 }

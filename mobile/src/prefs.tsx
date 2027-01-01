@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react'
 import { useColorScheme } from 'react-native'
 import { dictionaries, type Dictionary, type Language } from '@web/i18n'
 import { storage } from './storage'
@@ -11,6 +11,8 @@ export const LANGUAGES = ['en', 'es'] as const
 const MODE_KEY = 'together.mode'
 const COLOR_KEY = 'together.color'
 const LANGUAGE_KEY = 'together.language'
+/** The signed-in person's own color, so the next loading screen starts with it. */
+const DEFAULT_COLOR_KEY = 'together.defaultColor'
 
 interface Prefs {
   mode: Mode
@@ -52,12 +54,19 @@ export function PrefsProvider({ children }: { children: ReactNode }) {
       storage.get(MODE_KEY),
       storage.get(COLOR_KEY),
       storage.get(LANGUAGE_KEY),
-    ]).then(([mode, color, saved]) => {
+      storage.get(DEFAULT_COLOR_KEY),
+    ]).then(([mode, color, saved, own]) => {
       setMode(pick(mode, MODES))
       setColor(pick(color, COLORS))
       setLanguage(pick(saved, LANGUAGES) ?? phoneLanguage())
+      setDefaultColor(pick(own, COLORS) ?? 'blue')
       setLoaded(true)
     })
+  }, [])
+
+  const rememberDefaultColor = useCallback((next: Color) => {
+    storage.set(DEFAULT_COLOR_KEY, next)
+    setDefaultColor(next)
   }, [])
 
   if (!loaded) return null
@@ -79,7 +88,7 @@ export function PrefsProvider({ children }: { children: ReactNode }) {
     toggleMode: () => choose(MODE_KEY, setMode, other(MODES, mode)),
     toggleColor: () => choose(COLOR_KEY, setColor, other(COLORS, color)),
     toggleLanguage: () => choose(LANGUAGE_KEY, setLanguage, other(LANGUAGES, language)),
-    setDefaultColor,
+    setDefaultColor: rememberDefaultColor,
   }
   return <PrefsContext.Provider value={value}>{children}</PrefsContext.Provider>
 }
