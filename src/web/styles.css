@@ -265,7 +265,7 @@ fieldset:disabled button[aria-pressed='true'] {
 .brand {
   display: flex;
   align-items: center;
-  gap: 0.3em;
+  gap: 0.28em;
   font-family: var(--display);
   font-size: 26px;
   font-weight: 500;
@@ -273,8 +273,8 @@ fieldset:disabled button[aria-pressed='true'] {
   line-height: 1;
 }
 .brand .logo {
-  width: 0.85em;
-  height: 0.85em;
+  width: 0.91em;
+  height: 0.91em;
   flex: none;
   color: var(--accent);
 }

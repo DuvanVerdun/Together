@@ -1,18 +1,11 @@
 import Svg, { Path } from 'react-native-svg'
 
-const PETAL = 'M0 0 C 64 -26 80 -104 14 -160 C -32 -118 -50 -46 0 0Z'
-
-/** The Bloom mark: five petals, one per habit. */
+/** The Two halves mark: one half for each of you. */
 export function Logo({ color, size }: { color: string; size: number }) {
   return (
-    <Svg width={size} height={size} viewBox="83.5 65.8 350 350" fill={color}>
-      {[0, 1, 2, 3, 4].map((turn) => (
-        <Path
-          key={turn}
-          d={PETAL}
-          transform={`translate(256 256) rotate(${turn * 72}) translate(-6 -24)`}
-        />
-      ))}
+    <Svg width={size} height={size} viewBox="0 0 100 100" fill={color}>
+      <Path d="M48 10A33 33 0 0 0 48 76Z" />
+      <Path d="M52 24A33 33 0 0 1 52 90Z" />
     </Svg>
   )
 }
