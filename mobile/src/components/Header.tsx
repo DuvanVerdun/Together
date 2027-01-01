@@ -56,7 +56,7 @@ export function Header({ blurTarget, top, people, selected, today, onSelect }: P
       blurTarget={blurTarget}
       blurMethod="dimezisBlurView"
       tint={theme.mode === 'dark' ? 'dark' : 'default'}
-      intensity={10}
+      intensity={5}
       blurReductionFactor={0.5}
       style={{
         position: 'absolute',

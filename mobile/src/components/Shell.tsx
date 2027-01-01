@@ -148,7 +148,7 @@ export function Shell({ session, onSignedOut }: { session: Session; onSignedOut:
             blurTarget={blurTarget}
             blurMethod="dimezisBlurView"
             tint={theme.mode === 'dark' ? 'dark' : 'default'}
-            intensity={30}
+            intensity={5}
             blurReductionFactor={0.5}
             style={{
               flexDirection: 'row',
@@ -163,7 +163,7 @@ export function Shell({ session, onSignedOut }: { session: Session; onSignedOut:
             <View
               style={[
                 StyleSheet.absoluteFill,
-                { backgroundColor: theme.mode === 'dark' ? tint('#302e32', 0.72) : tint(theme.bg, 0.7) },
+                { backgroundColor: theme.mode === 'dark' ? tint('#302e32', 0.35) : tint(theme.bg, 0.35) },
               ]}
             />
             {SCREENS.map((name) => {
